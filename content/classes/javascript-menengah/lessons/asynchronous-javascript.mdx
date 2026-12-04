@@ -1,0 +1,442 @@
+---
+title: "Asynchronous JavaScript"
+description: "Belajar synchronous, asynchronous, callback, Promise, .then(), .catch(), dan async/await"
+order: 10
+---
+
+## Pengertian Asynchronous JavaScript
+
+**Asynchronous JavaScript** adalah konsep pemrograman yang memungkinkan JavaScript menjalankan suatu proses tanpa harus menunggu proses tersebut selesai untuk melanjutkan pekerjaan lainnya.
+
+Konsep ini sangat berguna ketika aplikasi melakukan proses yang membutuhkan waktu, seperti:
+
+- Mengambil data dari API
+- Mengirim data ke server
+- Membaca file
+- Mengakses database melalui server
+- Menjalankan proses dengan waktu tunggu tertentu
+
+Contohnya, ketika pengguna membuka aplikasi toko online, aplikasi dapat menampilkan tampilan halaman terlebih dahulu sambil mengambil data produk dari server. Dengan Asynchronous JavaScript, aplikasi tidak harus menghentikan seluruh proses hanya karena sedang menunggu respons dari server.
+
+Sebelum mempelajari Asynchronous JavaScript, kita perlu memahami dua konsep dasar, yaitu: Synchronous dan Asynchronous.
+
+## Cara Kerja Synchronous dan Asynchronous
+
+**Synchronous** adalah cara kerja program yang menjalankan perintah secara berurutan. Setiap perintah harus selesai terlebih dahulu sebelum perintah berikutnya dijalankan. Dengan kata lain, proses berikutnya akan menunggu proses sebelumnya selesai.
+
+Contoh:
+
+```javascript
+console.log("Proses 1");
+console.log("Proses 2");
+console.log("Proses 3");
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/javascript/jm-26.png)
+
+JavaScript menjalankan perintah sesuai urutan penulisannya.
+
+Berikut contoh kalau membuat program dengan ada proses yang menggunakan waktu tunggu:
+
+```
+console.log("Memulai program");
+
+// Proses selama 3 detik
+const waktuMulai = Date.now();
+
+while (Date.now() - waktuMulai < 3000) {
+  // Menunggu
+}
+
+console.log("Proses selesai");
+
+console.log("Menjalankan proses berikutnya");
+```
+
+Pada contoh tersebut, program harus menunggu selama tiga detik sebelum menjalankan perintah berikutnya.
+
+Berbeda dengan Synchronous, **Asynchronous** memungkinkan suatu proses berjalan tanpa menghalangi eksekusi kode lainnya. Contohnya, JavaScript menyediakan fungsi `setTimeout()` untuk menjalankan kode setelah waktu tertentu tanpa menghentikan proses lainnya.
+
+Contoh:
+
+```javascript
+console.log("Memulai program");
+
+setTimeout(function () {
+  console.log("Proses selesai setelah 3 detik");
+}, 3000);
+
+console.log("Menjalankan proses berikutnya");
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/javascript/jm-27.png)
+
+Mengapa hasilnya berbeda?, karena `setTimeout()` menjadwalkan fungsi untuk dijalankan kemudian. JavaScript dapat melanjutkan perintah lainnya sambil menunggu waktu yang ditentukan.
+
+**Tabel Perbedaan Synchronous dan Asynchronous:**
+
+| Aspek        | Synchronous                         | Asynchronous                              |
+| ------------ | ----------------------------------- | ----------------------------------------- |
+| Cara kerja   | Berurutan dan menunggu              | Dapat melanjutkan pekerjaan lain          |
+| Waktu tunggu | Dapat menghalangi proses berikutnya | Tidak harus menghalangi proses berikutnya |
+| Eksekusi     | Mengikuti aturan langsung           | Hasil proses dapat diterima kemudian      |
+| Contoh       | Perhitungan biasa                   | `setTimeout()`, Fetch API                 |
+
+## Mengenal Callback
+
+**Callback** adalah fungsi yang dikirimkan sebagai argumen ke fungsi lain untuk dijalankan pada waktu tertentu. Callback sering digunakan dalam Asynchronous JavaScript untuk menentukan apa yang harus dilakukan setelah suatu proses selesai.
+
+Contoh sederhana:
+
+```javascript
+function tampilkanPesan(nama, callback) {
+  console.log("Halo, " + nama);
+
+  callback();
+}
+
+function selesai() {
+  console.log("Proses selesai!");
+}
+
+tampilkanPesan("Ibnu", selesai);
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/javascript/jm-28.png)
+
+Penjelasan:
+
+- Fungsi `tampilkanPesan()` menerima dua parameter
+- Parameter pertama adalah `nama`
+- Parameter kedua adalah `callback`
+- Fungsi `selesai()` dikirimkan sebagai callback
+- Callback dijalankan setelah pesan nama ditampilkan
+
+**Callback pada proses asynchronous**
+
+Contoh menggunakan `setTimeout()`
+
+```javascript
+function ambilData(callback) {
+  console.log("Sedang mengambil data...");
+
+  setTimeout(function () {
+    const data = "Data berhasil diambil";
+
+    callback(data);
+  }, 2000);
+}
+
+ambilData(function (hasil) {
+  console.log(hasil);
+});
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/javascript/jm-29.png)
+
+Pesan kedua akan muncul setelah kurang lebih dua detik. Dalam contoh tersebut, fungsi callback dijalankan setelah proses pengambilan data selesai.
+
+**Mengenal Callback Hell**
+
+Callback Hell adalah kondisi ketika banyak callback bersarang di dalam callback lainnya sehingga kode menjadi sulit dibaca dan dikelola. Contohnya:
+
+```javascript
+setTimeout(function () {
+  console.log("Proses 1");
+
+  setTimeout(function () {
+    console.log("Proses 2");
+
+    setTimeout(function () {
+      console.log("Proses 3");
+    }, 1000);
+  }, 1000);
+}, 1000);
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/javascript/jm-30.png)
+
+Semakin banyak proses yang saling bergantung, kode akan semakin sulit dikelola. Untuk mengatasi masalah tersebut, JavaScript menyediakan Promise dan Async/Await.
+
+## Mengenal Promise
+
+**Promise** adalah objek JavaScript yang mempresentasikan hasil dari suatu proses asynchronous, baik berhasil maupun gagal. Promise berguna untuk menangani proses yang membutuhkan waktu, misalnya mengambil data dari server.
+Promise memiliki tiga kondisi utama:
+
+| Kondisi   | Keterangan                   |
+| --------- | ---------------------------- |
+| Pending   | Proses masih berlangsung     |
+| Fulfilled | Proses berhasil diselesaikan |
+| Rejected  | Proses gagal diselesaikan    |
+
+Sintaks dasar Promise:
+
+```javascript
+const janji = new Promise(function (resolve, reject) {
+  // Proses asynchronous
+
+  if (true) {
+    resolve("Proses berhasil!");
+  } else {
+    reject("Proses gagal!");
+  }
+});
+```
+
+Penjelasan:
+
+- `new Promise()` : membuat objek promise
+- `resolve()` : menandakan proses berhasil
+- `reject()` : menandakan proses gagal
+
+Contoh:
+
+```javascript
+const ambilData = new Promise(function (resolve, reject) {
+  const berhasil = true;
+
+  if (berhasil) {
+    resolve("Data berhasil diambil!");
+  } else {
+    reject("Gagal mengambil data!");
+  }
+});
+```
+
+Promise tersebut menghasilkan kondisi Fulfilled karena variabel `berhasil` bernilai `true`.
+
+## Menggunakan .then()
+
+`.then()` merupakan metode yang digunakan untuk menangani hasil Promise ketika proses berhasil.
+
+Contohnya:
+
+```javascript
+const janji = new Promise(function (resolve, reject) {
+  resolve("Belajar JavaScript");
+});
+
+janji.then(function (hasil) {
+  console.log(hasil);
+});
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/javascript/jm-31.png)
+
+Penjelasan:
+
+- Promise menghasilkan nilai menggunakan `resolve()`
+- `.then()` menerima nilai tersebut
+- Fungsi di dalam `.then()` dijalankan ketika Promise berhasil
+
+**Contoh menggunakan proses asynchronous:**
+
+```javascript
+const ambilData = new Promise(function (resolve, reject) {
+  setTimeout(function () {
+    resolve("Data berhasil diambil!");
+  }, 2000);
+});
+
+ambilData.then(function (hasil) {
+  console.log(hasil);
+});
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/javascript/jm-32.png)
+
+Hasilnya akan muncul setelah sekitar dua detik.
+
+## Menggunakan .catch()
+
+`.catch()` merupakan metode yang digunakan untuk menangani kesalahan ketika Promise berada dalam kondisi Rejected. Contohnya:
+
+```javascript
+const ambilData = new Promise(function (resolve, reject) {
+  const berhasil = false;
+
+  if (berhasil) {
+    resolve("Data berhasil diambil!");
+  } else {
+    reject("Gagal mengambil data!");
+  }
+});
+
+ambilData
+  .then(function (hasil) {
+    console.log(hasil);
+  })
+  .catch(function (error) {
+    console.log(error);
+  });
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/javascript/jm-33.png)
+
+Penjelasan:
+
+- `.then()` menangani proses yang berhasil
+- `.catch()` menangani proses yang gagal
+- `rejected()` mengirim informasi kesalahan ke `.catch()`
+
+**Menggabungkan .then() dan .catch()**
+
+Dalam penggunaan sebenarnya, kedua metode ini sering digabungkan. Seperti pada contoh berikut:
+
+```javascript
+const proses = new Promise(function (resolve, reject) {
+  setTimeout(function () {
+    resolve("Proses selesai!");
+  }, 2000);
+});
+
+proses
+  .then(function (hasil) {
+    console.log(hasil);
+  })
+  .catch(function (error) {
+    console.log("Error:", error);
+  });
+```
+
+Dengan cara tersebut, programmer dapat menangani keberhasilan maupun kegagalan proses asynchronous.
+
+## Mengenal Async dan Await
+
+**Async/Await** adalah cara menulisan JavaScript untuk menangani proses asynchronous agar kode lebih mudah dibaca dan dipahami. Async/Await dibangun berdasarkan Promise, sehingga programmer dapat menulis kode asynchronous dengan struktur yang terlihat seperti kode synchronous.
+
+Terdapat dua kata kunci utama:
+
+- `async` : digunakan untuk menandai sebuah fungsi sebagai asynchronous
+- `await` : digunakan untuk menunggu hasil dari sebuah Promise sebelum melanjutkan eksekusi pada fungsi tersebut
+
+** Menggunakan async **
+
+Kata kunci `async` digunakan sebelum deklarasi fungsi.
+
+contoh:
+
+```javascript
+async function tampilkanPesan() {
+  return "Halo, belajar JavaScript!";
+}
+console.log(tampilkanPesan());
+```
+
+Hasilnya berupa objek Promise karena setiap fungsi yang menggunakan async akan selalu mengembalikan Promise, meskipun nilai yang dikembalikan berupa teks atau angka biasa. Untuk mengambil hasilnya, kita dapat menggunakan `.then()`.
+
+```javascript
+async function tampilkanPesan() {
+  return "Halo, belajar JavaScript!";
+}
+
+tampilkanPesan().then(function (hasil) {
+  console.log(hasil);
+});
+```
+
+** Menggunakan await **
+
+`await` digunakan untuk menunggu hasil dari Promise sebelum melanjutkan perintah berikutnya dalam fungsi asynchronous.
+
+```javascript
+function ambilData() {
+  return new Promise(function (resolve) {
+    setTimeout(function () {
+      resolve("Data berhasil diambil!");
+    }, 2000);
+  });
+}
+
+async function tampilkanData() {
+  console.log("Mengambil data...");
+  const hasil = await ambilData();
+  console.log(hasil);
+  console.log("Proses selesai!");
+}
+
+tampilkanData();
+```
+
+Penjelasan:
+
+1. Fungsi `ambilData()` menghasilkan Promise.
+2. Fungsi `tampilkanData()` menggunakan async.
+3. `await` menunggu Promise dari `ambilData()` selesai.
+4. Hasil Promise disimpan dalam variabel `hasil`.
+5. Setelah Promise selesai, program melanjutkan perintah berikutnya.
+
+`await` menunggu Promise di dalam fungsi asynchronous, tetapi tidak menghentikan seluruh JavaScript atau membuat browser membeku.
+
+## Menggunakan Async/Await dengan try...catch
+
+Async/Await dapat dikombinasikan dengan `try...catch` untuk menangani kesalahan yang terjadi selama proses asynchronous.
+
+```javascript
+function ambilData() {
+  return new Promise(function (resolve, reject) {
+    const berhasil = false;
+
+    setTimeout(function () {
+      if (berhasil) {
+        resolve("Data berhasil diambil!");
+      } else {
+        reject(new Error("Gagal mengambil data!"));
+      }
+    }, 2000);
+  });
+}
+
+async function tampilkanData() {
+  try {
+    const hasil = await ambilData();
+
+    console.log(hasil);
+  } catch (error) {
+    console.log("Terjadi kesalahan:", error.message);
+  }
+}
+
+tampilkanData();
+```
+
+Penjelasan:
+
+- `try` digunakan untuk menjalankan proses asynchronous.
+- `await` menunggu hasil Promise.
+- `catch` menangani error apabila Promise mengalami Rejected.
+- `error.message` digunakan untuk menampilkan pesan kesalahan.
+
+Kita juga dapat menambahkan finally untuk menjalankan perintah setelah proses selesai, baik berhasil maupun gagal.
+
+```javascript
+async function tampilkanData() {
+  try {
+    const hasil = await ambilData();
+
+    console.log(hasil);
+  } catch (error) {
+    console.log(error.message);
+  } finally {
+    console.log("Proses pengambilan data selesai.");
+  }
+}
+
+tampilkanData();
+```
