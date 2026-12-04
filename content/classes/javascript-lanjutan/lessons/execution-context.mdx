@@ -1,0 +1,210 @@
+---
+title: "JavaScript Execution Context"
+description: "Belajar Global Execution Context, Function Execution Context dalam JavaScript"
+order: 1
+---
+
+## Pengertian Execution Context
+
+**Execution Context** adalah lingkungan tempat JavaScript menjalankan dan mengelola kode program. Sederhananya, ketika kita menjalankan kode JavaScript, browser atau JavaScript Engine (misalnya V8 pada Chrome) perlu mengetahui:
+
+- Variabel apa saja yang digunakan
+- Fungsi apa saja yang tersedia
+- Darimana kode mulai dijalankan
+- Bagaimana kode dieksekusi baris demi baris
+
+Semua proses tersebut dikelola melalui sesuatu yang disebut **Execution Context**.
+
+**Analogi sederhana:**
+
+Bayangkan sebuah sekolah yang memilki beberapa ruang kerja.
+
+- Ruang kepala sekolah digunakan untuk mengelola seluruh sekolah
+- Ruang guru digunakan untuk mengerjakan tugas masing-masing guru
+
+Dalam JavaScript, setiap lingkungan kerja tersebut memiliki tugas dan ruang lingkupnya sendiri. Ada dua jenis Execution Context yang perlu dipahami:
+
+- Global Execution Context (GEC)
+- Function Execution Context (FEC)
+
+## Global Execution Context (GEC)
+
+**Global Execution Context** adalah lingkungan eksekusi pertama yang dibuat JavaScript ketika sebuah program mulai dijalankan. GEC bertanggung jawab untuk mengelola kode yang berada di luar fungsi. Contohnya:
+
+```javascript
+let nama = "Ibnu";
+let umur = 26;
+
+console.log(nama);
+console.log(umur);
+```
+
+Pada kode tersebut:
+
+1. JavaScript membuat Global Execution Context
+2. JavaScript mengenali variabel `nama` dan `umur`
+3. JavaScript menjalankan kode dari atas ke bawah
+4. Hasilnya ditampilkan melalui `console.log()`
+
+**Bagaimana Global Execution Context bekerja?**
+
+Secara sederhana, GEC memiliki dua tahap utama:
+
+**A. Creation Phase (Tahap Pembuatan)**
+
+Pada tahap ini, JavaScript mempersiapkan lingkungan sebelum menjalankan kode. Beberapa hal yang dilakukan:
+
+- Mengenali deklarasi variabel
+- Mengenali deklarasi fungsi
+- Menyiapkan ruang penyimpanan variabel dan fungsi
+- Menentukan nilai awal sesuai jenis deklarasinya
+
+Contoh:
+
+```javascript
+var nama = "Ibnu";
+
+function sapa() {
+  console.log("Halo!");
+}
+```
+
+Pada tahap pembuatan, JavaScript mengenali variabel `nama` dan fungsi `sapa`. Perlu diketahui:
+
+- `var` pada awalnya bernilai `undefined`
+- Fungsi yang dideklarasikan dengan function declaration dapat langsung dikenali secara utuh
+- `let` dan `const` juga dipersiapkan, tetapi belum dapat diakses sebelum deklarasinya dijalankan karena berada dalam Temporal Dead Zone (TDZ)
+
+**B. Execution Phase (Tahap Eksekusi)**
+
+Pada tahap ini, JavaScript mulai menjalankan kode program dari atas ke bawah. Contohnya:
+
+```javascript
+var nama = "Ibnu";
+
+function sapa() {
+  console.log("Halo!");
+}
+
+console.log(nama);
+sapa();
+```
+
+JavaScript memberikan nilai `"Ibnu"` ke variabel `nama`, kemudian menjalankan fungsi `sapa()`. Intinya, Global Execution Context merupakan lingkungan utama yang dibuat ketika program JavaScript mulai dijalankan.
+
+## Function Execution Context (FEC)
+
+**Function Execution Context (FEC)** adalah lingkungan yang dibuat setiap kali sebuah fungsi dipanggil atau dijalankan. Artinya setiap fungsi yang dipanggil akan memiliki lingkungan eksekusinya sendiri. Contoh:
+
+```javascript
+let nama = "Ibnu";
+
+function sapa() {
+  let pesan = "Selamat belajar JavaScript";
+
+  console.log(nama);
+  console.log(pesan);
+}
+
+sapa();
+```
+
+Apa yang terjadi ketika kode tersebut dijalankan?
+
+1. JavaScript membuat Global Execution Context
+2. Variabel `nama` dikenali
+3. JavaScript menemukan fungsi `sapa`
+4. Ketika `sapa()` dipanggil, JavaScript membuat Function Execution Context
+5. Variabel `pesan` dibuat di dalam lingkungan fungsi tersebut
+6. Kode di dalam fungsi dijalankan
+7. Setelah fungsi selesai, Function Execution Context tersebut dikeluarkan dari Call Stack
+
+**Contoh Function Execution Context dengan beberapa fungsi**
+
+```javascript
+function perkenalan() {
+  let nama = "Ibnu";
+
+  console.log("Nama: " + nama);
+}
+
+function tampilkanUmur() {
+  let umur = 26;
+
+  console.log("Umur: " + umur);
+}
+
+perkenalan();
+tampilkanUmur();
+```
+
+Pada contoh tersebut, JavaScript membuat Function Execution Context ketika:
+
+- Fungsi `perkenalan()` dipanggil
+- Fungsi `tampilkanUmur()` dipanggil
+
+Kedua fungsi memiliki lingkungan eksekusi masing-masing.
+
+**Hal penting yang perlu dipahami:**
+
+Setiap Function Execution Context memiliki:
+
+- Lingkungan variabel lokal.
+- Parameter fungsi (jika ada).
+- Referensi ke lingkungan luar (Outer Environment).
+- Nilai `this` sesuai aturan pemanggilan fungsi.
+
+## Tabel Perbedaan Global Execution Context dan Function Execution Context
+
+| Aspek          | Global Execution Context          | Function Execution Context   |
+| -------------- | --------------------------------- | ---------------------------- |
+| Dibuat kapan ? | Saat program dimulai              | Saat fungsi dipanggil        |
+| Jumlah         | Satu untuk satu lingkungan global | Bisa banyak                  |
+| Mengelola      | Kode di luar fungsi               | Kode di dalam fungsi         |
+| Variabel       | Variabel global                   | Variabel lokal dan parameter |
+| Berakhir       | Ketika lingkungan program selesai | Setelah fungsi selesai       |
+
+## Mengenal Call Stack
+
+Agar lebih memahami Execution Context, kita juga perlu mengenal **Call Stack**.
+
+Call Stack adalah tempat JavaScript mengatur urutan Execution Context yang sedang dijalankan. Prinsip kerjanya adalah **LIFO (Last In, First Out)**. artinya yang terakhir masuk akan menjadi yang pertama keluar. Perhatikan kode berikut:
+
+```javascript
+function pertama() {
+  console.log("Fungsi Pertama");
+}
+
+function kedua() {
+  pertama();
+  console.log("Fungsi Kedua");
+}
+
+kedua();
+```
+
+Urutan prosesnya:
+
+1. Global Execution Context dibuat
+2. Fungsi `kedua()` dipanggil dan masuk ke Call Stack
+3. Fungsi `pertama()` dipanggil dan masuk ke Call Stack
+4. Fungsi `pertama()` selesai dan keluar dari Call Stack
+5. Fungsi `kedua()` melanjutkan prosesnya
+6. Fungsi `kedua()` selesai dan keluar dari Call Stack
+
+## Kesimpulan
+
+Hal terpenting yang perlu diingat dari materi ini:
+
+- **Execution Context:** Lingkungan tempat JavaScript menjalankan kode
+- **Global Execution Context:** Lingkungan utama yang dibuat ketika program dimulai
+- **Function Execution Context:** Lingkungan yang dibuat setiap kali fungsi dipanggil
+- **Call Stack:** Tempat mengatur urutan Execution Context yang sedang berjalan
+
+**Tips mengingat:**
+
+Bayangkan JavaScript seperti sebuah kantor:
+
+- Global Execution Context = Kantor utama
+- Function Execution Context = Ruang kerja setiap divisi
+- Call Stack = Daftar antrean pekerjaan yang harus diselesaikan
