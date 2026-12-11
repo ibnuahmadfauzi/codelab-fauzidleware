@@ -1,0 +1,266 @@
+---
+title: "JavaScript Engine"
+description: "Belajar Call Stack, Memory Heap, Garbage Collection dalam JavaScript"
+order: 2
+---
+
+## Pengertian JavaScript Engine
+
+**JavaScript Engine** adalah program atau mesin yang bertugas membaca, memproses, dan menjalankan kode JavaScript agar komputer dapat memahami instruksi yang kita tulis.
+
+Sederhananya, ketika kita menulis kode JavaScript, komputer tidak langsung memahami kode tersebut. JavaScript Engine bertugas menerjemahkan dan menjalankan kode agar menghasilkan sesuatu.
+
+Contohnya:
+
+```javascript
+let nama = "Ibnu";
+
+console.log("Halo, " + nama);
+```
+
+JavaScript Engine akan memproses kode tersebut dan menghasilkan teks "Halo, Ibnu". Berikut beberapa contoh JavaScript Engine yang populer:
+
+- **V8:** Digunakan oleh Google Chrome da Node.js
+- **SpiderMonkey:** Digunakan oleh Mozilla Firefox
+- **JavaScriptCore:** Digunakan oleh Safari
+
+![Ilustrasi JavaScript](/images/javascript/javascript-lanjutan-1.png)
+
+Secara sederhananya, prosesnya seperti berikut:
+
+1. **Source Code:** kita menulis kode JavaScript
+2. **Parsing:** JavaScript Engine membaca dan mmeriksa struktur kode
+3. **Compilation:** kode diproses agar dapat dijalankan oleh komputer
+4. **Execution:** kode mulai dijalankan dan menghasilkan output
+
+Perlu diketahui, mesin JavaScript modern seperti V8 menggunakan kombinasi interpreter dan compiler untuk menjalankan kode secara efisien. Dalam JavaScript Engine, ada tiga komponen penting yang akan kita pelajari:
+
+- Call Stack
+- Memory Heap
+- Garbage Collection
+
+## Call Stack
+
+**Call Stack** adalah tempat JavaScript mengatur urutan fungsi atau Execution Context yang sedang dijalankan. Sederhananya, Call Stack berfungsi seperti tumpukan pekerjaan. Setiap kali sebuah fungsi dipanggil, fungsi tersebut akan masuk ke dalam tumpukan. Setelah selesai, fungsi akan dikeluarkan dari tumpukan. Call Stack menggunakan prinsip **LIFO (Last In, First Out).**
+
+Artinya, pekerjaan yang terakhir masuk akan menjadi pekerjaan yang pertama diselesaikan.
+
+**Contoh sederhana Call Stack**
+
+```javascript
+function pertama() {
+  console.log("Fungsi Pertama");
+}
+
+function kedua() {
+  console.log("Fungsi Kedua");
+}
+
+pertama();
+kedua();
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/javascript/javascript-lanjutan-2.png)
+
+Bagaimana prosesnya?
+
+1. JavaScript menjalankan program dan membuat Global Execution Context
+2. Fungsi `pertama()` dipanggl dan masuk ke Call Stack
+3. Fungsi `pertama()` selesai dan dikeluarkan dari Call Stack
+4. Fungsi `kedua()` dipanggil dan masuk ke Call Stack
+5. Fungss `kedua()` selesai dan dikeluarkan dari Call Stack
+
+**Contoh Call Stack dengan fungsi bertingkat**
+
+```javascript
+function pertama() {
+  console.log("Menjalankan fungsi pertama");
+}
+
+function kedua() {
+  pertama();
+
+  console.log("Menjalankan fungsi kedua");
+}
+
+function ketiga() {
+  kedua();
+
+  console.log("Menjalankan fungsi ketiga");
+}
+
+ketiga();
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/javascript/javascript-lanjutan-3.png)
+
+Ketika `ketiga()` dijalankan, fungsi tersebut memanggil `kedua()`. Kemudian `kedua()` memanggil `pertama()`.
+
+Call Stack mengatur fungsi mana yang sedang dijalankan dan fungsi mana yang harus diselesaikan terlebih dahulu.
+
+## Memory Heap
+
+**Memory Heap** adalah area memori yang digunakan JavaScript untuk menyimpan data dan objek selama program berjalan.
+
+Sederhananya, Memory Heap dapat dibayangkan seperti gudang penyimpanan makanan. Ketika program membutuhkan tempat untuk menyimpan objek, JavaScript menggunakan memori yang tersedia di dalam Heap.
+
+Contohnya:
+
+```javascript
+let nama = "Ibnu";
+
+let siswa = {
+  nama: "Budi",
+  umur: 17,
+  jurusan: "RPL",
+};
+```
+
+Pada kode tersebut terdapat dua jenis data:
+
+- `nama` menyimpan nilai berupa string
+- `siswa` menyimpan sebuah objek yang berisi beberapa informasi
+
+Objek seperti `siswa` disimpan di Memory Heap. Variabel `siswa` menyimpan referensi yang digunakan untuk mengakses objek tersebut.
+
+**Contoh penggunaan Memory Heap:**
+
+```javascript
+let produk = {
+  nama: "Laptop",
+  harga: 8500000,
+};
+
+console.log(produk.nama);
+console.log(produk.harga);
+```
+
+Ketika kode dijalankan:
+
+1. JavaScript membuat objek produk
+2. Objek tersebut disimpan di Memory Heap
+3. Variabel `produk` menyimpan referensi menuju objek tersebut
+4. JavaScript menggunakan referensi tersebut untuk mengambil data objek
+
+**Tabel Perbedaan Call Stack dan Memory Heap:**
+
+| Call Stack                       | Memory Heap                       |
+| -------------------------------- | --------------------------------- |
+| Mengatur urutan eksekusi fungsi  | Menyimpan data dan objek          |
+| Menggunakan prinsip LIFO         | Mengelola alokasi memori          |
+| Menyimpan Execution Context      | Menyimpan objek dan data dinamis  |
+| Berkaitan dengan proses eksekusi | Berkaitan dengan penyimpanan data |
+
+**Kesimpulan:** Call Stack bertugas mengatur jalannya program, sedangkan Memory Heap menyediakan tempat penyimpanan data yang dibutuhkan program.
+
+## Garbage Collection
+
+**Garbage Collection** adalah proses otomatis yang dilakukan JavaScript Engine untuk membersihkan memori yang sudah tidak digunakan atau tidak dapat dijangkai lagi oleh program.
+
+Sederhananya bayangkan Memory Heap sebagai gudang. Ketika kita menyimpan banyak barang, gudang akan semakin penuh. Jika ada barang yang sudah tidak diperlukan, barang tersebut perlu dikeluarkan agar tersedia ruang untuk barang baru.
+
+Begitu juga dengan JavaScript. Ketika objek sudah tidak diperlukan da tidak lagi dapat dijangkau oleh program, JavaScript Engine dapat membersihkan objek tersebut dari memori.
+
+**Contoh sederhana Garbage Collection**
+
+Perhatikan kode berikut:
+
+```javascript
+let siswa = {
+  nama: "Budi",
+  umur: 17,
+};
+
+siswa = null;
+```
+
+Apa yang terjadi ?
+
+**Tahap 1: Membuat objek**
+
+```javascript
+let siswa = {
+  nama: "Budi",
+  umur: 17,
+};
+```
+
+JavaScript membuat objek dan menyimpannya di Memory Heap. Variabel `siswa` memiliki referensi menuju objek tersebut.
+
+**Tahap 2: Mengubah nilai variabel**
+
+```javascript
+siswa = null;
+```
+
+Sekarang variabel `siswa` tidak lagi menunjuk ke objek sebelumnya. Jika tidak ada referensi lain yang mengarah ke objek tersebut, objek itu menjadi kandidat untuk dibersihkan oleh Garbage Collection.
+
+![Ilustrasi JavaScript](/images/javascript/javascript-lanjutan-4.png)
+
+**Bagaimana Garbage Collection bekerja?**
+
+Salah satu metode yang digunakan JavaScript Engine modern adalah **Mark-and-Sweep**. Metode ini memiliki dua tahap utama:
+
+**A. Mark (Menandai)**
+
+JavaScript Engine memeriksa objek mana saja yang masih dapat dijangkau dari sumber referensi utama (Garbage Collection Roots).
+
+Objek yang masih dapat dijangkau akan ditandai sebagai objek yang masih digunakan.
+
+**B. Sweep (Membersihkan)**
+
+JavaScript Engine membersihkan objek yang tidak dapat dijangkau lagi karena sudah tidak diperlukan oleh program.
+
+![Ilustrasi JavaScript](/images/javascript/javascript-lanjutan-5.png)
+
+**Mengapa Garbage Collection penting?**
+
+Garbage Collection membantu:
+
+- Membersihkan memori yang sudah tidak digunakan
+- Mengurangi risiko penumpukan objek yang tidak diperlukan
+- Membantu menjaga penggunaan memori tetap efisien
+- Membuat programmer tidak perlu menghapus objek dari memori secara manual
+
+Namun, Garbage Collection bukan berarti JavaScript selalu bebas dari masalah kebocoran memori (Memory Leak). Resiko tetap dapat terjadi jika program masih menyimpan referensi ke objek yang sebenarnya sudah tidak dibutuhkan.
+
+## Hubungan Call Stack, Memory Heap, dan Garbage Collection
+
+Ketiga komponen ini saling bekerja sama ketika JavaScript menjalankan program. Perhatikan contoh berikut:
+
+```javascript
+function buatSiswa() {
+  let siswa = {
+    nama: "Andi",
+    umur: 17,
+  };
+
+  console.log(siswa.nama);
+}
+
+buatSiswa();
+```
+
+Bagaimana prosesnya?
+
+1. JavaScript membuat Global Execution Context
+2. Fungsi `buatSiswa()` dipanggil dan masuk ke Cal Stack
+3. Objek `siswa` dibuat dan disimpan di Memory Heap
+4. Variabel `siswa` menyimpan referensi menuju objek tersebut
+5. JavaScript menjalankan `console.log(siswa.nama)`
+6. Fungsi `buatSiswa()` selesai dan Function Execution Context dikeluarkan dari Call Stack
+7. Jika objek `siswa` sudah tidak memiliki referensi yang dapat dijangkau, objek tersebut dapat dibersihkan oleh Garbage Collection.
+
+![Ilustrasi JavaScript](/images/javascript/javascript-lanjutan-6.png)
+
+Berikut tabel ringkasannya:
+
+| Komponen           | Tugas Utama                              | Analogi            |
+| ------------------ | ---------------------------------------- | ------------------ |
+| Call Stack         | Mengatur eksekusi fungsi                 | Antrean pekerjaan  |
+| Memory Heap        | Menyimpan objek dan data                 | Gudang penyimpanan |
+| Garbage Collection | Membersihkan memori yang tidak digunakan | Petugas kebersihan |
