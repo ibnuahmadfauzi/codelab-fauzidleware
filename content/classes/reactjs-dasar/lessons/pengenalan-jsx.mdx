@@ -1,0 +1,928 @@
+---
+title: "Pengenalan JSX"
+description: "Belajar JSX mulai dari pengertian dan aturan penulisan JSX, JSX Expression, serta JSX vs HTML"
+order: 3
+---
+
+## Pengertian JSX
+
+**JSX (JavaScript XML)** adalah sebuah ekstensi sintaks JavaScript yang memungkinkan kita menulis struktur tampilan antarmuka (UI) menggunakan sintaks yang mirip dengan HTML di dalam kode JavaScript.
+
+JSX merupakan salah satu fitur penting dalam ReactJS karena memudahkan developer dalam membuat dan menyusun tampilan aplikasi web. Dengan JSX, kita dapat menuliskan elemen seperti `<h1>`, `<p>`, `<div>`, serta elemen lain langsung di dalam JavaScript.
+
+**Contoh ketika kita menulis kode di React tanpa JSX:**
+
+```javascript
+import React from "react";
+
+function App() {
+  return React.createElement(
+    "div",
+    null,
+    React.createElement("h1", null, "Belajar ReactJS"),
+    React.createElement("p", null, "Selamat datang!"),
+  );
+}
+
+export default App;
+```
+
+**Contoh ketika menggunakan JSX:**
+
+```javascript
+function App() {
+  return (
+    <div>
+      <h1>Belajar ReactJS</h1>
+      <p>Selamat datang!</p>
+    </div>
+  );
+}
+
+export default App;
+```
+
+Keduanya menghasilkan struktur tampilan yang sama, tetapi penulisan menggunakan JSX lebih mudah dibaca dan dipahami.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-21.png)
+
+Sebenarnya, React tidak mewajibkan developer menggunakan JSX. Kita tetap bisa membuat aplikasi React tanpa JSX. Namun, JSX banyak digunakan karena beberapa alasan:
+
+- **Lebih mudah dibaca:** Struktur tampilan terlihat seperti HTML sehingga lebih mudah dipahami.
+- **Menggabungkan JavaScript dan UI:** Kita dapat menuliskan logika JavaScript bersama struktur tampilan.
+- **Mempermudah pembuatan komponen:** Developer dapat membuat struktur UI dalam bentuk function component.
+- **Mendukung tampilan dinamis:** Kita dapat menampilkan data atau hasil perhitungan JavaScript ke dalam tampilan.
+- **Mempermudah pengembangan aplikasi:** Kode menjadi lebih terstruktur dan mudah dikelola.
+
+Meskipun penulisannya mirip HTML, JSX sebenarnya bukan HTML. Browser tidak dapat menjalankan JSX secara langsung. JSX perlu diproses terlebih dahulu menjadi JavaScript oleh tools seperti compiler atau transformasi yang digunakan dalam proses build.
+
+Dalam proyek React yang menggunakan Vite, proses ini didukung oleh plugin React.
+
+**Contohnya:**
+
+Kode JSX:
+
+```javascript
+const element = <h1>Belajar ReactJS</h1>;
+```
+
+Secara konseptual, kode tersebut akan ditransformasikan menjadi pemanggilan seperti:
+
+```javascript
+import { jsx } from "react/jsx-runtime";
+
+const element = jsx("h1", {
+  children: "Belajar ReactJS",
+});
+```
+
+Hasil transformasi tersebut menghasilkan elemen React yang kemudian dapat ditampilkan oleh React ke dalam browser.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-22.png)
+
+Alur sederhananya:
+
+1. Developer menulis kode JSX.
+2. Vite memproses JSX melalui plugin React.
+3. JSX ditransformasikan menjadi JavaScript.
+4. React mengolah elemen yang dihasilkan.
+5. Browser menampilkan tampilan aplikasi.
+
+## Aturan Penulisan JSX
+
+Dalam menulis JSX, terdapat beberapa aturan yang harus diperhatikan. Aturan ini sedikit berbeda dengan HTML biasa. Mari kita pelajari satu per satu.
+
+**1. JSX Harus Memiliki Satu Elemen Parent**
+
+Ketika mengembalikan beberapa elemen JSX, semua elemen tersebut harus berada di dalam satu elemen induk (_parent element_).
+
+Berikut contoh yang salah:
+
+```javascript
+function App() {
+  return (
+    <h1>Belajar ReactJS</h1>
+    <p>Selamat datang!</p>
+  );
+}
+```
+
+Kode tersebut salah karena terdapat dua elemen utama yang tidak memiliki satu parent.
+
+Berikut contoh yang benar:
+
+```javascript
+function App() {
+  return (
+    <div>
+      <h1>Belajar ReactJS</h1>
+      <p>Selamat datang!</p>
+    </div>
+  );
+}
+```
+
+Kita juga bisa menggunakan React Fragment.
+
+```javascript
+function App() {
+  return (
+    <>
+      <h1>Belajar ReactJS</h1>
+      <p>Selamat datang!</p>
+    </>
+  );
+}
+```
+
+Fragment merupakan fitur React yang memungkinkan kita mengelompokkan beberapa elemen JSX tanpa menambahkan elemen HTML pembungkus ke dalam DOM.
+
+Contohnya, penggunaan `<>` dan `</>` tidak menghasilkan elemen div tambahan pada halaman.
+
+**2. Semua Tag Harus Ditutup**
+
+Dalam JSX, setiap elemen harus memiliki tag penutup. Berbeda dengan HTML yang dalam kondisi tertentu memperbolehkan beberapa tag tanpa penutup eksplisit, JSX mengharuskan penulisan tag yang valid dan tertutup.
+
+Contoh yang salah:
+
+```javascript
+function App() {
+  return (
+    <div>
+      <h1>Belajar ReactJS
+      <img src="logo.png">
+      <input type="text">
+    </div>
+  );
+}
+```
+
+Contoh yang benar:
+
+```javascript
+function App() {
+  return (
+    <div>
+      <h1>Belajar ReactJS</h1>
+      <img src="logo.png" />
+      <input type="text" />
+    </div>
+  );
+}
+```
+
+Perhatikan:
+
+- `<h1>` menggunakan `</h1>` sebagai penutup.
+- `<img />` menggunakan self-closing tag.
+- `<input />` juga menggunakan self-closing tag.
+
+Setiap tag JSX harus ditutup dengan benar agar struktur elemen tidak mengalami kesalahan.
+
+**3. Menggunakan className, Bukan class**
+
+Dalam HTML, kita menggunakan atribut `class` untuk memberikan nama class CSS.
+
+Contoh dalam HTML:
+
+```html
+<div class="container">
+  <h1>Belajar ReactJS</h1>
+</div>
+```
+
+Namun, dalam JSX kita menggunakan `className`.
+
+Contoh dalam JSX:
+
+```javascript
+function App() {
+  return (
+    <div className="container">
+      <h1>Belajar ReactJS</h1>
+    </div>
+  );
+}
+```
+
+Mengapa menggunakan className?. Karena JSX menggunakan sintaks JavaScript dan nama class merupakan kata kunci dalam JavaScript untuk mendefinisikan class.
+
+**4. Menggunakan camelCase untuk Atribut Tertentu**
+
+Dalam HTML, beberapa atribut ditulis menggunakan huruf kecil atau tanda hubung. Namun, JSX menggunakan penamaan camelCase untuk banyak atribut yang berhubungan dengan properti DOM.
+
+Contohnya:
+
+| HTML          | JSX           |
+| ------------- | ------------- |
+| `onclick`     | `onClick`     |
+| `onchange`    | `onChange`    |
+| `onmouseover` | `onMouseOver` |
+| `tabindex`    | `tabIndex`    |
+| `readonly`    | `readOnly`    |
+| `maxlength`   | `maxLength`   |
+
+Contoh:
+
+```javascript
+function App() {
+  return <button onClick={() => alert("Halo React!")}>Klik Saya</button>;
+}
+```
+
+Perhatikan bahwa `onClick` menggunakan huruf C kapital. Nantinya, kita akan mempelajari event seperti `onClick`, `onChange`, dan `onSubmit` lebih mendalam.
+
+**5. Menggunakan Tanda Kurung Kurawal untuk JavaScript**
+
+Salah satu aturan penting JSX adalah penggunaan tanda kurung kurawal `{}` untuk memasukkan ekspresi JavaScript ke dalam JSX.
+
+Contoh:
+
+```javascript
+function App() {
+  const nama = "Ibnu Fauzi";
+
+  return (
+    <div>
+      <h1>Halo, {nama}!</h1>
+    </div>
+  );
+}
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-23.png)
+
+Tanpa tanda kurung kurawal, JavaScript tidak akan dievaluasi sebagai ekspresi.
+
+**6. Menggunakan htmlFor, Bukan for**
+
+Dalam HTML, atribut `for` digunakan untuk menghubungkan label dengan elemen input.
+
+Contoh dalam HTML:
+
+```html
+<label for="nama">Nama:</label> <input type="text" id="nama" />
+```
+
+Dalam JSX, kita menggunakan htmlFor:
+
+```javascript
+function App() {
+  return (
+    <div>
+      <label htmlFor="nama">Nama:</label>
+      <input type="text" id="nama" />
+    </div>
+  );
+}
+```
+
+Hal ini dilakukan karena `for` merupakan kata kunci dalam JavaScript.
+
+**7. Penulisan Style Menggunakan Object**
+
+Dalam HTML, kita dapat menuliskan CSS langsung melalui atribut `style`.
+
+Contoh dalam HTML:
+
+```html
+<h1 style="color: blue; font-size: 30px;">Belajar ReactJS</h1>
+```
+
+Namun, dalam JSX, atribut `style` menerima objek JavaScript.
+
+Contoh:
+
+```javascript
+function App() {
+  return (
+    <h1
+      style={{
+        color: "blue",
+        fontSize: "30px",
+      }}
+    >
+      Belajar ReactJS
+    </h1>
+  );
+}
+```
+
+Perhatikan perbedaannya:
+
+- CSS menggunakan tanda `;` untuk memisahkan properti.
+- JSX menggunakan object JavaScript.
+- Nama properti CSS menggunakan camelCase, misalnya `fontSize`.
+- Nilai string ditulis menggunakan tanda kutip.
+
+Kita juga bisa menyimpan style ke dalam variabel:
+
+```javascript
+function App() {
+  const headingStyle = {
+    color: "blue",
+    fontSize: "30px",
+    backgroundColor: "lightgray",
+  };
+
+  return <h1 style={headingStyle}>Belajar ReactJS</h1>;
+}
+```
+
+**8. Penulisan Komentar dalam JSX**
+
+Komentar digunakan untuk memberikan catatan pada kode program agar lebih mudah dipahami.
+
+Dalam JavaScript, kita mengenal komentar:
+
+```javascript
+// Komentar satu baris
+
+/*
+Komentar
+beberapa baris
+*/
+```
+
+Namun, ketika menulis komentar di dalam struktur JSX, kita menggunakan {/*  */}:
+
+```javascript
+function App() {
+  return (
+    <div>
+      {/* Ini adalah judul halaman */}
+      <h1>Belajar ReactJS</h1>
+
+      {/* Ini adalah deskripsi */}
+      <p>Selamat datang!</p>
+    </div>
+  );
+}
+```
+
+## JSX Expression
+
+**JSX Expression** adalah penggunaan ekspresi JavaScript di dalam JSX untuk menghasilkan nilai yang akan ditampilkan pada tampilan aplikasi. Dengan JSX Expression, kita dapat memasukkan variabel, perhitungan matematika, pemanggilan fungsi, dan operasi JavaScript lainnya ke dalam struktur JSX.
+
+JSX Expression ditulis menggunakan tanda kurung kurawal `{}`.
+
+Contoh sederhana:
+
+```javascript
+function App() {
+  const nama = "Ibnu Fauzi";
+
+  return (
+    <div>
+      <h1>Halo, {nama}!</h1>
+    </div>
+  );
+}
+```
+
+Pada contoh tersebut, `{nama}` merupakan JSX Expression yang mengambil nilai dari variabel `nama`.
+
+**Menampilkan Variabel**
+
+Kita dapat menampilkan nilai variabel JavaScript ke dalam JSX. Contohnya:
+
+```javascript
+function App() {
+  const nama = "Ibnu Fauzi";
+  const umur = 25;
+  const pekerjaan = "Frontend Developer";
+
+  return (
+    <div>
+      <h1>Profil Saya</h1>
+
+      <p>Nama: {nama}</p>
+      <p>Umur: {umur} tahun</p>
+      <p>Pekerjaan: {pekerjaan}</p>
+    </div>
+  );
+}
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-24.png)
+
+Variabel yang ditulis di dalam `{}` akan digantikan dengan nilai yang dimilkinya.
+
+**Menggunakan Operasi Matematika**
+
+JSX juga memungkinkan kita melakukan operasi matematika secara langsung.
+
+Contohny:
+
+```javascript
+function App() {
+  const angka1 = 10;
+  const angka2 = 20;
+
+  return (
+    <div>
+      <h1>Perhitungan Matematika</h1>
+
+      <p>Penjumlahan: {angka1 + angka2}</p>
+      <p>Pengurangan: {angka1 - angka2}</p>
+      <p>Perkalian: {angka1 * angka2}</p>
+      <p>Pembagian: {angka2 / angka1}</p>
+    </div>
+  );
+}
+```
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-25.png)
+
+**Menggunakan Operator Ternary**
+
+Operator ternary digunakan untuk membuat kondisi sederhana dengan tiga bagian, yaitu kondisi, nilai jika benar, dan nilai jika salah.
+
+Bentuk umum:
+
+```
+kondisi ? nilaiJikaBenar : nilaiJikaSalah
+```
+
+Contoh:
+
+```javascript
+function App() {
+  const nilai = 85;
+
+  return (
+    <div>
+      <h1>Hasil Penilaian</h1>
+
+      <p>Status: {nilai >= 75 ? "Lulus" : "Tidak Lulus"}</p>
+    </div>
+  );
+}
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-26.png)
+
+Penjelasan:
+
+- Jika nilai lebih besar atau sama dengan 75, tampilkan `Lulus`.
+- Jika nilai kurang dari 75, tampilkan `Tidak Lulus`.
+
+Operator ternary sangat sering digunakan dalam React untuk menampilkan tampilan berdasarkan kondisi tertentu.
+
+**Menggunakan Pemanggilan Fungsi**
+
+Kita juga dapat memanggil fungsi JavaScript di dalam JSX Expression.
+
+Contoh:
+
+```javascript
+function App() {
+  function salam() {
+    return "Selamat Datang di ReactJS!";
+  }
+
+  return (
+    <div>
+      <h1>{salam()}</h1>
+    </div>
+  );
+}
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-27.png)
+
+Tanda kurung `()` menunjukkan bahwa kita sedang memanggil fungsi `salam()` dan menampilkan nilai yang dikembalikannya.
+
+**Menampilkan Data Array**
+
+JSX dapat digunakan bersama array JavaScript untuk menampilkan banyak data.
+
+Contohnya:
+
+```javascript
+function App() {
+  const bahasa = ["HTML", "CSS", "JavaScript", "ReactJS"];
+
+  return (
+    <div>
+      <h1>Daftar Materi</h1>
+
+      <ul>
+        {bahasa.map((item, index) => (
+          <li key={index}>{item}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-28.png)
+
+Penjelasan:
+
+- `bahasa` merupakan array yang menyimpan beberapa data.
+- `.map()` digunakan untuk mengolah setiap elemen array.
+- `item` merupakan nilai setiap elemen.
+- `index` merupakan posisi elemen.
+- `key` membantu React mengidentifikasi elemen dalam daftar.
+
+Penggunaan `index` sebagai key dapat diterima untuk daftar statis sederhana seperti contoh ini. Untuk daftar yang datanya dapat berubah, lebih baik menggunakan ID unik dari setiap data.
+
+**Menggunakan Template Literal**
+
+Template literal merupakan fitur JavaScript yang memungkinkan kita menggabungkan teks dengan nilai variabel menggunakan tanda backtick.
+
+Contohnya:
+
+```javascript
+function App() {
+  const nama = "Ibnu Fauzi";
+  const materi = "ReactJS";
+
+  return (
+    <div>
+      <h1>{`Halo ${nama}, selamat belajar ${materi}!`}</h1>
+    </div>
+  );
+}
+```
+
+**Hal yang Tidak Bisa Ditulis Langsung dalam JSX Expression**
+
+Tidak semua kode JavaScript dapat ditulis langsung di dalam `{}`. Kita perlu membedakan antara _expression_ dan _statement_.
+
+Expression adalah kode yang menghasilkan nilai, sedangkan statement merupakan instruksi untuk menjalankan suatu tindakan.
+
+Contoh expression:
+
+```javascript
+{
+  10 + 20;
+}
+{
+  name;
+}
+{
+  nilai >= 75 ? "Lulus" : "Tidak Lulus";
+}
+```
+
+Contoh statement yang tidak bisa ditulis langsung sebagai JSX Expression:
+
+```javascript
+{
+  if (nilai >= 75) {
+    ("Lulus");
+  }
+}
+```
+
+Kode tersebut tidak valid karena `if` merupakan statement, bukan expression.
+
+Solusinya, gunakan operator ternary:
+
+```javascript
+{
+  nilai >= 75 ? "Lulus" : "Tidak Lulus";
+}
+```
+
+Atau buat kondisi di luar bagian JSX:
+
+```javascript
+function App() {
+  const nilai = 85;
+  let status;
+
+  if (nilai >= 75) {
+    status = "Lulus";
+  } else {
+    status = "Tidak Lulus";
+  }
+
+  return (
+    <div>
+      <h1>Status: {status}</h1>
+    </div>
+  );
+}
+```
+
+JSX Expression memungkinkan kita memasukkan nilai dan hasil operasi JavaScript ke dalam tampilan React. Namun, statement seperti `if`, `for`, dan `while` tidak dapat ditulis langsung sebagai ekspresi di dalam JSX.
+
+## JSX vs HTML
+
+**1. Pengertian HTML**
+
+\*\*HTML (HypterText Markup Language) adalah bahasa markup yang digunakan untuk menyusun struktur dan konten halaman web. HTML digunakan untuk membuat berbagai elemen website seperti:
+
+- Judul.
+- Paragraf.
+- Gambar.
+- Tautan.
+- Formulir.
+- Tabel.
+- Tombol.
+
+Contoh HTML:
+
+```javascript
+<!DOCTYPE html>
+<html>
+  <body>
+    <h1>Belajar HTML</h1>
+    <p>Ini adalah halaman HTML.</p>
+  </body>
+</html>
+```
+
+**2. Perbedaan JSX dan HTML**
+
+Meskipun memiliki bentuk penulisan yang mirip, JSX dan HTML sebenarnya memiliki perbedaan.
+
+| Aspek       | HTML                                   | JSX                                                       |
+| ----------- | -------------------------------------- | --------------------------------------------------------- |
+| Pengertian  | Bahasa markup                          | Ekstensi sintaks JavaScript                               |
+| Penggunaan  | Menyusun struktur halaman web          | Menyusun tampilan UI dalam React                          |
+| Penulisan   | Ditulis dalam file HTML                | Umumnya ditulis dalam file JSX                            |
+| JavaScript  | Menggunakan elemen script untuk logika | Dapat menggunakan ekspresi JavaScript dengan `{}`         |
+| Class       | Menggunakan `class`                    | Menggunakan `className`                                   |
+| Label       | Menggunakan `for`                      | Menggunakan `htmlFor`                                     |
+| Event       | Menggunakan atribut seperti `onclick`  | Menggunakan prop seperti `onClick`                        |
+| Style       | Menggunakan string CSS                 | Menggunakan object JavaScript                             |
+| Penutup tag | Beberapa elemen HTML bersifat void     | Elemen harus ditulis dengan penutup atau self-closing tag |
+| Komentar    | `<!-- komentar -->`                    | `{/* komentar */} `                                       |
+
+**3. Apakah JSX Bisa Menggantikan HTML?**
+
+Tidak sepenuhnya. HTML tetap menjadi bahasa markup yang digunakan browser untuk membangun struktur halaman web. Sementara itu, JSX merupakan sintaks yang membantu developer menulis tampilan React dengan lebih mudah. Dalam proyek React, JSX akan ditransformasikan menjadi JavaScript, kemudian React menggunakannya untuk memperbarui DOM browser. Jadi, JSX bukan pengganti HTML, melainkan cara yang lebih praktis untuk mendeskripsikan UI dalam aplikasi React.
+
+## Praktik: Membuat Halaman Profil Mahasiswa Menggunakan JSX
+
+File `App.jsx`
+
+```javascript
+import "./App.css";
+
+function App() {
+  return (
+    <div className="page-container">
+      <div className="student-card">
+        {/* Header */}
+        <div className="card-header">
+          <h2>Data Mahasiswa</h2>
+          <span className="badge">Data Akademik</span>
+        </div>
+
+        {/* Profil Mahasiswa */}
+        <div className="profile-section">
+          <div className="profile-avatar">
+            <span>F</span>
+          </div>
+
+          <h1>IBNU AHMAD FAUZI</h1>
+          <p>2500103916524006</p>
+        </div>
+
+        {/* Informasi Mahasiswa */}
+        <div className="student-info">
+          <div className="info-item">
+            <span className="info-label">Nama</span>
+            <span className="info-value">IBNU AHMAD FAUZI</span>
+          </div>
+
+          <div className="info-item">
+            <span className="info-label">Perguruan Tinggi</span>
+            <a
+              href="https://pddikti.kemdiktisaintek.go.id/detail-pt/-urviadXLlIL4Judqvow1trmcG0FfMSW2CJZ4SergaFQfE_GqNwyO_K7pCz9NFg6kpuMPA%3D%3D"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Universitas Negeri Surabaya
+            </a>
+          </div>
+
+          <div className="info-item">
+            <span className="info-label">Jenis Kelamin</span>
+            <span className="info-value">Laki-laki</span>
+          </div>
+
+          <div className="info-item">
+            <span className="info-label">Tanggal Masuk</span>
+            <span className="info-value">4 Januari 2026</span>
+          </div>
+
+          <div className="info-item">
+            <span className="info-label">NIM</span>
+            <span className="info-value">2500103916524006</span>
+          </div>
+
+          <div className="info-item">
+            <span className="info-label">Jenjang - Program Studi</span>
+            <a
+              href="https://pddikti.kemdiktisaintek.go.id/detail-prodi/8wT-_9Bgdm3g1y7P5WybxGbLT-VTsllVACLRB4BoTduznK6Sd2X5FOf5EWeU18hc7MMOCg%3D%3D"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Profesi - Pendidikan Profesi Guru
+            </a>
+          </div>
+
+          <div className="info-item">
+            <span className="info-label">Status Awal Mahasiswa</span>
+            <span className="info-value">Peserta didik baru</span>
+          </div>
+
+          <div className="info-item">
+            <span className="info-label">Status Terakhir Mahasiswa</span>
+            <span className="info-value status">
+              Menunggu Ujian-2025/2026 Genap
+            </span>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="card-footer">Informasi Data Mahasiswa</div>
+      </div>
+    </div>
+  );
+}
+
+export default App;
+```
+
+File `App.css`
+
+```css
+/* Halaman utama */
+.page-container {
+  min-height: 100vh;
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f1f5f9;
+}
+
+/* Kartu mahasiswa */
+.student-card {
+  width: 100%;
+  max-width: 650px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Header */
+.card-header {
+  padding: 20px 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.card-header h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #172554;
+}
+
+.badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background-color: #dcfce7;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Profil */
+.profile-section {
+  padding: 30px 20px;
+  text-align: center;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.profile-avatar {
+  width: 75px;
+  height: 75px;
+  margin: 0 auto 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background-color: #dbeafe;
+}
+
+.profile-avatar span {
+  color: #2563eb;
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.profile-section h1 {
+  margin: 0;
+  color: #172554;
+  font-size: 21px;
+}
+
+.profile-section p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* Informasi mahasiswa */
+.student-info {
+  padding: 10px 25px;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 15px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.info-label {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.info-value {
+  color: #172554;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.info-item a {
+  width: fit-content;
+  color: #2563eb;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.info-item a:hover {
+  text-decoration: underline;
+}
+
+.status {
+  color: #b45309;
+}
+
+/* Footer */
+.card-footer {
+  padding: 16px 25px;
+  background-color: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .page-container {
+    padding: 20px 12px;
+  }
+
+  .card-header {
+    padding: 18px;
+  }
+
+  .card-header h2 {
+    font-size: 17px;
+  }
+
+  .student-info {
+    padding: 10px 18px;
+  }
+
+  .profile-section h1 {
+    font-size: 18px;
+  }
+
+  .info-item a,
+  .info-value {
+    font-size: 14px;
+  }
+}
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-29.png)
