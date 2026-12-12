@@ -1,0 +1,477 @@
+---
+title: "Persiapan Environment"
+description: "Memulai Instalasi Node.js, NPM, pengenalan Vite, membuat project React"
+order: 2
+---
+
+Setelah mempelajari materi ini, paling tidak kita mampu memahami pengertian _Environment Development_ dalam pengembangan ReactJS, mengetahui fungsi Node.js dan menginstalnya, memahami pengertian dan fungsi NPM, memahami pengertian dan fungsi Vite, serta membuat proyek ReactJS menggunakan Vite.
+
+## Pengertian Environment Development
+
+_Environment Development_ atau lingkungan pengembangan adalah sekumpulan perangkat lunak dan alat yang digunakan oleh developer untuk membuat, menjalankan, menguji, dan mengembangkan sebuah aplikasi. Sebelum membuat aplikasi menggunakan ReactJS, kita perlu mempersiapkan beberapa perangkat lunak agar proses pengembangan dapat berjalan dengan baik.
+
+Bayangkan kita ingin membangun sebuah rumah. Kita membutuhkan beberapa peralatan seperti palu, gergaji, meteran, dan bahan bangunan.
+
+Begitu juga ketika membuat aplikasi ReactJS. Kita membutuhkan beberapa alat seperti Node.js, NPM, Code Editor, dan Vite.
+
+- **Node.js** menyediakan lingkungan untuk menjalankan tools JavaScript
+- **NPM** digunakan untuk mengelola dan menginstal package
+- **Vite** digunakan untuk membuat dan menjalankan proyek React
+- **Code Editor (VS Code)** digunakan untuk menulis dan mengedit kode program
+- **Browser** digunakan untuk melihat hasil aplikasi
+
+## Instalasi Node.js
+
+**Node.js** adalah lingkungan runtime JavaScript yang memungkinkan JavaScript dijalankan di luar browser. Biasanya, JavaScript digunakan untuk membuat halaman web menjadi interaktif di dalam browser. Namun, dengan Node.js JavaScript juga dapat dijalankan melalui sistem operasi menggunakan terminal atau command prompt.
+
+Dalam pengembangan ReactJS, Node.js dibutuhkan untuk menjalankan berbagai tools pengembangan, seperti Vite dan NPM.
+
+Perlu dipahami bahwa React tetap berjalan di browser ketika aplikasi ditampilkan kepada pengguna. Node.js digunakan terutama untuk mendukung proses pengembangan dan build aplikasi.
+
+**Beberapa fungsi Node.js dalam pengembangan ReactJS adalah:**
+
+- Menyediakan runtime untuk menjalankan tools JavaScript
+- Mendukung penggunaan NPM
+- Membantu menjalankan development server
+- Mendukung proses build aplikasi
+- Memungkinkan penggunaan berbagai package dan library JavaScript
+
+**Cara Menginstal Node.js**
+
+Berikut langkah-langkah instalasi Node.js pada Windows:
+
+**Langkah 1 - Buka Website Node.js**
+
+Kunjungi website resmi Node.js: https://nodejs.org/, klik tombol **[Dapatkan Node.js]**
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-5.png)
+
+**Langkah 2 - Download dan Instalasi**
+
+Klik tombol **[Penginstal Windows (.msi)]** atau sesuaikan dengan sistem operasi yang digunakan. Lalu jika sudah selesai diunduh atau didownload, kemudian jalankan installer dan ikuti petunjuk instalasi.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-6.png)
+
+**Langkah 3 - Memeriksa Instalasi Node.js**
+
+Setelah instalasi selesai, kita perlu memastikan Node.js sudah berhasil terpasang. Caranya:
+
+a. Buka **Command Prompt (CMD)** atau terminal
+b. Ketike perintah berikut
+
+```bash
+node -v
+```
+
+c. Tekan **[Enter]**
+
+Jika instalasi berhasi, terminal akan menampilkan nomor versi Node.js
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-7.png)
+
+**4. Langkah 4 - Memeriksa Lokasi Node.js**
+
+Untuk melihat lokasi instalasi Node.js pada Windows, gunakan:
+
+```bash
+where node
+```
+
+Seperti berikut:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-8.png)
+
+Perintah tersebut akan menampilkan lokasi file executable Node.js
+
+## Instalasi NPM
+
+**NPM (Node Package Manager)** adalah package manager yang digunakan untuk mengelola package atau library JavaScript dalam sebuah proyek. Package merupakan kumpulan kode program yang dapat digunakan untuk membantu pengembangan aplikasi.
+
+Misalnya, ketika kita ingin membuat aplikasi React, kita membutuhkan beberapa package pendukung. NPM membantu proses instalasi dan pengelolaan package tersebut. NPM biasanya sudah terpasang secara otomatis ketika kita menginstal Node.js melalui installer resmi.
+
+Berikut beberapa fungsi NPM:
+
+- Menginstal package atau library JavaScript
+- Mengelola dependensi proyek
+- Menjalankan perintah yang telah didefinisikan dalam `package.json`
+- Menghapus package yang tidak digunakan
+- Mengelola versi package dalam proyek
+
+Untuk memastikan NPM sudah terpasang, buka terminal kemudian ketik:
+
+```bash
+npm -v
+```
+
+Jika berhasil, terminal akan menampilkan nomor versi NPM.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-9.png)
+
+Berikut beberapa perintah NPM yang sering digunakan dalam pengembangan ReactJS:
+
+| Perintah                     | Fungsi                                 |
+| ---------------------------- | -------------------------------------- |
+| `npm -v`                     | Memeriksa versi NPM                    |
+| `npm init`                   | Membuat konfigurasi proyek Node.js     |
+| `npm install`                | Menginstal dependensi proyek           |
+| `npm install nama-package`   | Menginstal package tertentu.           |
+| `npm uninstall nama-package` | Menghapus package                      |
+| `npm run dev`                | Menjalankan script dev jika tersedia   |
+| `npm run build`              | Menjalankan script build jika tersedia |
+
+Ketika membuat proyek React menggunakan Vite, kita akan menemukan file bernama `package.json`. File tersebut berfungsi untuk menyimpan informasi dan konfigurasi proyek, termasuk nama proyek, script, serta daftar dependensi. Contoh:
+
+```json
+{
+  "name": "belajar-react",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "...",
+    "react-dom": "..."
+  },
+  "devDependencies": {
+    "vite": "..."
+  }
+}
+```
+
+Penjelasan:
+
+- `name`: nama proyek.
+- `version`: versi proyek.
+- `scripts`: daftar perintah yang dapat dijalankan.
+- `dependencies`: package yang dibutuhkan aplikasi.
+- `devDependencies`: package yang dibutuhkan untuk proses pengembangan.
+
+Tanda `...` pada contoh versi hanya menunjukkan bahwa nomor versi sebenarnya ditentukan oleh proses instalasi.
+
+Jadi kesimpulannya NPM membantu developer mengelola berbagai package yang dibutuhkan agar pengembangan aplikasi React menjadi lebih mudah.
+
+## Pengenalan Vite
+
+**Vite** adalah sebuah _Build Tool_ yang digunakan untuk membantu proses pengembangan aplikasi web modern. Vite dikembangkan oleh Evan You yang juga dikenal sebagai pembuat Vue.js. Vite menyediakan development server untuk menjalankan aplikasi selama proses pengembangan dan build tool untuk menyimapkan aplikasi sebelum digunakan di lingkungan produksi. Dalam pembelajaran ReactJS, Vite digunakan untuk membuat struktur awal proyek React dan menjalankan aplikasi melalui browser.
+
+Sebelum menggunakan Vite, developer membutuhkan konfigurasi tertentu untuk menyiapkan lingkungan pengembangan aplikasi.
+
+Vite membantu menyederhanakan proses tersebut dengan menyediakan konfigurasi awal yang sudah disiapkan.
+
+Beberapa alasan Vite banyak digunakan:
+
+- Proses menjalankan development server yang cepat
+- Mendukung JavaScript modern dan JSX melalui integrasi plugin React
+- Memiliki fitur Hot Module Replacement (HMR)
+- Mempermudah proses pembuatan proyek
+- Menyediakan proses build untuk produksi
+- Mendukung berbagai framework dan library JavaScript
+
+**Berikut beberapa fungsi Vite dalam ReactJS:**
+
+- Vite dapat membuat struktur folder dan file awal yang dibutuhkan untuk memulai proyek React.
+- Vite menyediakan server lokal sehingga developer dapat melihat hasil aplikasi melalui browser.
+- HMR merupakan fitur yang memungkinkan perubahan kode diperbarui pada browser tanpa harus melakukan pemuatan ulang halaman secara penuh dalam banyak kasus. Contohnya, ketika kita mengubah tulisan pada komponen React, perubahan tersebut dapat langsung terlihat pada browser.
+- Vite dapat memproses dan mengoptimalkan file aplikasi untuk kebutuhan produksi.
+
+**Cara Kerja Vite**
+
+Berikut gambaran sederhana cara kerja Vite dalam pengembangan React.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-10.png)
+
+Alur kerjanya:
+
+1. Developer menulis kode React melalui VS Code.
+2. Vite menjalankan development server.
+3. Browser mengakses aplikasi melalui alamat lokal.
+4. Vite menyediakan dan memproses modul yang dibutuhkan aplikasi selama pengembangan.
+5. Ketika kode diubah, HMR membantu memperbarui tampilan.
+
+Meskipun digunakan secara bersamaan, keempat tools tersebut mempunyai fungsi berbeda:
+
+| Tools   | Fungsi Utama                                        |
+| ------- | --------------------------------------------------- |
+| Node.js | Menjalankan JavaScript di luar browser              |
+| NPM     | Mengelola dan menginstal package                    |
+| Vite    | Menyiapkan, menjalankan, dan melakukan build proyek |
+
+## Membuat Project React Menggunakan Vite
+
+Sekarang Node.js, NPM, dan Code Editor berhasil diinstal, selanjutnya kita akan membuat proyek React pertama. Pada pembelajaran ini, kita akan menggunakan Vite dengan JavaScript, bukan TypeScript, agar lebih mudah dipahami oleh pemula.
+
+**Langkah 1 - Membuat Folder Project**
+
+Sebelum membuat proyek React, kita perlu menentukan lokasi penyimpanan proyek. Contohnya, buat folder bernama: `D:\belajar-react`
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-11.png)
+
+Folder tersebut akan digunakan untuk menyimpan proyek-proyek React yang akan kita buat.
+
+**Langkah 2 - Masuk ke Folder Project**
+
+Sekarang akses folder project dengan terminal. Caranya bisa buka CMD, lalu ketik:
+
+```bash
+d:
+cd belajar-react
+```
+
+Perintah `d:` digunakan untuk masuk Local Disk D: dan perintah `cd` digunakan untuk masuk ke folder atau direktori tertentu.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-12.png)
+
+**Langkah 3 - Membuat Project React dengan Vite**
+
+```bash
+npm create vite@latest
+```
+
+Perintah tersebut digunakan untuk menjalankan alat pembuat proyek Vite. Setelah perintah dijalankan, terminal akan menampilkan beberapa pertanyaan: Project Name, Select a framework, dan Select a variant.
+
+- **Project Name:** "belajar-react"
+- **Select a framework:** "React"
+- **Select a variant:** "JavaScript"
+
+Selain itu silahkan tekan **[Enter]**.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-13.png)
+
+Jika sudah muncul seperti di atas, artinya pembuatan proyek React dengan Vite sudah berhasil.
+
+**Langkah 4 - Menjalankan Website React Pertama**
+
+Jika sudah muncul seperti gambar sebelumnya, artinya website sudah berjalan dan bisa diakses melalui alamat: http://localhost:5173/
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-14.png)
+
+Jika belum berjalan, silahkan ketik perintah:
+
+```bash
+cd belajar-react
+npm run dev
+```
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-15.png)
+
+Jika mau menghentikan servernya tekan tombol **[CTRL + C]** lalu tekan **[Y]** dan tekan **[Enter]**.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-16.png)
+
+Setiap ingin melihat tampilan web, server harus tetap berjalan.
+
+## Struktur Folder ReactJS
+
+Buka folder project **belajar-react** dengan code editor. Lalu periksa susunan foldernya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-17.png)
+
+**📁 node_modules/** digunakan untuk menyimpan seluruh package atau library yang dibutuhkan oleh proyek React. ketika kita menjalankan perintah:
+
+```bash
+npm install
+```
+
+NPM akan membaca daftar dependensi pada `package.json` kemudian mengindih dan menyimpan ke dalam folder `node_modules`.
+
+Hal yang perlu diperhatikan:
+
+- Folder ini dibuat secara otomatis.
+- Tidak perlu mengedit isinya secara manual.
+- Tidak perlu menghapus atau menambahkan package secara langsung ke dalam folder ini.
+- Jika folder ini terhapus, kita dapat membuatnya kembali dengan menjalankan `npm install`.
+
+**📁 public/** digunakan untuk menyimpan file statis yang dapat diakses langsung oleh browser. Pada proyek saya, folder `public` berisi dua file:
+
+- 📄 favicon.svg : merupakan ikon kecil yang biasanya muncul pada tab browser ketika kita membuka sebuah website.
+- 📄 icons.svg : berisi aset ikon dalam format SVG yang dapat digunakan sebagai sumber ikon pada tampilan website.
+
+**📁 src/** merupakan salah satu bagian paling penting dalam proyek React. `src` merupakan singkatan dari source, yaitu tempat menyimpan kode sumber aplikasi. Di dalam folder inilah kita akan banyak melakukan aktivitas pemrograman, seperti:
+
+- Membuat komponen React.
+- Menulis kode JavaScript.
+- Mengatur tampilan menggunakan CSS.
+- Mengelola interaksi pengguna.
+- Mengembangkan fitur aplikasi.
+
+Pada proyek saya, folder `src` memiliki struktur:
+
+- 📁 assets/ : digunakan untuk menyimpan berbagai aset yang akan digunakan dalam aplikasi.
+- 📄 App.jsx : merupakan tempat kita membuat komponen utama aplikasi React. Di sinilah kita akan banyak menulis kode JSX untuk membangun tampilan website.
+- 📄 App.css : digunakan untuk mengatur tampilan atau desain komponen yang terdapat dalam aplikasi.
+- 📄 index.css : biasanya digunakan untuk mengatur gaya CSS secara global atau keseluruhan aplikasi.
+- 📄 main.jsx : merupakan titik masuk utama (entry point) aplikasi React. File ini bertugas menghubungkan komponen React dengan elemen HTML yang terdapat dalam index.html.
+
+**📄 .gitignore** digunakan untuk menentukan file atau folder yang tidak perlu disertakan ketika menggunakan Git untuk mengelola kode sumber.
+
+**📄 .oxlintrc.json** merupakan file konfigurasi untuk Oxlint, yaitu tools yang digunakan untuk memeriksa kode program. Oxlint membantu menemukan masalah pada kode dan menjaga konsistensi penulisan program.
+
+**📄 index.html** merupakan dokumen HTML utama yang menjadi halaman awal aplikasi.
+
+**📄 package-lock.json** digunakan untuk mencatat informasi detail mengenai dependensi yang terinstal, termasuk versi package dan dependensi turunannya. Tujuannya agar instalasi dependensi dapat dilakukan secara konsisten pada lingkungan pengembangan yang berbeda. File ini dibuat dan diperbarui secara otomatis oleh NPM.
+
+**📄 package.json** berisi informasi utama mengenai proyek dan daftar package yang digunakan.
+
+**📄 README.md** merupakan dokumentasi atau informasi mengenai proyek.
+
+**📄 vite.config.js** digunakan untuk mengatur konfigurasi Vite.
+
+Berikut hubungan antar file React:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-18.png)
+
+Secara sederhana, alurnya:
+
+1. Browser memuat `index.html`.
+2. `index.html` memuat `main.jsx`.
+3. `main.jsx` menginisialisasi React.
+4. React menampilkan komponen `App.jsx`.
+5. Komponen menggunakan CSS untuk mengatur tampilannya.
+6. Browser menampilkan hasil aplikasi kepada pengguna.
+
+## Melakukan Perubahan Sederhana
+
+Pertama, buka folder `src`, kemudian buka file `App.jsx`. Hapus kode yang ada di dalamnya, lalu ganti dengan kode berikut:
+
+```javascript
+function App() {
+  return (
+    <div className="profile-container">
+      <div className="profile-card">
+        <div className="profile-image">
+          <span>F</span>
+        </div>
+
+        <h1>Ibnu Fauzi</h1>
+        <h3>Frontend Developer</h3>
+
+        <p>
+          Halo! saya sedang belajar ReactJS untuk membangun aplikasi web modern.
+        </p>
+
+        <button>Mulai Belajar</button>
+      </div>
+    </div>
+  );
+}
+
+export default App;
+```
+
+Pada tahap ini kita melakukan:
+
+- `function App()` membuat komponen utama
+- `return()` menampilkan elemen JSX
+- `className` digunaka untuk memberikan nama class CSS
+- `<h1>` menampilkan nama dengan heading level 1
+- `<p>` menampilkan deskripsi dengan paragraf
+- `<button>` membuat tombol
+- `export default App;` memungkinkan komponen digunakan oleh file lain
+
+Selanjutnya buka file `App.css`, hapus kode sebelumnya dan ganti dengan:
+
+```css
+.profile-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f1f5f9;
+}
+
+.profile-card {
+  width: 320px;
+  padding: 30px;
+  background-color: white;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.profile-image {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 15px;
+  border-radius: 50%;
+  background-color: #dbeafe;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.profile-image span {
+  font-size: 35px;
+  font-weight: bold;
+  color: #2563eb;
+}
+
+.profile-card h1 {
+  margin-bottom: 5px;
+  color: #172554;
+}
+
+.profile-card h3 {
+  margin-top: 0;
+  color: #64748b;
+  font-size: 15px;
+}
+
+.profile-card p {
+  color: #475569;
+  line-height: 1.6;
+}
+
+.profile-card button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  background-color: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+```
+
+CSS tersebut bertugas mengatur warna, ukuran, posisi, jarak, dan bentuk elemen pada halaman profil.
+
+Sekarang buka file `index.css` lalu ganti isinya dengan:
+
+```css
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+```
+
+Kode tersebut menghilangkan margin bawaan browser dan menentukan jenis font utama aplikasi.
+
+Untuk menjalankan project nya, jika server belum dimatikan seharusnya ketika menyimpan file atau menekan tombol **[CTRL + S]** akan otomatis sudah berjalan perubahannya. Jika belum berjalan silahkan jalankan servernya dengan perintah:
+
+```bash
+npm run dev
+```
+
+Dan seperti sebelumnya akses di alamat http://localhost:5173/.
+
+Jika server sudah berjalan, cukup simpan perubahan dan browser akan memperbarui tampilan melalui Vite HMR.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-19.png)
+
+Jika tampilan seperti di atas, jangan lupa file CSS nya harus diimport pada file `App.jsx`
+
+Tambahkan pada bagian atas file `App.jsx`:
+
+```javascript
+import "./App.css";
+
+...
+```
+
+Dengan begitu tampilannya jadi seperti ini:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-20.png)
