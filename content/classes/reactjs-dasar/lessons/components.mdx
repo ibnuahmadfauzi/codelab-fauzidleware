@@ -1,0 +1,757 @@
+---
+title: "Components"
+description: "Mempelajari komponen, functional components, membuat komponen di dalam komponen"
+order: 4
+---
+
+Setelah mempelajari materi ini, paling tidak kita paham pengertian serta fungsi Component dalam ReactJS, menjelaskan konsep Functional Components, membuat komponen menggunakan JavaScript dan JSX, menggunakan komponen di dalam komponen lainnya, serta menyusun aplikasi React menjadi beberapa komponen agar kode lebih rapi dan mudah dikelola.
+
+## Pengertian Component
+
+**Component (komponen)** adalah bagian kecil dari antarmuka pengguna (User Interface/UI) yang dibuat secara terpisah dan dapat digunakan kembali dalam aplikasi ReactJS. Sederhananya, Component merupakan bagian-bagian penyusun sebuah halaman website.
+
+Ketika membuat website, biasanya terdapat beberapa bagian seperti:
+
+- Header: bagian atas website
+- Navbar: menu navigasi
+- Sidebar: menu samping
+- Content: bagian utama yang menampilkan informasi
+- Footer: bagian bawah website
+
+Dalam ReactJS, setiap bagian tersebut dapat dibuat menjadi komponen tersendiri. Contohnya, kita ingin membuat website sederhana yang memiliki header, konten, dan footer.
+
+Daripada menuliskan seluruh kode dalam satu file, kita dapat membaginya menjadi beberapa komponen:
+
+```text
+Website
+│
+├── Header
+│
+├── Navbar
+│
+├── Content
+│
+└── Footer
+```
+
+Masing-masing komponen memiliki tugas yang berbeda, tetapi dapat digabungkan untuk membentuk satu halaman website.
+
+**Mengapa Component Penting dalam React?**
+
+Bayangkan kita membuat website yang memiliki 10 halaman. Setiap halaman memiliki header dan footer yang sama.
+
+Jika tidak menggunakan komponen, kita mungkin harus menulis kode header dan footer berulang kali. Hal tersebut membuat kode menjadi panjang dan sulit dikelola.
+
+Dengan Component, kita cukup membuat header satu kali, kemudian menggunakannya di berbagai halaman.
+
+Beberapa manfaat penggunaan Component:
+
+1. **Reusable (Dapat Digunakan Kembali):** Komponen yang sudah dibuat dapat digunakan berulang kali tanpa harus menulis ulang seluruh kodenya.
+2. **Modular (Terbagi Menjadi Bagian Kecil):** Aplikasi dapat dibagi menjadi bagian-bagian kecil berdasarkan fungsinya.
+3. **Mudah Dipelihara:** Jika ingin mengubah bagian header, kamu cukup mengubah komponen Header tanpa harus mengubah seluruh halaman.
+4. **Kode Lebih Terstruktur:** Kode menjadi lebih rapi karena setiap komponen memiliki tanggung jawab masing-masing.
+5. **Mempermudah Pengembangan:** Developer dapat mengembangkan atau memperbaiki komponen tertentu secara terpisah.
+
+## Functional Components
+
+**Functional Component** adalah komponen React yang dibuat menggunakan fungsi JavaScript (function). Fungsi tersebut akan mengembalikan elemen JSX yang nantinya ditampilkan sebagai bagian dari tampilan aplikasi.
+
+Functional Component merupakan cara yang umum digunakan untuk membuat komponen dalam React modern.
+
+Contoh sederhana:
+
+```javascript
+function Header() {
+  return <h1>Selamat Datang di ReactJS</h1>;
+}
+
+export default Header;
+```
+
+Penjelasan kode:
+
+- function `Header()` merupakan deklarasi fungsi yang menjadi komponen.
+- `return` digunakan untuk mengembalikan elemen JSX.
+- `<h1>` merupakan elemen yang akan ditampilkan.
+- `export default Header` digunakan agar komponen dapat diimpor oleh file lain.
+
+Contoh menggunakan komponen tersebut ke dalam aplikasi:
+
+```javascript
+function Header() {
+  return <h1>Selamat Datang di ReactJS</h1>;
+}
+
+function App() {
+  return <Header />;
+}
+
+export default App;
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-30.png)
+
+Ada beberapa ciri functional component yang perlu dipahami:
+
+- **Dibuat menggunakan fungsi JavaScript:** sudah kita coba pada contoh di atas.
+- **Nama komponen diawali huruf kapital:** contohnya ditulis `Header` bukan `header`, karena React membedakan komponen dengan elemen HTML berdasarkan penulisan nama. `<div>` dianggap sebagai elemen HTML, `<Header />` dianggap sebagai komponen React, `<header />` dianggap sebagai elemen HTML bawaan.
+- **Menggunakan return untuk menghasilkan JSX**
+- **Dapat digunakan di dalam komponen lain:** pada contoh di atas saya menggunakan komponen `Header` di dalam komponen `App`.
+
+## Functional Components dan Class Components
+
+Dalam React, terdapat dua pendekatan untuk membuat komponen, yaitu Functional Component dan Class Component.
+
+| Aspek           | Functional Component   | Class Component                 |
+| --------------- | ---------------------- | ------------------------------- |
+| Bentuk          | Fungsi JavaScript      | Class JavaScript                |
+| Penulisan       | `function`             | `class`                         |
+| Menghasilkan UI | `return`               | `render()`                      |
+| State           | Menggunakan Hooks      | Menggunakan state class         |
+| Penggunaan      | Umum pada React modern | Banyak ditemukan pada kode lama |
+
+Contoh Functional Component:
+
+```javascript
+function App() {
+  return <h1>Belajar ReactJS</h1>;
+}
+```
+
+Contoh Class Component:
+
+```javascript
+import { Component } from "react";
+
+class App extends Component {
+  render() {
+    return <h1>Belajar ReactJS</h1>;
+  }
+}
+
+export default App;
+```
+
+Untuk pembelajaran ReactJS yang sedang kita lakukan, kita akan lebih banyak menggunakan Functional Component.
+
+Hal ini karena Functional Component lebih sederhana untuk dipelajari dan mendukung React Hooks seperti `useState` dan `useEffect`.
+
+## Membuat Component
+
+Setelah memahami pengertian dan Functional Component, sekarang kita akan belajar membuat komponen sendiri.
+
+Dalam React, komponen dapat dibuat dengan cara menuliskan fungsi JavaScript yang mengembalikan JSX.
+
+Ada dua hal yang perlu dipahami:
+
+- Membuat komponen dalam satu file.
+- Membuat komponen dalam file terpisah.
+
+**1. Membuat Component dalam Satu File**
+
+Cara paling sederhana adalah membuat beberapa komponen dalam satu file `App.jsx`. Contohnya:
+
+```javascript
+function Header() {
+  return <h1>Website Belajar ReactJS</h1>;
+}
+
+function Content() {
+  return <p>Selamat datang di halaman belajar ReactJS.</p>;
+}
+
+function Footer() {
+  return <p>Copyright 2026 - Belajar ReactJS</p>;
+}
+
+function App() {
+  return (
+    <div>
+      <Header />
+      <Content />
+      <Footer />
+    </div>
+  );
+}
+
+export default App;
+```
+
+Mari kita pahami kode tersebut.
+
+**Komponen Header**
+
+```javascript
+function Header() {
+  return <h1>Website Belajar ReactJS</h1>;
+}
+```
+
+Komponen ini bertugas menampilkan judul website.
+
+**Komponen Content**
+
+```javascript
+function Content() {
+  return <p>Selamat datang di halaman belajar ReactJS.</p>;
+}
+```
+
+Komponen ini bertugas menampilkan konten utama.
+
+**Komponen Footer**
+
+```javascript
+function Footer() {
+  return <p>Copyright 2026 - Belajar ReactJS</p>;
+}
+```
+
+Komponen ini bertugas menampilkan informasi bagian bawah website.
+
+**Komponen App**
+
+```javascript
+function App() {
+  return (
+    <div>
+      <Header />
+      <Content />
+      <Footer />
+    </div>
+  );
+}
+```
+
+Komponen ini bertugas menggabungkan ketiga komponen tersebut menjadi satu halaman.
+
+Hasil tampilan:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-31.png)
+
+Perhatikan bahwa kita tidak menuliskan seluruh tampilan secara langsung di dalam `App`. Kita membuat komponen kecil, kemudian menggabungkannya.
+
+**2. Membuat Component dalam File Terpisah**
+
+Jika aplikasi semakin besar, sebaiknya setiap komponen dibuat dalam file tersendiri. Tujuannya agar kode lebih terorganisasi dan mudah dikelola. Sebagai contoh, kita akan membuat website yang memiliki Header, Content, dan Footer.
+
+Pertama, siapkan struktur folder berikut:
+
+```text
+src/
+│
+├── components/
+│   ├── Header.jsx
+│   ├── Content.jsx
+│   └── Footer.jsx
+│
+├── App.jsx
+├── App.css
+├── index.css
+└── main.jsx
+```
+
+Folder `components` digunakan untuk menyimpan file komponen. Selanjutnya, kita buat masing-masing file.
+
+**Membuat Header.jsx**
+
+Buka folder `components`, buat file `Header.jsx`, kemudian masukkan kode:
+
+```javascript
+function Header() {
+  return (
+    <header>
+      <h1>Website Belajar ReactJS</h1>
+      <p>Belajar ReactJS dari Dasar</p>
+    </header>
+  );
+}
+
+export default Header;
+```
+
+**Membuat Content.jsx**
+
+Buat file `Content.jsx`:
+
+```javascript
+function Content() {
+  return (
+    <main>
+      <h2>Selamat Datang!</h2>
+      <p>Ini adalah halaman pembelajaran ReactJS menggunakan Components.</p>
+    </main>
+  );
+}
+
+export default Content;
+```
+
+**Membuat Footer.jsx**
+
+Buat fle `Footer.jsx`:
+
+```javascript
+function Footer() {
+  return (
+    <footer>
+      <p>Copyright 2026 - Belajar ReactJS</p>
+    </footer>
+  );
+}
+
+export default Footer;
+```
+
+Sampai tahap ini, kita sudah memiliki tiga komponen yang berbeda. Namun, komponen tersebut belum ditampilkan karena belum dipanggil oleh komponen utama. Nantinya kita akan memanggil ketiganya dari `App.jsx`.
+
+**3. Memahami Export dan Import Component**
+
+Ketika komponen dibuat dalam file terpisah, kita membutuhkan `export` dan `import`.
+
+**Export** digunakan untuk menyediakan komponen agar dapat digunakan oleh file lain.
+
+Contoh:
+
+```javascript
+function Header() {
+  return <h1>Website Saya</h1>;
+}
+
+export default Header;
+```
+
+Kode `export default Header` berarti komponen Header dapat diimpor dari file lain.
+
+Sementara itu, **Import** digunakan untuk mengambil komponen dari file lain.
+
+Contoh:
+
+```javascript
+import Header from "./components/Header";
+```
+
+Artinya, kita mengambil komponen `Header` dari file yang berada di dalam folder `components`.
+
+## Menggunakan Component
+
+Setelah berhasil membuat komponen, sekarang kita akan mempelajari cara menggunakan atau memanggil komponen tersebut. Dalam React, komponen digunakan dengan menuliskan namanya seperti tag JSX.
+
+Contoh:
+
+```javascript
+<Header />
+```
+
+Penulisan tersebut berarti kita sedang menggunakan komponen `Header`.
+
+**1. Memanggil Component di dalam App.jsx**
+
+Sekarang buka file `App.jsx`.
+
+Masukkan kode berikut:
+
+```javascript
+import Header from "./components/Header";
+import Content from "./components/Content";
+import Footer from "./components/Footer";
+
+function App() {
+  return (
+    <div>
+      <Header />
+      <Content />
+      <Footer />
+    </div>
+  );
+}
+
+export default App;
+```
+
+Perhatikan bagian import:
+
+```javascript
+import Header from "./components/Header";
+import Content from "./components/Content";
+import Footer from "./components/Footer";
+```
+
+Bagian tersebut digunakan untuk mengambil ketiga komponen yang sudah dibuat sebelumnya.
+
+Kemudian:
+
+```javascript
+<Header />
+<Content />
+<Footer />
+```
+
+Digunakan untuk menampilkan komponen di dalam aplikasi.
+
+Hasil akhirnya adalah satu halaman website yang terdiri dari tiga komponen.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-32.png)
+
+Berikut isi folder `src` di project saya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-33.png)
+
+Beberapa file sengaja saya hapus, saya sisakan yang penting saja.
+
+**2. Menggunakan Component Lebih dari Satu Kali**
+
+Salah satu kelebihan Component adalah dapat digunakan berulang kali. Misalnya, kita ingin menampilkan tiga kartu materi pembelajaran. Kita dapat membuat satu komponen Card, kemudian memanggilnya sebanyak tiga kali.
+
+```javascript
+function Card() {
+  return (
+    <div className="card">
+      <h3>Belajar ReactJS</h3>
+      <p>Materi pengenalan ReactJS.</p>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <h1>Daftar Materi</h1>
+
+      <Card />
+      <Card />
+      <Card />
+    </div>
+  );
+}
+
+export default App;
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-34.png)
+
+Meskipun kita memanggil `<Card />` sebanyak tiga kali, kode komponen Card hanya ditulis satu kali. Inilah salah satu manfaat utama penggunaan Component dalam React.
+
+**3. Menggunakan Component di dalam Component Lain**
+
+Komponen React juga dapat disusun secara bertingkat atau bersarang (_nested components_). Contohnya, sebuah komponen `App` menggunakan komponen `Header`, `Content`, dan `Footer`. Kemudian, komponen `Content` menggunakan komponen `Card`.
+
+Strukturnya:
+
+```text
+App
+│
+├── Header
+│
+├── Content
+│   ├── Card
+│   ├── Card
+│   └── Card
+│
+└── Footer
+```
+
+Contoh implementasi:
+
+```javascript
+function Header() {
+  return <h1>Website Pembelajaran</h1>;
+}
+
+function Card() {
+  return (
+    <div>
+      <h3>Belajar ReactJS</h3>
+      <p>Materi dasar ReactJS.</p>
+    </div>
+  );
+}
+
+function Content() {
+  return (
+    <main>
+      <h2>Daftar Materi</h2>
+      <Card />
+      <Card />
+      <Card />
+    </main>
+  );
+}
+
+function Footer() {
+  return <p>Copyright 2026</p>;
+}
+
+function App() {
+  return (
+    <div>
+      <Header />
+      <Content />
+      <Footer />
+    </div>
+  );
+}
+
+export default App;
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-35.png)
+
+Dari contoh tersebut, kita dapat melihat bahwa komponen `Content` memiliki tiga komponen `Card` di dalamnya. Dengan cara ini, aplikasi dapat disusun menjadi bagian-bagian kecil yang saling berhubungan.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-36.png)
+
+## E. Praktik: Membuat Website dengan Multiple Components
+
+Sekarang kita akan menerapkan seluruh materi yang sudah dipelajari dengan membuat halaman website sederhana. Kita akan membuat halaman **Daftar Materi Belajar ReactJS** menggunakan beberapa komponen.
+
+Berikut struktur foldernya:
+
+```text
+src/
+│
+├── components/
+│   ├── Header.jsx
+│   ├── Content.jsx
+│   ├── Card.jsx
+│   └── Footer.jsx
+│
+├── App.jsx
+├── App.css
+└── main.jsx
+```
+
+Silahkan disiapkan filenya, boleh membuat project baru ataupun menggunakan project **belajar-react**
+
+**Membuat Komponen Header**
+
+Buka `components/Header.jsx`:
+
+```javascript
+function Header() {
+  return (
+    <header className="header">
+      <h1>Belajar ReactJS</h1>
+      <p>Platform Pembelajaran Frontend Development</p>
+    </header>
+  );
+}
+
+export default Header;
+```
+
+**Membuat Komponen Card**
+
+Buka `components/Card.jsx`:
+
+```javascript
+function Card({ nomor, judul, deskripsi }) {
+  return (
+    <div className="card">
+      <span className="card-number">{nomor}</span>
+
+      <div>
+        <h3>{judul}</h3>
+        <p>{deskripsi}</p>
+      </div>
+    </div>
+  );
+}
+
+export default Card;
+```
+
+Perhatikan kode
+
+```javascript
+function Card({ nomor, judul, deskripsi })
+```
+
+Pada contoh ini kita menggunakan `props`, yaitu cara React mengirimkan data dari komponen induk ke komponen anak. Kita akan membahas Props lebih mendalam pada materi berikutnya. Untuk sekarang, cukup pahami bahwa `nomor`, `judul`, dan `deskripsi` merupakan data yang diterima oleh komponen Card.
+
+**Membuat Komponen Content**
+
+Buka `components/Content.jsx`:
+
+```javascript
+import Card from "./Card";
+
+function Content() {
+  return (
+    <main className="content">
+      <h2>Daftar Materi</h2>
+
+      <Card
+        nomor="01"
+        judul="Pengenalan ReactJS"
+        deskripsi="Memahami dasar dan konsep ReactJS."
+      />
+
+      <Card
+        nomor="02"
+        judul="Persiapan Environment"
+        deskripsi="Instalasi Node.js, NPM, dan Vite."
+      />
+
+      <Card
+        nomor="03"
+        judul="Pengenalan JSX"
+        deskripsi="Belajar sintaks JSX dalam React."
+      />
+
+      <Card
+        nomor="04"
+        judul="Components"
+        deskripsi="Membuat dan menggunakan komponen."
+      />
+    </main>
+  );
+}
+
+export default Content;
+```
+
+Perhatikan bahwa kita menggunakan `<Card />` sebanyak empat kali dengan data yang berbeda.
+
+**Membuat Komponen Footer**
+
+Buka `components/Footer.jsx`:
+
+```javascript
+function Footer() {
+  return (
+    <footer className="footer">
+      <p>Copyright 2026 - Belajar ReactJS</p>
+    </footer>
+  );
+}
+
+export default Footer;
+```
+
+**Menggabungkan Semua Komponen di App.jsx**
+
+Sekarang buka `App.jsx`:
+
+```javascript
+import "./App.css";
+
+import Header from "./components/Header";
+import Content from "./components/Content";
+import Footer from "./components/Footer";
+
+function App() {
+  return (
+    <div className="container">
+      <Header />
+      <Content />
+      <Footer />
+    </div>
+  );
+}
+
+export default App;
+```
+
+Di sini, `App` bertindak sebagai komponen utama yang menggabungkan komponen lainnya.
+
+**Membuat Style App.css**:
+
+Buka `src/App.css`:
+
+```javascript
+.container {
+  max-width: 750px;
+  margin: 50px auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  color: #172554;
+}
+
+.header {
+  padding: 25px;
+  background-color: #eff6ff;
+  border-radius: 10px;
+  margin-bottom: 30px;
+}
+
+.header h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+
+.header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.content h2 {
+  margin-bottom: 20px;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  margin-bottom: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background-color: white;
+}
+
+.card-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 42px;
+  background-color: #dbeafe;
+  color: #2563eb;
+  font-weight: bold;
+  border-radius: 8px;
+}
+
+.card h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.footer {
+  margin-top: 30px;
+  padding: 20px;
+  text-align: center;
+  background-color: #f8fafc;
+  border-radius: 10px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .container {
+    margin: 20px auto;
+    padding: 15px;
+  }
+
+  .header h1 {
+    font-size: 22px;
+  }
+}
+```
+
+Simpan semua file dengan `Ctrl + S`, kemudian lihat hasilnya di browser.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-37.png)
