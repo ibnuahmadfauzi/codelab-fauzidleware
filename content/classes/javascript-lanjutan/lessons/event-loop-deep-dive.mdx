@@ -1,0 +1,105 @@
+---
+title: "Event Loop Deep Dive"
+description: "Belajar Microtask Queue, Macrotask Queue, Task Scheduling dalam JavaScript"
+order: 3
+---
+
+## Pengertian Event Loop
+
+**Event Loop** adalah mekanisme dalam JavaScript yang bertugas mengatur jalannya kode, terutama ketika program menjalankan proses asynchronous (asinkron). Sederhananya, Event Loop membantu JavaScript mengatur pekerjaan mana yang harus dijalankan terlebih dahulu dan pekerjaan mana yang harus menunggu.
+
+Mengapa Event Loop diperlukan ?
+
+JavaScript pada dasarnya menjalankan kode menggunakan Call Stack (single-threaded). Artinya, JavaScript menjalankan satu pekerjaan JavaScript pada satu waktu di Call Stack.
+
+![Ilustrasi JavaScript](/images/javascript/javascript-lanjutan-8.png)
+
+Namun, dalam aplikasi web, kita sering menemukan proses yang membutuhkan waktu, seperti:
+
+- Mengambil data dari server menggunakan `fetch()`
+- Menjalankan `setTimeout()`
+- Menangani klik tombol
+- Membaca respons dari API
+
+Jika semua proses tersebut harus menunggu satu persatu di Call Stack, aplikasi bisa terasa lambat. Di sinilah Event Loop berperan, yaitu mengatur kapan pekerjaan asynchronous dapat dijalankan setelah Call Stack tersedia.
+
+**Analogi sederhana**
+
+Bayangkan kamu sedang bekerja di sebuah restoran:
+
+- **Call Stack:** koki yang sedang mengerjakan pesananan
+- **Web APIs:** peralatan dan bagian restoran yang membantu memproses pekerjaan
+- **Task Queue:** daftar pesanan yang menunggu giliran
+- **Event Loop:** pelayan yang memeriksa apakah koki sudah selesai dan siap menerima pekerjaan berikutnya
+
+Dengan mekanisme ini, JavaScript dapat menangani berbagai pekerjaan tanpa harus menghentikan seluruh proses program.
+
+## Komponen Utama Event Loop
+
+Sebelum mempelajarai Microtask Queue dan Macrotask Queue, kita perlu mengenal beberapa komponen yang bekerja bersama dalam Event Loop.
+
+![Ilustrasi JavaScript](/images/javascript/javascript-lanjutan-7.png)
+
+| Komponen        | Fungsi                                                          |
+| --------------- | --------------------------------------------------------------- |
+| Call Stack      | Menjalankan kode JavaScript                                     |
+| Web APIs        | Menangani fitur asynchronous yang disediakan lingkungan browser |
+| Microtask Queue | Menampung microtask yang menunggu untuk dijalankan              |
+| Macrotask Queue | Menampung task seperti callback setTimeout dan event tertentu   |
+| Event Loop      | Mengatur pemindahan pekerjaan ke Call Stack ketika memungkinkan |
+
+**Catatan:** Web APIs merupakan fasilitas dari browser, bukan bagian dari bahasa JavaScript itu sendiri. Di Node.js, terdapat mekanisme dan API lingkungan runtime yang berbeda.
+
+## Microtask Queue
+
+**Microtask Queue** adalah antrean yang digunakan untuk menyimpan pekerjaan asynchronous berprioritas lebih tinggi yang akan dijalankan setelah pekerjaan JavaScript yang sedang berjalan selesai.
+
+Sederhananya, Microtask Queue adalah antrean pekerjaan yang harus segera diproses sebelum JavaScript mengambil task berikutnya dari Macrotask Queue.
+
+**Apa saja yang masuk Macrotask Queue?**
+
+Beberapa contoh pekerjaan yang masuk ke Microtask Queue:
+
+- Callback dari `.then()` pada Promise
+- Callback dari `.catch()` pada Promise
+- Callback dari `.finally()` pada Promise
+- Fungsi `queueMicrotask()`
+
+**Contoh penggunaan Microtask Queue**
+
+Perhatikan kode berikut:
+
+```javascript
+console.log("Pertama");
+
+Promise.resolve().then(() => {
+  console.log("Kedua");
+});
+
+console.log("Ketiga");
+```
+
+Pada contoh di atas:
+
+1. `console.log("Pertama")` dijalankan terlebih dahulu
+2. Callbacl `.then()` dimasukkan ke Microtask Queue
+3. `console.log("Ketiga")` dijalankan
+4. Call Stack menjadi kosong
+5. Event Loop memproses Microtask Queue
+6. `console.log("Kedua")` akhirnya dijalankan
+
+Microtask akan diproses setelah pekerjaan JavaScript saat ini selesai, sebelum Event Loop melanjutkan ke task berikutnya.
+
+**Contoh menggunakan queueMicrotask()**
+
+```javascript
+console.log("Mulai");
+
+queueMicrotask(() => {
+  console.log("Microtask dijalankan");
+});
+
+console.log("Selesai");
+```
+
+Fungsi `queueMicrotask()` digunakan untuk memasukkan pekerjaan langsung ke Microtask Queue.

@@ -1,0 +1,432 @@
+---
+title: "Pengenalan ReactJS"
+description: "Memulai mengenal ReactJS, sejarah ReactJS, fungsi ReactJS, kelebihan dan kekurangan ReactJS"
+order: 1
+---
+
+Setelah mempelajari materi ini, paling tidak kita bisa paham pengertian serta konsep dasar dari ReactJS, mengetahui sejarah perkembangan ReactJS, fungsi ReactJS dalam pengembangan aplikasi web, serta mengidentifikasi kelebihan dan kekurangan ReactJS.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-1.jpg)
+
+## Pengertian ReactJS
+
+**ReactJS** atau yang sekarang lebih sering disebut **React** adalah sebuah JavaScript Library yang digunakan untuk membangun antarmuka pengguna (_User Interface_ atau UI), khususnya pada aplikasi web.
+
+React memungkinkan developer membuat tampilan website menggunakan bagian-bagian kecil yang disebut **Component (Komponen)**. Setiap komponen dapat memiliki struktur, tampilan, dan fungsi tersendiri sehingga bisa digunakan kembali pada bagian lain aplikasi.
+
+React bekerja dengan pendekatan deklaratif, yaitu developer cukup menentukan seperti apa tampilan aplikasi berdasarkan kondisi data saat ini. React kemudian mengelola proses pembaruan tampilan ketika data berubah.
+
+Sebagai contoh, ketika kita membuat aplikasi toko online, tampilan aplikasi dapat dibagi menjadi beberapa komponen:
+
+- **Navbar:** bagian navigasi website
+- **Sidebar:** bagian menu samping
+- **ProductCard:** komponen untuk menampilkan produk
+- **ProductList:** komponen untuk menampilkan daftar produk
+- **Footer:** bagian bawah website
+
+Dengan pendekatan tersebut, developer tidak perlu menulis seluruh tampilan website dalam satu file besar.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-2.png)
+
+React sebenarnya merupakan **JavaScript Library**, bukan framework JavaScript secara keseluruhan. Perbedaannya:
+
+| JavaScript Library                                                            | JavaScript Framework                                                        |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Menyediakan fungsi tertentu untuk membantu pengembangan aplikasi              | Menyediakan struktur dan aturan pengembangan aplikasi yang lebih menyeluruh |
+| Developer memiliki kebebasan lebih besar dalam menentukan arsitektur aplikasi | Developer biasanya mengikuti pola dan struktur yang telah ditentukan        |
+| Contoh: React                                                                 | Contoh: Angular                                                             |
+
+React berfokus pada bagian view atau tampilan aplikasi. Untuk kebutuhan lain seperti routing, pengelolaan data global, dan komunikasi dengan API, developer dapat menggunakan library atau tools tambahan.
+
+## Konsep Dasar ReactJS
+
+Ada beberapa konsep penting yang perlu dipahami ketika mempelajari React.
+
+**a. Component**
+
+Component adalah bagian kecil dari antarmuka pengguna yang dapat dibuat secara terpisah dan digunakan kembali.
+
+Contoh:
+
+```javascript
+function Welcome() {
+  return <h1>Selamat Datang!</h1>;
+}
+
+function App() {
+  return (
+    <div>
+      <Welcome />
+      <Welcome />
+    </div>
+  );
+}
+```
+
+Pada contoh tersebut `Welcome` merupakan sebuah komponen yang digunaka dua kali dalam komponen `App`.
+
+Untuk saat ini tidak perlu dipraktikkan dulu, cukup dibaca nanti kita mulai praktik pada materi berikutnya.
+
+**b. JSX (JavaScript XML)**
+
+JSX adalah sintaks yang memungkinkan developer menulis struktur tampilan menyerupai HTML di dalam JavaScript.
+
+Contoh:
+
+```javascript
+function App() {
+  const nama = "Fauzi";
+
+  return <h1>Halo, {nama}!</h1>;
+}
+```
+
+JSX memungkinkan developer menggabungkan logika JavaScript dengan struktur tampilan aplikasi.
+
+**c. Props**
+
+Props merupakan data yang dikirimkan dari komponen induk (_parent component_) ke komponen anak (_child component_).
+
+Contoh:
+
+```javascript
+function Profile(props) {
+  return <h2>Nama: {props.nama}</h2>;
+}
+
+function App() {
+  return <Profile nama="Fauzi" />;
+}
+```
+
+**d. State**
+
+State merupakan data internal komponen yang dapat berubah selama aplikasi berjalan. Ketika state berubah, React akan memperbarui tampilan yang bergantung pada state tersebut.
+
+Contoh:
+
+```javascript
+import { useState } from "react";
+
+function Counter() {
+  const [angka, setAngka] = useState(0);
+
+  return (
+    <div>
+      <h2>Angka: {angka}</h2>
+      <button onClick={() => setAngka(angka + 1)}>Tambah</button>
+    </div>
+  );
+}
+```
+
+Pada contoh tersebut, setiap tombol diklik, nilai angka bertambah satu dan tampilan diperbarui.
+
+**e. Virtual DOM**
+
+Virtual DOM adalah representasi DOM dalam bentuk struktur JavaScript yang digunakan React untuk membantu mengelola pembaruan tampilan. Ketika data berubah, React membandingkan representasi tampilan sebelumnya dengan yang terbaru, kemudian mengoordinasikan perubahan yang diperlukan pada DOM sebenarnya.
+
+Tujuannya adalah mengelola pembaruan antarmuka secara efisien.
+
+## Sejarah ReactJS
+
+React pertama kali dikembangkan oleh **Jordan Walke**, seorang software engineer yang bekerja di Facebook (sekarang Meta).
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-3.jpg)
+
+Pada saat itu, Facebook menghadapi tantangan dalam mengembangkan antarmuka pengguna yang kompleks dan dinamis. Aplikasi Facebook memiliki banyak elemen yang terus berubah, seperti:
+
+- News Feed
+- Kolom komentar
+- Notifikasi
+- Daftar pertemanan
+- Pesan pengguna
+
+Perubahan data pada berbagai bagian aplikasi membuat pengelolaan tampilan menjadi semakin kompleks. Untuk mengatasi permasalahan tersebut, Jordan Walke mengembangkan sebuah library JavaScript yang menggunakan pendekatan component-based.
+
+**Berikut adalah perjalanan perkembangan React:**
+
+1. **2011 :** React mulai dikembangkan oleh Jordan Walke di Facebook untuk membantu mengelola antarmuka pengguna yang kompleks.
+2. **2012 :** React mulai digunakan dalam pengembangan antarmuka Instagram setelah Facebook mengakusisi Instagram.
+3. **2013 :** React dikenalkan secara terbuka pada konferensi JavaScript JSConf US 2013.
+4. **2015 :** Facebook memperkenalkan React Native untuk memungkinkan pengembangan aplikasi mobile menggunakan JavaScript dan pendekatan React.
+5. **2016 :** React semakin populer dan ekosistemnya berkembang melalui berbagai fitur dan tools pendukung, termasuk pengembangan Hooks.
+6. **2019 :** React 16.8 dirilis dengan memperkenalkan Hooks, seperti `useState` dan `useEffect`, untuk menggunakan fitur React dalam function component.
+7. **2022 :** React 18 dirlis dengan peningkatan seperti Concurrent Rendering dan Automatic Batching.
+8. **2025 :** React 19 dirilis dengan berbagai kemampuan baru, termasuk Actions, dukungan form yang lebih baik, dan React Server Components.
+
+React menjadi populer karena menawarkan pendekatan pengembangan antarmuka yang lebih terstruktur dan mudah dikembangkan. Beberapa faktor yang mendorong popularitas React antara lain:
+
+- Dikembangkan dan digunakan oleh perusahaan teknologi besar.
+- Menggunakan konsep komponen yang dapat digunakan kembali
+- Memiliki komunitas developer yang luas
+- Memiliki ekosistem library dan tools yang beragam
+- Mendukung pengembangan aplikasi web yang interaktif
+- Memiliki dokumentasi dan sumber pembelajaran yang luas
+
+Beberapa perusahaan dan platform yang diketahui menggunakan React dalam pengembangan produknya antara lain:
+
+- Facebook
+- Instagram
+- Netlix
+- Airbnb
+- dll.
+
+Penggunaan React dapat berbeda-beda pada setiap produk dan tidak berarti seluruh halaman atau sistem perusahaan tersebut dibangun menggunakan React.
+
+## Fungsi ReactJS
+
+ReactJS memiliki beberapa fungsi utama dalam pengembangan aplikasi web modern.
+
+**1. Membangun Antarmuka Pengguna (User Interface)**
+
+Fungsi utama React adalah membantu developer membuat tampilan website yang interaktif dan dinamis. Contohnya:
+
+- Halaman dashboard
+- Halaman profil pengguna
+- Halaman login dan registrasi
+- Halaman katalog produk
+- Halaman media sosial
+
+**2. Membuat Komponen yang Dapat Digunakan Kembali**
+
+React memungkinkan developer membagi tampilan website menjadi beberapa komponen kecil. Misalnya, dalam aplikasi toko online terdapat komponen:
+
+- Header
+- Navbar
+- ProductCard
+- ProductList
+- ShoppingCart
+
+Komponen tersebut dapat digunakan kembali tanpa harus menulis ulang seluruh kode.
+
+**3. Mengelola Perubahan Data pada Tampilan**
+
+React membantu mengelola perubahan data menggunakan State. Contohnya, ketika pengguna menambahkan produk ke keranjang belanja, jumlah produk pada ikon keranjang dapat berubah secara otomatis.
+
+**4. Membuat Single Page Application (SPA)**
+
+React sering digunakan untuk membangun aplikasi SPA (_Single Page Application_). SPA merupakan aplikasi web yang dapat berpindah tampilan atau halaman tanpa harus memuat ulang seluruh dokumen HTML setiap kali pengguna melakukan navigasi.
+
+Contohnya:
+
+- Dashboard administrasi
+- Aplikasi manajemen tugas
+- Aplikasi pengelolaan keuangan
+- Aplikasi pembelajaran online
+
+Untuk mengatur navigasi pada aplikasi React, developer biasanya menggunakan library tambahan seperti React Router.
+
+**5. Mengintegrasikan Data dari API**
+
+React dapat digunakan untuk mengambil dan menampilkan data dari API (_Application Programming Interface_).
+
+Contohnya, sebuah aplikasi cuaca mengambil informasi suhu dari API kemudian menampilkannya kepada pengguna.
+
+Contoh kode integrasi API dengan React:
+
+```javascript
+import { useEffect, useState } from "react";
+
+function App() {
+  const [produk, setProduk] = useState([]);
+
+  useEffect(() => {
+    fetch("https://fakestoreapi.com/products")
+      .then((response) => response.json())
+      .then((data) => setProduk(data));
+  }, []);
+
+  return (
+    <div>
+      <h1>Daftar Produk</h1>
+
+      {produk.map((item) => (
+        <p key={item.id}>{item.title}</p>
+      ))}
+    </div>
+  );
+}
+
+export default App;
+```
+
+Pada kode tersebut:
+
+- `useState` digunakan untuk menyimpan data produk.
+- `useEffect` digunakan untuk menjalankan proses pengambilan data.
+- `fetch()` digunakan untuk meminta data dari API.
+- `map()` digunakan untuk menampilkan setiap produk.
+- `key` digunakan untuk memberikan identitas unik pada setiap elemen daftar.
+
+**6. Mengembangkan Aplikasi Mobile**
+
+Melalui React Native, developer dapat menggunakan konsep dan pengetahuan React untuk mengembangkan aplikasi mobile Android maupun iOS.
+
+Perlu diketahui bahwa React dan React Native merupakan dua teknologi berbeda. React digunakan untuk mengembangkan UI, sedangkan React Native menyediakan komponen dan kemampuan untuk membangun aplikasi mobile.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-4.jpg)
+
+## Kelebihan ReactJS
+
+React memiliki berbagai kelebihan yang membuatnya banyak digunakan dalam pengembangan aplikasi web.
+
+**1. Component-Based Architecture**
+
+React menggunakan pendekatan berbasis komponen. Developer dapat membagi aplikasi menjadi bagian-bagian kecil sehingga kode lebih terorganisasi dan mudah dikelola.
+
+**2. Dapat Digunakan Kembali (Reusable Components)**
+
+Komponen yang sudah dibuat dapat digunakan kembali pada bagian lain aplikasi. Contohnya, komponen tombol login dapat digunakan pada halaman login, registrasi, maupun halaman lainnya.
+
+**3. Memiliki Perfoma yang Baik**
+
+React meggunakan mekanisme pembaruan tampilan yang membantu menghindari perubahan DOM yang tidak diperlukan. Dengan pengelolaan pembaruan yang tepat, aplikasi dapat memberikan pengalaman penggunaan yang responsif. Namun, performa tetap bergantung pada bagaimana aplikasi dirancang dan dioptimalkan.
+
+**4. Menggunakan JavaScript dan JSX**
+
+React menggunakan JavaScript sebagai bahasa utama dan JSX untuk menulis struktur tampilan. Hal ini memudahkan developer JavaScript untuk mempelajari pengembangan antarmuka menggunakan React.
+
+**5. Memiliki Komunitas yang Besar**
+
+React memiliki komunitas developer yang luas. Banyak tutorial, dokumentasi, forum diskusi, dan library tambahan yang dapat membantu proses pembelajaran maupun pengembangan aplikasi.
+
+**6. Fleksibel**
+
+React dapat digunakan untuk membangun berbagai jenis aplikasi, mulai dari website sederhana hingga aplikasi web yang kompleks. Developer juga dapat memilih tools tambahan sesuai kebutuhan proyek.
+
+**7. Didukung oleh Ekosistem yang Luas**
+
+React memiliki banyak library dan tools pendukung, seperti:
+
+| Teknologi     | Fungsi                                                   |
+| ------------- | -------------------------------------------------------- |
+| React Router  | Mengatur navigasi halaman                                |
+| Redux Toolkit | Mengelola state aplikasi                                 |
+| Zustand       | Pengelolaan state yang lebih sederhana                   |
+| Tailwind CSS  | Membantu membuat tampilan website                        |
+| Next.js       | Framework berbasis React untuk pengembangan aplikasi web |
+| React Native  | Mengembangkan aplikasi mobile                            |
+
+## Kekurangan ReactJS
+
+Meskipun memiliki banyak kelebihan, React juga mempunyai beberapa kekurangan yang perlu dipahami.
+
+**1. Membutuhkan Pemahaman JavaScript yang Baik**
+
+Untuk mempelajari React, developer perlu memahami dasar-dasar JavaScript terlebih dahulu. Beberapa konsep JavaScript yang penting antara lain:
+
+- Variabel.
+- Tipe data.
+- Function.
+- Array dan Object.
+- Array Methods.
+- Destructuring.
+- Spread Operator.
+- Arrow Function.
+- Module JavaScript.
+- Asynchronous JavaScript.
+
+Tanpa pemahaman JavaScript yang cukup, developer akan kesulitan memahami konsep React.
+
+**2. Banyak Konsep yang Harus Dipelajari**
+
+React memiliki beberapa konsep yang perlu dipahami, seperti:
+
+- Component
+- JSX
+- Props
+- State
+- Hooks
+- Context
+- Lifecycle
+- Rendering
+
+Bagi pemula, banyaknya konsep tersebut terkadang membutuhkan waktu untuk dipahami.
+
+**3. Membutuhkan Library Tambahan**
+
+React berfokus pada pembangunan antarmuka pengguna. Untuk kebutuhan seperti routing, pengelolaan state yang lebih kompleks, dan pengelolaan form, developer mungkin membutuhkan library tambahan. Akibatnya, developer harus mempelajari beberapa teknologi sekaligus.
+
+**4. Perkembangan Teknologi yang Cepat**
+
+Ekosistem React terus berkembang. Perubahan versi, fitur, dan library pendukung membuat developer perlu terus mempelajari perkembangan teknologi terbaru.
+
+**5. Struktur Proyek Bisa Menjadi Kompleks**
+
+Pada aplikasi berskala besar, jumlah komponen dan file dapat menjadi sangat banyak. Jika tidak memiliki struktur folder dan pengelolaan komponen yang baik, kode aplikasi akan sulit dipahami dan dipelihara.
+
+**6. Tidak Langsung Menyediakan Semua Kebutuhan Aplikasi**
+
+React bukan solusi lengkap untuk seluruh kebutuhan pengembangan aplikasi. Developer tetap perlu menentukan teknologi pendukung, misalnya backend, database, routing, dan autentikasi.
+
+## Perbandingan JavaScript Biasa dan ReactJS
+
+Sebelum mempelajari React, penting untuk mengetahui perbedaan antara JavaScript biasa (_Vanilla JavaScript_) dan React.
+
+| Aspek                | Vanilla JavaScript                                    | ReactJS                                        |
+| -------------------- | ----------------------------------------------------- | ---------------------------------------------- |
+| Pengertian           | Bahasa Pemrograman                                    | Library JavaScript                             |
+| Pengelolaan UI       | Umumnya menggunakan DOM API secara langsung           | Menggunakan pendekatan deklaratif dan komponen |
+| Struktur kode        | Tidak memiliki struktur komponen bawan                | Menggunakan Component                          |
+| Pengelolaan data     | Dikelola secara manual atau menggunakan pola tertentu | Menggunakan State dan Props                    |
+| Penggunakan ulang UI | Perlu dibuat dengan pola sendiri                      | Dapat menggunakan kembali komponen             |
+| Pembaruan tampilan   | Umumnya diatur secara manual                          | Dikelola oleh React berdasarkan perubahan data |
+
+**Contoh Perbandingan Kode**
+
+**1. Menggunakan JavaScript Biasa**
+
+```javascript
+<h1 id="judul">Halo!</h1>
+
+<button onclick="ubahJudul()">
+  Ubah Judul
+</button>
+
+<script>
+  function ubahJudul() {
+    document.getElementById("judul").innerText =
+      "Selamat Belajar JavaScript!";
+  }
+</script>
+```
+
+**2. Menggunakan ReactJS**
+
+```javascript
+import { useState } from "react";
+
+function App() {
+  const [judul, setJudul] = useState("Halo!");
+
+  return (
+    <div>
+      <h1>{judul}</h1>
+
+      <button onClick={() => setJudul("Selamat Belajar React!")}>
+        Ubah Judul
+      </button>
+    </div>
+  );
+}
+
+export default App;
+```
+
+**Perbedaannya:**
+
+- Pada JavaScript biasa, kita mengubah elemen HTML secara langsung menggunakan DOM.
+- Pada React, kita mengubah data State, kemudian React mengelola pembaruan tampilan berdasarkan perubahan tersebut.
+
+## Kesimpulan
+
+ReactJS merupakan JavaScript Library yang digunakan untuk membangun antarmuka pengguna secara interaktif dan dinamis.
+
+React menggunakan pendekatan berbasis komponen sehingga aplikasi dapat dibagi menjadi bagian-bagian kecil yang bisa digunakan kembali.
+
+Beberapa konsep penting React adalah Component, JSX, Props, State, dan Virtual DOM.
+
+React memiliki kelebihan seperti fleksibel, komponen dapat digunakan kembali, komunitas besar, dan ekosistem yang luas. Namun, React juga membutuhkan pemahaman JavaScript yang baik serta library tambahan untuk memenuhi kebutuhan pengembangan aplikasi tertentu.
+
+Dengan mempelajari React, developer dapat mengembangkan berbagai aplikasi modern seperti e-commerce, dashboard, aplikasi pembelajaran, dan aplikasi manajemen proyek.
