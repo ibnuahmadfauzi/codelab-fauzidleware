@@ -1,0 +1,369 @@
+---
+title: "Props"
+description: "Mempelajari props, mengirim data melalui props, props children, destructuring props"
+order: 5
+---
+
+Props merupakan salah satu konsep penting dalam ReactJS. Setelah memahami **Components**, materi berikutnya akan mempelajari bagaimana cara mengirimkan data dari satu komponen ke komponen lainnya menggunakan Props.
+
+Dengan Props, kita bisa membuat kompone yang lebih fleksibel karena satu komponen dapat menampilkan data yang berbeda-beda.
+
+## Pengertian Props
+
+**Props (Properties)** adalah mekanisme yang digunakan untuk mengirimkan data dari komponen induk (_parent component_) ke komponen anak (_child component_) di ReactJS. Sederhananya, Props berfungsi seperti parameter pada sebuah fungsi JavaScript.
+
+Misalnya, kita memiliki komponen `Card` yang digunakan untuk menampilkan informasi mahasiswa. Daripada membuat komponen Card berkali-kali dengan isi yang berbeda, kita cukup membuat satu komponen dan mengirimkan data melalui Props.
+
+**Contoh tanpa Props:**
+
+```javascript
+function Mahasiswa() {
+  return (
+    <div>
+      <h2>Ibnu Ahmad Fauzi</h2>
+      <p>Teknik Informatika</p>
+    </div>
+  );
+}
+```
+
+Jika ingin menampilkan mahasiswa lain, kita harus mengubah isi komponen atau membuat komponen baru.
+
+**Contoh menggunakan Props:**
+
+```javascript
+function Mahasiswa(props) {
+  return (
+    <div>
+      <h2>{props.nama}</h2>
+      <p>{props.jurusan}</p>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <Mahasiswa nama="Ibnu Ahmad Fauzi" jurusan="Teknik Informatika" />
+      <Mahasiswa nama="Budi Santoso" jurusan="Sistem Informasi" />
+    </div>
+  );
+}
+
+export default App;
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-38.png)
+
+Perhatikan kode berikut:
+
+```javascript
+<Mahasiswa nama="Ibnu Ahmad Fauzi" jurusan="Teknik Informatika" />
+```
+
+- `Mahasiswa` `adalah` nama komponen.
+- `nama` dan jurusan adalah Props.
+- `"Ibnu Ahmad Fauzi"` dan `"Teknik Informatika"` adalah nilai yang dikirimkan.
+
+**Hal penting tentang Props:**
+
+1. Props digunakan untuk mengirimkan data dari parent ke child.
+2. Props dapat berisi string, angka, boolean, array, object, bahkan function.
+3. Props bersifat read-only, artinya komponen anak tidak boleh mengubah nilai Props secara langsung.
+4. Satu komponen dapat menerima banyak Props.
+
+## Mengirim Data Melalui Props
+
+Mengirim data melalui Props dilakukan dengan memberikan atribut pada komponen ketika dipanggil. Data tersebut kemudian diterima oleh komponen anak melalui parameter fungsi.
+
+**A. Mengirim Props berupa String**
+
+Contoh mengirimkan nama dan jurusan:
+
+```javascript
+function Mahasiswa(props) {
+  return (
+    <div>
+      <h2>{props.nama}</h2>
+      <p>{props.jurusan}</p>
+    </div>
+  );
+}
+
+function App() {
+  return <Mahasiswa nama="Ibnu Ahmad Fauzi" jurusan="Teknik Informatika" />;
+}
+
+export default App;
+```
+
+**B. Mengirim Props berupa Number**
+
+Jika ingin mengirimkan angka, gunakan tanda kurung kurawal `{}`.
+
+```javascript
+function Produk(props) {
+  return (
+    <div>
+      <h2>{props.nama}</h2>
+      <p>Harga: Rp{props.harga}</p>
+    </div>
+  );
+}
+
+function App() {
+  return <Produk nama="Laptop" harga={7500000} />;
+}
+
+export default App;
+```
+
+Perhatikan perbedaannya:
+
+```javascript
+nama="Laptop"       // String
+harga={7500000}     // Number
+```
+
+**C. Mengirim Props berupa Boolean**
+
+Props juga dapat digunakan untuk mengirimkan nilai `true` atau `false`.
+
+```javascript
+function Status(props) {
+  return (
+    <div>
+      <h2>{props.nama}</h2>
+
+      <p>Status: {props.aktif ? "Aktif" : "Tidak Aktif"}</p>
+    </div>
+  );
+}
+
+function App() {
+  return <Status nama="Ibnu" aktif={true} />;
+}
+
+export default App;
+```
+
+**D. Mengirim Props berupa Array**
+
+Props juga dapat menerima kumpulan data dalam bentuk Array.
+
+```javascript
+function DaftarHobi(props) {
+  return (
+    <div>
+      <h2>Daftar Hobi</h2>
+
+      <ul>
+        {props.hobi.map((item, index) => (
+          <li key={index}>{item}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function App() {
+  const daftarHobi = ["Coding", "Membaca", "Bermain Musik"];
+
+  return <DaftarHobi hobi={daftarHobi} />;
+}
+
+export default App;
+```
+
+Data dapat dikirimkan melalui Props dengan berbagai tipe data. Komponen anak kemudian menggunakan data tersebut untuk menampilkan informasi sesuai kebutuhan.
+
+## Props Children
+
+**Props Children** adalah Props khusus yang digunakan untuk menerima elemen atau konten yang ditulis di antara tag pembuka dan tag penutup sebuah komponen. Sederhananya, children memungkinkan kita memasukkan konten ke dalam komponen dari luar.
+
+Contohnya, kita ingin membuat komponen `Card` yang bisa menampilkan isi berbeda-beda.
+
+**A. Contoh penggunaan Children**
+
+```javascript
+function Card(props) {
+  return <div className="card">{props.children}</div>;
+}
+
+function App() {
+  return (
+    <div>
+      <Card>
+        <h2>Belajar ReactJS</h2>
+        <p>Memahami konsep Props Children.</p>
+      </Card>
+
+      <Card>
+        <h2>Belajar JavaScript</h2>
+        <p>Memahami dasar pemrograman JavaScript.</p>
+      </Card>
+    </div>
+  );
+}
+
+export default App;
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-39.png)
+
+Perhatikan bagian berikut:
+
+```javascript
+<Card>
+  <h2>Belajar ReactJS</h2>
+  <p>Memahami konsep Props Children.</p>
+</Card>
+```
+
+Semua elemen yang berada di dalam komponen `Card` akan diterima melalui `props.children`.
+
+**B. Children dengan Destructuring**
+
+Kita juga bisa menuliskan `children` secara langsung menggunakan Destructuring Props.
+
+```javascript
+function Card({ children }) {
+  return <div className="card">{children}</div>;
+}
+```
+
+Hasilnya sama dengan contoh sebelumnya, tetapi penulisannya lebih ringkas.
+
+**C. Kapan menggunakan Props Children?**
+
+Props Children cocok digunakan ketika:
+
+- Membuat Chard yang memiliki isi berbeda-beda
+- Membuat komponen Button dengan teks atau ikon
+- Membuat Layout halaman
+- Membuat Modal atau Popup
+- Membuat komponen pembungkus (_wrapper component_)
+
+Kesimpulannya, Props biasa digunakan untuk mengirimkan data melalui atribut, sedangkan Props Children digunakan untuk mengirimkan konten di dalam komponen.
+
+## Destructuring Props
+
+**Destructuring Props** adalah cara mengambil nilai Props secara langsung menggunakan konsep _destructuring_ dari JavaScript. Tujuannya adalah membuat kode lebih singkat, rapi, dan mudah dibaca.
+
+**A. Menggunakan Props biasa**
+
+```javascript
+function Mahasiswa(props) {
+  return (
+    <div>
+      <h2>{props.nama}</h2>
+      <p>{props.jurusan}</p>
+      <p>{props.semester}</p>
+    </div>
+  );
+}
+```
+
+Pada contoh tersebut, kita harus menuliskan `props.` setiap kali ingin mengakses data.
+
+**B. Menggunakan Destructuring Props**
+
+```javascript
+function Mahasiswa({ nama, jurusan, semester }) {
+  return (
+    <div>
+      <h2>{nama}</h2>
+      <p>{jurusan}</p>
+      <p>Semester {semester}</p>
+    </div>
+  );
+}
+```
+
+Hasilnya sama, tetapi kode menjadi lebih sederhana.
+
+**C. Destructuring dengan Default Value**
+
+Kita juga bisa memberikan nilai default apabila Props tidak dikirimkan oleh komponen induk.
+
+```javascript
+function Mahasiswa({
+  nama = "Nama belum tersedia",
+  jurusan = "Belum ditentukan",
+}) {
+  return (
+    <div>
+      <h2>{nama}</h2>
+      <p>{jurusan}</p>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <Mahasiswa />
+    </div>
+  );
+}
+
+export default App;
+```
+
+Jika tidak ada Props yang dikirimkan, React akan menampilkan nilai default yang sudah ditentukan.
+
+## Praktik: Membuat Data Mahasiswa dengan Props
+
+Berikut saya membuat komponen `Mahasiswa` di dalam file `/components/Mahasiswa.jsx`:
+
+```javascript
+function Mahasiswa({ nama, nim, jurusan, children }) {
+  return (
+    <div className="card">
+      <h2>{nama}</h2>
+      <p>NIM: {nim}</p>
+      <p>Jurusan: {jurusan}</p>
+
+      <div className="deskripsi">{children}</div>
+    </div>
+  );
+}
+
+export default Mahasiswa;
+```
+
+Lalu diterapkan komponen tersebut di dalam file `App.jsx`:
+
+```javascript
+import Mahasiswa from "./components/Mahasiswa";
+
+function App() {
+  return (
+    <div className="container">
+      <h1>Data Mahasiswa</h1>
+
+      <Mahasiswa
+        nama="Ibnu Ahmad Fauzi"
+        nim="19104410028"
+        jurusan="Teknik Informatika"
+      >
+        <p>Mahasiswa yang sedang belajar ReactJS.</p>
+      </Mahasiswa>
+
+      <Mahasiswa nama="Budi Setiawan" nim="19104410029" jurusan="Teknik Sipil">
+        <p>Mahasiswa yang sedang belajar Pengecoran.</p>
+      </Mahasiswa>
+    </div>
+  );
+}
+
+export default App;
+```
+
+Berikut hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-40.png)
