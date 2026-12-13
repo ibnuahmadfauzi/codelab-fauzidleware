@@ -1,0 +1,401 @@
+---
+title: "State"
+description: "Mempelajari state, useState, mengubah state, sampai state vs props"
+order: 6
+---
+
+Setelah sebelumnya belajar **Components** dan **Props**, materi lanjutannya adalah **State**. Dalam ReactJS, State digunakan ketika ingin membuat halaman web yang dapat berubah berdasarkan interaksi pengguna. Misalnya, membuat tombol Like, penghitung angka, fitur menampilkan atau menyembunyikan password, dan formulir interaktif.
+
+## Pengertian State
+
+**State** adalah data atau informasi yang dimiliki oleh sebuah komponen dan dapat berubah selama aplikasi berjalan. Ketika nilai State berubah, React akan memperbarui tampilan komponen secara otomatis (_re-render_) agar sesuai dengan data terbaru.
+
+Sederhananya:
+
+- State menyimpan data dalam sebuah komponen
+- State dapat berubah karena interaksi pengguna atau proses aplikiasi
+- Perubahan State menyebabkan React memperbarui tampilan komponen
+
+**Contoh sederhana**
+
+Bayangkan kita membuat tombol Like. Ketika pertama kali halaman dibuka, jumlah Like adalah 0. Ketika pengguna menekan tombol, jumlah Like bertambah menjadi 1, kemudian 2, dan seterusnya.
+
+Pada contoh tersebut, angka jumlah Like merupakan State. Setiap kali tombol ditekan nilainya berubah dan tampilannya diperbarui.
+
+## Menggunakan useState
+
+Untuk menggunakan State dalam ReactJS, kita dapat menggunakan sebuah Hook bernama **useState**. Itu merupakan Hook React yang digunakan untuk membuat dan mengelola State pada Functional Component.
+
+Sebelum menggunakan `useState`, kita perlu mengimpornya dari React.
+
+```javascript
+import { useState } from "react";
+```
+
+Berikut bentuk dasar penggunaan `useState`:
+
+```javascript
+const [nilai, setNilai] = useState(nilaiAwal);
+```
+
+Mari kita pahami setiap bagiannya:
+
+| Bagian       | Penjelasan                                          |
+| ------------ | --------------------------------------------------- |
+| `nilai`      | Variabel untuk membaca nilai State saat ini         |
+| `setNilai`   | Fungsi untuk mengubah nilai State                   |
+| `useState()` | Fungsi untuk mengubah nillai state                  |
+| `nilaiAwal`  | Nilai awal ketika komponen pertama kali ditampilkan |
+
+Contoh sederhana:
+
+```javascript
+import { useState } from "React";
+
+function App() {
+  const [nama, setNama] = useState("Ibnu");
+
+  return (
+    <div>
+      <h1>Halo, {nama}</h1>
+    </div>
+  );
+}
+
+export default App;
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-41.png)
+
+Pada contoh tersebut:
+
+- `nama` adalah variabel State
+- `setNama` adalah fungsi untuk mengubah State
+- `"Ibnu"` adalah nilai awal State
+
+## Tipe Data dalam State
+
+State tidak hanya digunakan untuk menyimpan teks. Kita juga dapat menyimpan berbagai tipe data.
+
+**String**
+
+Digunakan untuk menyimpan teks.
+
+```javascript
+const [nama, setNama] = useState("Ibnu");
+```
+
+Sama seperti contoh sebelumnya.
+
+**Number**
+
+Digunakan untuk menyimpan angka.
+
+```javascript
+const [umur, setUmur] = useState(20);
+```
+
+**Boolean**
+
+Digunakan untuk menyimpan nilai `true` atau `false`.
+
+```javascript
+const [aktif, setAktif] = useState(true);
+```
+
+**Array**
+
+Digunakan untuk menyimpan kumpulan data.
+
+```javascript
+const [hobi, setHobi] = useState(["Coding", "Membaca"]);
+```
+
+**Object**
+
+Digunakan untuk menyimpan data dalam bentuk objek.
+
+```javascript
+const [mahasiswa, setMahasiswa] = useState({
+  nama: "Ibnu",
+  jurusan: "Teknik Informatika",
+});
+```
+
+Dengan demikian, State dapat digunakan untuk mengelola berbagai jenis data dalam aplikasi ReactJS.
+
+## Mengubah State
+
+State dapat berubah ketika pengguna melakukan suatu tindakan, misalnya menekan tombol, mengisi formulir, atau memilih menu.
+
+Untuk mengubah State, kita harus menggunakan fungsi setter yang diperoleh dari `useState`. Jangan mengubah variabel State secara langsung. Gunakan fungsi setter agar React mengetahui bahwa data telah berubah dan perlu memperbarui tampilan.
+
+**Mengubah State menggunakan tombol**
+
+Contoh membuat aplikasi _Counter_ angka:
+
+```javascript
+import { useState } from "React";
+
+function App() {
+  const [angka, setAngka] = useState(0);
+
+  return (
+    <div>
+      <h1>Counter : {angka}</h1>
+
+      <button onClick={() => setAngka(angka + 1)}>Tambah</button>
+      <button onClick={() => setAngka(angka - 1)}>Kurang</button>
+      <button onClick={() => setAngka(0)}>Reset</button>
+    </div>
+  );
+}
+
+export default App;
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-42.png)
+
+Penjelasan:
+
+- `useState(0)` membuat State dengan nilai awal 0.
+- `setAngka(angka + 1)` menambah angka sebanyak 1.
+- `setAngka(angka - 1)` mengurangi angka sebanyak 1.
+- `setAngka(0)` mengembalikan angka menjadi 0.
+- `onClick` menjalankan fungsi ketika tombol ditekan.
+
+**Mengubah State String**
+
+Misalnya ingin membuat tombol untuk mengubah nama pengguna:
+
+```javascript
+import { useState } from "React";
+
+function App() {
+  const [nama, setNama] = useState("Ibnu");
+
+  return (
+    <div>
+      <h1>Halo, {nama}</h1>
+
+      <button onClick={() => setNama("Budi")}>Ganti Nama</button>
+    </div>
+  );
+}
+
+export default App;
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-43.png)
+
+Ketika tombol ditekan, nama yang awalnya `"Ibnu"` akan berubah menjadi `"Budi"`.
+
+**Mengubah State Boolean**
+
+State Boolean sering digunakan untuk mengatur kondisi tampil atau tidaknya suatu elemen. Contohnya, fitur menampilkan dan menyembunyikan password.
+
+```javascript
+import { useState } from "React";
+
+function App() {
+  const [tampil, setTampil] = useState(false);
+
+  return (
+    <div>
+      <input type={tampil ? "text" : "password"} value="react123" readOnly />
+
+      <button onClick={() => setTampil(!tampil)}>
+        {tampil ? "Sembunyikan" : "Tampilkan"}
+      </button>
+    </div>
+  );
+}
+
+export default App;
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-44.png)
+
+Penjelasan:
+
+- `false` berarti password disembunyikan.
+- `true` berarti password ditampilkan.
+- `!tampil` membalik nilai Boolean.
+- Ketika tombol ditekan, nilai State berubah sehingga jenis input ikut berubah.
+
+**Mengubah State Array**
+
+Jika State berbentuk Array, kita dapat menggunakan metode seperti `map`, `filter`, atau spread operator untuk menghasilkan Array baru. Contoh menambahkan daftar tugas (_To-Do List_);
+
+```javascript
+import { useState } from "react";
+
+function App() {
+  const [tugas, setTugas] = useState(["Belajar HTML", "Belajar CSS"]);
+
+  function tambahTugas() {
+    setTugas([...tugas, "Belajar ReactJS"]);
+  }
+
+  return (
+    <div>
+      <h1>Daftar Tugas</h1>
+
+      {tugas.map((item, index) => (
+        <p key={index}>{item}</p>
+      ))}
+
+      <button onClick={tambahTugas}>Tambah Tugas</button>
+    </div>
+  );
+}
+
+export default App;
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-45.png)
+
+Perhatikan bagian:
+
+```javascript
+setTugas([...tugas, "Belajar ReactJS"]);
+```
+
+Operator `...tugas` digunakan untuk menyalin isi Array sebelumnya, kemudian menambahkan tugas baru.
+
+**Mengubah State Object**
+
+Jika State berbentuk Object, kita dapat menggunakan spread operator agar properti lainnya tetap dipertahankan.
+
+```javascript
+import { useState } from "react";
+
+function App() {
+  const [mahasiswa, setMahasiswa] = useState({
+    nama: "Ibnu",
+    jurusan: "Teknik Informatika",
+  });
+
+  function ubahNama() {
+    setMahasiswa({
+      ...mahasiswa,
+      nama: "Ahmad Fauzi",
+    });
+  }
+
+  return (
+    <div>
+      <h2>{mahasiswa.nama}</h2>
+      <p>{mahasiswa.jurusan}</p>
+
+      <button onClick={ubahNama}>Ubah Nama</button>
+    </div>
+  );
+}
+
+export default App;
+```
+
+Mengapa menggunakan `...mahasiswa`?
+
+Karena kita ingin mempertahankan data `jurusan`, meskipun hanya ingin mengubah `nama`.
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-46.png)
+
+## State vs Props
+
+State dan Props sama-sama digunakan untuk mengelola data dalam ReactJS. Namun, keduanya memiliki fungsi dan cara penggunaan yang berbeda.
+
+| Aspek              | State                              | Props                                     |
+| ------------------ | ---------------------------------- | ----------------------------------------- |
+| Fungsi             | Menyimpan data internal komponen   | Mengirim data ke komponen anak            |
+| Sumber data        | Dikelola oleh komponen itu sendiri | Dikirim oleh komponen induk               |
+| Perubahan          | Dapat diubah melalu setter         | Tidak boleh diubah langsung oleh penerima |
+| Pengguna           | Data yang dapat berubah            | Data atau informasi yang diterima         |
+| Pembaruan tampilan | Berubah ketika State diperbarui    | Berubah ketika Props baru diterima        |
+
+## Praktik: Membuat Aplikasi Counter
+
+Sekarang kita akan membuat aplikasi counter yang lebih bagus dari pada praktik sebelumnya.
+
+Berikut kode file `App.jsx`:
+
+```javascript
+import { useState } from "react";
+import "./App.css";
+
+function App() {
+  const [angka, setAngka] = useState(0);
+
+  return (
+    <div className="container">
+      <h1>Aplikasi Counter</h1>
+
+      <div className="counter">
+        <h2>{angka}</h2>
+
+        <div className="buttons">
+          <button onClick={() => setAngka(angka - 1)}>Kurang</button>
+
+          <button onClick={() => setAngka(0)}>Reset</button>
+
+          <button onClick={() => setAngka(angka + 1)}>Tambah</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default App;
+```
+
+Berikut kode file `App.css`:
+
+```javascript
+.container {
+  max-width: 600px;
+  margin: 50px auto;
+  text-align: center;
+  font-family: Arial, sans-serif;
+}
+
+.counter {
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 30px;
+}
+
+.counter h2 {
+  font-size: 50px;
+  margin: 20px;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 5px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/reactjs/reactjs-47.png)
