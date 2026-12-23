@@ -1,0 +1,315 @@
+---
+title: "Persiapan Environment"
+description: "Belajar Instalasi Composer, XAMPP, VS Code, instalasi Laravel 8"
+order: 2
+---
+
+## 2.1. Pengenalan Environment Development
+
+Sebelum mulai membuat aplikasi menggunakan Laravel 8, kita perlu menyiapkan beberapa perangkat lunak atau tools yang dibutuhkan untuk proses pengembangan aplikasi web. Persiapan ini disebut **Environment Development**, yaitu lingkungan kerja yang berisi perangkat lunak dan konfigurasi untuk menulis, menjalankan, serta menguji aplikasi.
+
+Dalam pembelajaran ini, kita akan menggunakan beberapa tools utama:
+
+- Composer : mengelola library dan dependensi PHP yang dibutuhkan Laravel
+- XAMPP : menyediakan server lokal, PHP, Apache, dan MariaDB untuk menjalankan aplikasi web
+- Code Editor: menulis, mengedit, dan mengelola kode program
+- Laravel 8 : framework PHP yang digunakan untuk membangun aplikasi web
+
+Keempat tools tersebut memiliki fungsi yang berbeda, tetapi saling mendukung dalam proses pengembangan aplikasi Laravel.
+
+## 2.2. Menyiapkan XAMPP
+
+### 2.2.1. Pengertian XAMPP
+
+**XAMPP** adalah paket perangkat lunak yang menyediakan lingkungan server lokal untuk menjalankan dan mengembangkan aplikasi web pada komputer pribadi. XAMPP memiliki beberapa komponen utama:
+
+| Komponen | Fungsi                                                |
+| -------- | ----------------------------------------------------- |
+| Apache   | Web server untuk melayani permintaan HTTP             |
+| MariaDB  | Database untuk menyimpan dan mengelola data           |
+| PHP      | Bahasa pemrograman untuk menjalankan kode server-side |
+| Perl     | Bahasa pemrograman yang juga disertakan dalam XAMPP   |
+
+Dalam pembelajaran Laravel 8, XAMPP digunakan untuk menyediakan PHP dan database MariaDB yang dibutuhkan aplikasi.
+
+### 2.2.2. Langkah Instalasi XAMPP
+
+Jika sudah sampai belajar Laravel, artinya sudah pernah belajar PHP. Dan seharusnya ketika belajar PHP sudah pernah menginstal dan mengguakan XAMPP.
+
+Jika belum atau perlu panduan untuk install lagi berikut langkah-langkahnya:
+
+**Langkah 1. Download XAMPP**
+
+Kunjungi website **Apache Friends** dan untuh XAMPP untuk Windows, berikut link nya: https://www.apachefriends.org/download.html
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-4.png)
+
+**Langkah 2. Jalankan Installer**
+
+Buka file installer XAMPP, pilih komponen yang diperlukan, terutama Apache, MySQL/MariaDB, PHP, dan phpMyAdmin
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-5.png)
+
+**Langkah 3. Tentukan Lokasi Instalasi**
+
+Gunakan lokasi instalasi default: `C:\xampp` atau sesuaikan dengan kebutuhan (biasanya jika Local Disk C: sudah penuh). Kemudian lanjutkan proses instalasi hingga selesai
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-6.png)
+
+**Langkah 4. Jalankan XAMPP Control Panel**
+
+Buka XAMPP Control Panel, kemudian klik tombol Start pada Apache dan MuSQL jika menggunakan database lokal
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-7.png)
+
+**Langkah 5. Periksa XAMPP**
+
+Buka browser dan masukkan alamat: http://localhost/ Jika halaman dashboard XAMPP muncul, berarti web server lokal berhasil dijalankan
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-8.png)
+
+### 2.2.3. Mengenal Folder XAMPP
+
+Setelah XAMPP diinstal, kita akan menemukan beberapa folder penting.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-9.png)
+
+| Folder       | Fungsi                                               |
+| ------------ | ---------------------------------------------------- |
+| `apache`     | Menyimpan file konfigurasi Apache                    |
+| `mysql`      | Menyimpan komponen MariaDB/MySQL                     |
+| `php`        | Menyimpan file PHP dan konfigurasinya                |
+| `htdocs`     | Direktori utama untuk menyimpan proyek web lokal     |
+| `phpMyAdmin` | Menyimpan aplikasi pengelolaan database berbasis web |
+
+Folder `htdocs` merupakan lokasi yang umum digunakan untuk menyimpan proyek PHP. Namun, proyek Laravel juga dapat disimpan di luar folder tersebut dan dijalankan menggunakan Laravel Development Server.
+
+### 2.2.4. Memeriksa Versi PHP
+
+Laravel 8 membutuhkan PHP minimal versi 7.3. Untuk pembelajaran, gunakan PHP 7.3 atau versi yang lebih baru dan kompatibel dengan dependensi Laravel 8. Untuk memeriksa versi PHP caranya buka CMD atau terminal, lalu jalankan perintah:
+
+```bash
+php -v
+```
+
+Perintah tersebut menampilkan versi PHP yang terpasang pada komputer.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-10.png)
+
+## 2.3. Menyiapkan Composer
+
+### 2.3.1. Pengertian Composer
+
+**Composer** adalah sebuah dependency manager untuk PHP yang digunakan untuk mengelola library atau paket yang dibutuhkan dalam suatu proyek PHP. Dalam pengembangan Laravel, Composer berfungsi untuk:
+
+- Mengunduh dan memasang Laravel
+- Menginstal library tambahan
+- Mengelola versi paket PHP
+- Memperbarui dependensi proyek
+- Memastikan library yang dibutuhkan tersedia
+
+Contohnya, ketika kita ingin membuat proyek Laravel 8, Composer akan mengunduh framework Laravel beserta paket-paket yang dibutuhkan.
+
+### 2.3.2. Langkah Instalasi Composer
+
+Berikut langkah instalasi Composer pada sistem operasi Windows:
+
+**Langkah 1. Download Composer**
+
+Buka website resmi Composer: https://getcomposer.org/download/, kemudian pilih menu **Download** dan unduh file **[Composer-Setup.exe]** untuk Windows.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-3.jpg)
+
+**Langkah 2. Jalankan Installer**
+
+Buka file **Composer-Setup.exe** ketika diminta memilih lokasi PHP, arahkan ke file PHP milik XAMPP, biasanya secara default sudah berisi lokasi PHP jika sudah menginstall XAMPP:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-11.png)
+
+**Langkah 3. Selesaikan Instalasi**
+
+Ikuti petunjuk instalasi dengan menekan tombol Nexxt hingga proses instalasi selesai. Jika muncul opsi untuk checklist **Developer Mode** saya selalu checklist bagian tersebut
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-12.png)
+
+**Langkah 4. Periksa Instalasi**
+
+Buka Command Prompt (CMD), kemudian ketik perintah:
+
+```bash
+composer -V
+```
+
+Jika Composer berhasil diinstal, terminal akan menampilkan informasi versi Composer
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-13.png)
+
+### 2.3.3. Contoh Penggunaa Composer
+
+Beberapa perintah Composer yang sering digunakan:
+
+| Perintah                        | Fungsi                             |
+| ------------------------------- | ---------------------------------- |
+| `composer -v`                   | Memeriksa versi Composer           |
+| `composer install`              | Menginstal dependensi proyek       |
+| `composer update`               | Memperbarui dependensi             |
+| `composer require <nama-paket>` | Menambahkan paket baru             |
+| `composer create-project`       | Membuat proyek dari paket tertentu |
+
+Composer merupakan tools penting dalam pengembangan Laravel karena digunakan untuk menginstal dan mengelola berbagai dependensi PHP.
+
+## 2.4. Menyiapkan Code Editor
+
+### 2.4.1. Pengertian Code Editor
+
+Code Editor atau Editor Kode merupakan aplikasi yang digunakan untuk mengelola source code. Jika sudah belajar sampai Laravel, paling tidak pasti sudah memiliki code editor andalan. Disarankan menggunakan **Visual Studio Code** yang merupakan code editor populer serta powefull saat ini.
+
+Bisa download gratis di situs resminya: https://code.visualstudio.com/download
+
+### 2.4.2. Menyiapkan Extension untuk Laravel
+
+VS Code menyediakan fitur Extension yang dapat digunakan untuk menambahkan kemampuan tertentu pada editor. Untuk mempermudah pengembangan Laravel, kita dapat memasang beberapa extension berikut:
+
+- **PHP Intelephense** : membantu memberikan saran kode, navigasi, dan pemeriksaan kode PHP
+- **Laravel Extension Pack** : kumpulan extension yang membantu pengembangan aplikasi Laravel
+- **Laravel Blade Formatter** : membantu merapikan format kode Blade Template
+
+## 2.5. Instalasi Laravel 12
+
+### 2.5.1. Membuat Proyek Laravel 12
+
+Setelah Composer, XAMPP, dan VS Code sudah disiapkan, langkah berikutnya adalah menginstal Laravel 12. Instalasi Laravel merupakan proses mengunduh dan membuat struktur proyek Laravel pada komputer menggunakan Composer.
+
+Pada pembelajaran ini, kita akan membuat proyek Laravel 12 dengan nama `belajar-laravel`. Berikut langkah-langkah instalasi Laravel 12.
+
+**Langkah 1. Membuka Terminal**
+
+Buka CMD atau terminal pada VS Code.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-14.png)
+
+**Langkah 2. Menentukan Lokasi Proyek**
+
+Misalnya kita ingin menyimpan proyek laravel di direktori:
+
+```text
+D:\Projects
+```
+
+Masuk dulu ke direktori tersebut menggunakan perintah:
+
+```bash
+cd /d D:\Projects
+```
+
+Dan pastikan cmd sudah berada di direktori tersebut
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-15.png)
+
+**Langkah 3. Menjalankan Perintah Instalasi**
+
+Ketik perintah berikut:
+
+```bash
+composer create-project laravel/laravel:"^12.0" belajar-laravel
+```
+
+Penjelasan perintah:
+
+| Bagian            | Keterangan                                |
+| ----------------- | ----------------------------------------- |
+| `composer`        | Menjalankan Composer                      |
+| `create-project`  | Membuat proyek baru                       |
+| `laravel/laravel` | Paket aplikasi Laravel                    |
+| `^12.0`           | Memilih versi Laravel 8.x yang kompatibel |
+| `belajar-laravel` | Nama folder proyek                        |
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-16.png)
+
+Tunggu sampai proses selesai.
+
+**Langkah 4. Masuk ke Folder Proyek**
+
+Setelah instalasi berhasil, masuk ke direktori proyek:
+
+```bash
+cd belajar-laravel
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-17.png)
+
+**Langkah 5. Memeriksa Versi Laravel**
+
+Jalankan perintah:
+
+```bash
+php artisan --version
+```
+
+Jika berhasil, terminal akan menampilkan informasi versi Laravel 12
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-18.png)
+
+**Langkah 6. Menjalankan Laravel**
+
+Untuk menjalankan Laravel, gunakan perintah:
+
+```bash
+php artisan serve
+```
+
+Jika berhasil, terminal akan menampilkan alamat server lokal:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-19.png)
+
+Buka alamat tersebut di browser
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-20.png)
+
+## 2.6. Mengenal Struktur Folder Laravel 12
+
+Buka folder `belajar-laravel` dengan code editor VS Code
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-21.png)
+
+| Folder/File             | Fungsi                                                        |
+| ----------------------- | ------------------------------------------------------------- |
+| `app/`                  | Menyimpan kode utama aplikasi, termasuk Model dan Controller. |
+| `app/Http/Controllers/` | Menyimpan file Controller.                                    |
+| `app/Models/`           | Menyimpan file Model.                                         |
+| `bootstrap/`            | Menyimpan file untuk proses awal aplikasi.                    |
+| `config/`               | Menyimpan konfigurasi aplikasi.                               |
+| `database/`             | Menyimpan Migration, Factory, dan Seeder.                     |
+| `public/`               | Menyimpan file publik seperti gambar, CSS, dan JavaScript.    |
+| `resources/`            | Menyimpan View, CSS, dan JavaScript sumber.                   |
+| `resources/views/`      | Menyimpan file Blade Template.                                |
+| `routes/`               | Menyimpan pengaturan URL aplikasi.                            |
+| `storage/`              | Menyimpan file hasil proses aplikasi, log, dan cache.         |
+| `tests/`                | Menyimpan file pengujian aplikasi.                            |
+| `.env`                  | Menyimpan konfigurasi lingkungan aplikasi.                    |
+| `artisan`               | File perintah untuk menjalankan Laravel melalui terminal.     |
+| `composer.json`         | Menyimpan informasi dependensi proyek PHP.                    |
+
+Beberapa folder tersebut akan sering digunakan ketika kita mulai mempelajari Routing, Controller, Model, View, dan Database.
+
+## 2.7. Perintah Dasar Laravel Artisan
+
+Setelah Laravel berhasil diinstal, kita perlu mengenal `Artisan`.
+
+Artisan adalah Command Line Interface (CLI) bawaan Laravel yang digunakan untuk menjalankan berbagai perintah pengembangan aplikasi.
+
+Berikut beberapa perintah Artisan yang sering digunakan:
+
+| Perintah                                         | Fungsi                              |
+| ------------------------------------------------ | ----------------------------------- |
+| `php artisan`                                    | Menampilkan daftar perintah Artisan |
+| `php artisan serve`                              | Menjalankan server lokal Laravel    |
+| `php artisan --version`                          | Menampilkan versi Laravel           |
+| `php artisan make:controller ProdukController`   | Membuat Controller                  |
+| `php artisan make:model Produk`                  | Membuat Model                       |
+| `php artisan make:migration create_produk_table` | Membuat Migration                   |
+| `php artisan route:list`                         | Menampilkan daftar Routing          |
+| `php artisan config:clear`                       | Membersihkan cache konfigurasi      |
+| `php artisan cache:clear`                        | Membersihkan cache aplikasi.        |
+
+Setelah berhasil menyiapkan environment dan menginstal Laravel 12, pembelajaran dapat dilanjutkan dengan Pengenalan Struktur Folder Laravel 12, kemudian Routing, Controller, dan View.
