@@ -1,0 +1,363 @@
+---
+title: "Pengenalan Laravel"
+description: "Memulai mengenal Pengertian Laravel, sejarah, fungsi, kelebihan Laravel, konsep MVC"
+order: 1
+---
+
+## 1.1. Pengertian Laravel
+
+**Laravel** adalah sebuah _framework_ PHP yang digunakan untuk membangun aplikasi dan website secara lebih mudah, terstruktur, dan efisien.
+
+Laravel menyediakan berbagai fitur dan alat bantu yang dapat digunakan oleh developer untuk mengembangkan aplikasi web tanpa harus membuat seluruh kode dari awal.
+
+Laravel menggunakan bahasa pemrograman _PHP_ sebagai bahasa utama dan menerapkan konsep arsitektur **MVC (Model, View, Controller)** untuk mengatur struktur aplikasi.
+
+### 1.1.1. Mengapa Laravel Dibutuhkan?
+
+Ketike membuat website menggunakan PHP native, developer perlu menulis banyak kode secara manual, seperti:
+
+- Mengatur koneksi database
+- Mengelola URL atau halaman website
+- Membuat proses login dan registrasi
+- Mengelola data dari formulir
+- Mengatur proses CRUD (Create, Read, Update, Delete)
+- Mengelola keamanan aplikasi
+
+Dengan Laravel, berbagai kebutuhan tersebut dapat dikerjakan menggunakan fitur bawaan sehingga proses pengembangan menjadi lebih cepat dan terorganisir.
+
+### 1.1.2. Contoh Penggunaan Laravel
+
+Laravel dapat digunakan untuk membangun berbagai jenis aplikasi, seperti:
+
+- Website company profile
+- Aplikasi manajemen data mahasiswa
+- Sistem informasi sekolah
+- Aplikasi toko online (e-commerce)
+- Sistem manajemen inventaris
+- Aplikasi administrasi dan keuangan
+- REST API untuk aplikasi mobile atau frontend
+
+## 1.2. Sejarah Laravel
+
+Laravel dikembangkan oleh **Taylor Otwell** dan pertama kali diperkenalkan pada tahun 2011. Laravel dibuat karena Taylor Otwell merasa bahwa framework PHP yang tersedia saat itu belum menyediakan beberapa fitur yang dibutuhkan untuk membangun aplikasi web dengan lebih nyaman.
+
+Laravel kemudian berkembang menjadi salah satu framework PHP yang populer karena memiliki sintaks yang mudah dipahami, dokumentasi yang baik, serta ekosistem pengembangan yang luas.
+
+### 1.2.1. Perkembangan Laravel
+
+Berikut beberapa versi penting dalam perkembangan Laravel:
+
+| Versi      | Tahun | Keterangan                                                                 |
+| ---------- | ----- | -------------------------------------------------------------------------- |
+| Laravel 1  | 2011  | Rilis awal Laravel                                                         |
+| Laravel 2  | 2011  | Memperkenalkan konsep MVC yang lebih lengkap                               |
+| Laravel 3  | 2012  | Menambahkan fitur Artisan CLI dan dukungan database yang lebih baik        |
+| Laravel 4  | 2013  | Menggunakan Composer sebagai pengelola dependensi                          |
+| Laravel 5  | 2015  | Menghadirkan struktur aplikasi dan fitur yang lebih matang                 |
+| Laravel 6  | 2019  | Memperkenalkan Semantic Versioning dan dukungan jangka panjang (LTS)       |
+| Laravel 8  | 2020  | Menghadirkan peningkatan pada factory model, migration, atau fitur lainnya |
+| Laravel 10 | 2023  | Meningkatkan dukungan pengembangan aplikasi dan kualitas kode              |
+| Laravel 11 | 2024  | Menyederhanakan struktur aplikasi baru                                     |
+| Laravel 12 | 2025  | Melanjutkan peningkatan framework dan kompatibilitas ekosistem             |
+
+Versi Laravel terus berkembang. Tabel di atas menunjukkan beberapa tonggak perkembangan, bukan seluruh versi yang pernah dirilis.
+
+## 1.3. Fungsi Laravel
+
+Laravel memiliki beberapa fungsi yang membantu developer dalam proses pembuatan dan pengelolaan aplikasi web. Berikut beberapa fungsi utama Laravel:
+
+### 1.3.1. Mengelola Routing
+
+Routing merupakan proses untuk mengatur alamat URL agar dapat mengarahkan pengguna ke halaman atau fungsi tertentu. Contohnya, ketika pengguna membuka halaman:
+
+http://localhost:8000/produk
+
+Laravel akan menjalankan kode yang sudah diatur untuk alamat tersebut, Contoh kodenya:
+
+```php
+Route::get('/produk', function () {
+    return 'Halaman Produk';
+});
+```
+
+Ketika URL `/produk` dibuka, Laravel akan menampilkan tulisan "Halaman Produk".
+
+### 1.3.2. Mengelola Database
+
+Laravel membantu developer melakukan komunikasi dengan database menggunakan fitur bernama **Eloquent ORM**. Dengan Eloquent, developer dapat mengelola data tanpa harus selalu menulis perintah SQL secara manual. Contohnya:
+
+```php
+$produk = Product::all();
+```
+
+Kode tersebut digunakan untuk mengambil seluruh data produk dari database.
+
+### 1.3.3. Mengelola Autentikasi
+
+Laravel dapat membantu membuat sistem autentikasi pengguna, seperti:
+
+- Login
+- Logout
+- Registrasi
+- Pengelolaan akun pengguna
+- Pembatasan akses berdasarkan hak pengguna
+
+### 1.3.4. Mengelola CRUD
+
+Laravel mempermudah proses pengelolaan data yang terdiri dari:
+
+| Operasi | Fungsi                |
+| ------- | --------------------- |
+| Create  | Menambahkan data baru |
+| Read    | Menampilkan data      |
+| Update  | Mengubah data         |
+| Delete  | Menghapus data        |
+
+Contohnya, pada aplikasi katalog produk, laravel dapat digunakan untuk menambahkan, menampikan, mengubah, dan menghapus informasi produk.
+
+### 1.3.5. Mengelola Tampikan Website
+
+Laravel menyediakan sistem template bernama **Blade**. Sistem ini digunakan untuk menggabungkan HTML dengan data yang dikirim dari PHP.
+
+Contohnya:
+
+```php
+<h1>Selamat Datang, {{ $nama }}</h1>
+```
+
+Jika variabel `$nama` berisi `"Ibnu"`, maka hasilnya:
+
+```text
+Selamat Datang, Ibnu
+```
+
+### 1.3.6. Mengelola Keamanan Aplikasi
+
+Laravel menyediakan beberapa fitur keamanan, seperti:
+
+- Perlindungan CSRF
+- Password hashing
+- Validasi input
+- Perlindungan terhadap SQL Injection melalui penggunaan query yang aman
+- Pengaturan autentikasi dan otorisasi
+
+## 1.4. Kelebihan Laravel
+
+Laravel memiliki beberapa kelebihan yang membuatnya banyak digunakan dalam pengembangan aplikasi web.
+
+### 1.4.1. Sintaks Mudah Dipahami
+
+Laravel memiliki penulisan kode yang relatif sederhana dan mudah dibaca. Developer dapat menulis kode dengan lebih rapi tanpa harus membuat banyak fungsi secara manual.
+
+Contoh PHP Native:
+
+```php
+<?php
+$conn = mysqli_connect(
+    "localhost",
+    "root",
+    "",
+    "db_toko"
+);
+
+$result = mysqli_query(
+    $conn,
+    "SELECT * FROM produk"
+);
+?>
+```
+
+Berikut jika menggunakan Laravel:
+
+```php
+$produk = Product::all();
+```
+
+Dengan Laravel, pengambilan data dapat dilakukan menggunakan Eloquent ORM sehingga kode lebih ringkas.
+
+### 1.4.2. Struktur Kode Lebih Terorganisir
+
+Laravel menggunakan pola MVC yang memisahkan bagian pengolahan data, tampilan dan pengendalian aplikasi. Pemisahan ini membuat kode lebih mudah dipelihara dan dikembangkan, terutama ketika aplikasi semakin besar.
+
+### 1.4.3. Memiliki Banyak Fitur Bawaan
+
+Laravel sudah menyediakan berbagai fitur yang sering dibutuhkan dalam pengembangan aplikasi, seperti:
+
+- Routing
+- Authentication
+- Database Migration
+- Eloquent ORM
+- Middleware
+- Blade Template
+- Validation
+- Session Management
+
+### 1.4.4. Mempermudah Pengelolaan Database
+
+Laravel memiliki fitur Migration yang membantu developer membuat dan mengubah struktur tabel database melalui kode PHP. Contohnya:
+
+```php
+Schema::create('produk', function (Blueprint $table) {
+    $table->id();
+    $table->string('nama_produk');
+    $table->integer('harga');
+    $table->timestamps();
+});
+```
+
+Kode tersebut digunakan untuk membuat tabel `produk` dengan kolom ID, nama produk, harga, serta waktu pembuatan dan perubahan data.
+
+### 1.4.5. Memiliki Dokumentasi yang Lengkap
+
+Laravel memiliki dokumentasi resmi yang menjelaskan berbagai fitur, cara penggunaan, serta contoh penerapannya.
+
+Dokumentasi tersebut dapat digunakan sebagai panduan ketika developer mengalami kesulitan dalam proses pengembangan aplikasi. Website resminya: https://laravel.com/docs
+
+### 1.4.6. Mendukung Pengembangan Aplikasi Skala Besar
+
+Laravel dapat digunakan untuk membangun aplikasi sederhana hingga aplikasi yang memiliki banyak fitur dan pengguna.
+
+Contohnya adalah sistem informasi perusahaan, aplikasi e-commerce, sistem akademik, dan aplikasi manajemen proyek.
+
+## 1.5. Konsep MVC (Model, View, Controller)
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-1.webp)
+
+<div align="center">
+  _Sumber:
+  https://medium.com/%40iqratanveer01/introduction-to-laravel-9f7d764fd849_
+</div>
+
+MVC merupakan singkatan dari **Model**, **View**, **Controller**. MVC adalah pola arsitektur perangkat lunak yang digunakan untuk memisahkan aplikasi menjadi tiga bagian utama. Dalam Laravel, konsep MVX membantu developer mengatur kode agar setiap bagian aplikasi memiliki tugas dan tanggung jawab masing-masing.
+
+Tiga komponen utama MVC adalah:
+
+### 1.5.1. Model
+
+**Model** merupakan bagian yang bertanggung jawab untuk mengelola data dan berhubungan dengan database. Model biasanya digunakan untuk:
+
+- Mengambil data dari database
+- Menambahkan data baru
+- Mengubah data
+- Menghapus data
+- Mengatur hubungan antar tabel
+
+Contohnya:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Produk extends Model
+{
+    protected $table = 'produk';
+}
+```
+
+Kode tersebut merupakan Model bernama `Produk` yang digunakan untuk berinteraksi dengan tabel `produk`.
+
+### 1.5.2. View
+
+**View** merupakan bagian yang bertanggung jawab untuk menampilkan informasi kepada pengguna. View biasanya berisi kode HTML, CSS, dan Blade Template. Contohnya:
+
+```php
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Daftar Produk</title>
+</head>
+<body>
+
+    <h1>Daftar Produk</h1>
+
+    <h2>{{ $produk->nama_produk }}</h2>
+
+    <p>Harga: {{ $produk->harga }}</p>
+
+</body>
+</html>
+```
+
+View tersebut digunakan untuk menampilkan nama dan harga produk kepada pengguna.
+
+### 1.5.3. Controller
+
+**Controller** merupakan bagian yang bertugas mengatur alur aplikasi dan menjadi penghubung antara Model dengan View. Controller biasanya digunakan untuk:
+
+- Menerima permintaan dari pengguna
+- Memanggil Model untuk mengolah data
+- Mengirimkan data ke View
+- Mengatur respons yang diberikan pengguna
+
+Contohnya:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Produk;
+
+class ProdukController extends Controller
+{
+    public function index()
+    {
+        $produk = Produk::all();
+
+        return view('produk.index', [
+            'produk' => $produk
+        ]);
+    }
+}
+```
+
+Controller tersebut mengambil seluruh data produk melalui Model, kemudian mengirimkannya ke View bernama `produk.index`.
+
+### 1.5.4. Bagaimana Cara Kerja MVC?
+
+Untuk memahami MVC, perhatikan ilustrasi membuka halaman daftar produk berikut:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-2.png)
+
+<div align="center">_Sumber: https://chatgpt.com/_</div>
+
+Secara sederhana, alurnya adalah:
+
+1. Pengguna membuka halaman daftar produk
+2. Controller menerima permintaan dari pengguna
+3. Controller memanggil Model untuk mengambil data produk
+4. Model mengambil data dari database
+5. Controller mengirimkan data produk ke View
+6. View menampilkan data produk dalam bentuk halaman HTML
+7. Pengguna melihat daftar produk melalui browser
+
+### 1.5.5. Contoh Penerapan MVC pada Aplikasi Katalog Produk
+
+Misalnya, kita ingin membuat aplikasi katalog produk menggunakan Laravel. Berikut pembagian tugas masing-masing komponen:
+
+| Komponen   | Contoh File              | Tugas                                           |
+| ---------- | ------------------------ | ----------------------------------------------- |
+| Model      | `Produk.php`             | Mengelola data produk                           |
+| View       | `produk/index.blade.php` | Menampilkan katalog produk                      |
+| Controller | `ProdukController.php`   | Mengatur proses pengambilan dan pengiriman data |
+
+Dengan pembagian tersebut, setiap komponen memiliki tugas yang berbeda, tetapi saling bekerja sama untuk menjalankan aplikasi.
+
+## 1.6. Kesimpulan
+
+Laravel merupakan framework PHP yang membantu developer membangun aplikasi web secara lebih cepat, terstruktur, dan efisien.
+
+Laravel menyediakan berbagai fitur bawaan seperti routing, pengelolaan database, autentikasi, dan template engine.
+
+Salah satu konsep penting dalam Laravel adalah MVC, yang terdiri dari:
+
+- **Model:** Mengelola data dan database.
+- **View:** Menampilkan informasi kepada pengguna.
+- **Controller:** Mengatur alur aplikasi dan menghubungkan Model dengan View.
+
+Dengan memahami konsep dasar Laravel dan MVC, developer akan lebih mudah mempelajari proses pembuatan aplikasi web menggunakan Laravel.
+
+Setelah memahami materi pengenalan Laravel, lanjutkan dengan instalasi Laravel, pengenalan struktur folder, routing, controller, view, dan Blade Template. Materi tersebut akan menjadi dasar sebelum masuk ke pengelolaan database dan CRUD.
