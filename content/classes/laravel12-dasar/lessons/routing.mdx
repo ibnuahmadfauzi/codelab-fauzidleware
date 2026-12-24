@@ -1,0 +1,957 @@
+---
+title: "Routing"
+description: "Memahami Basic Routing, Route Parameters, Named Routes, Route Groups"
+order: 4
+---
+
+## 4.1. Pengertian Routing
+
+**Routing** adalah mekanisme yang digunakan Laravel untuk menentukan proses apa yang harus dijalankan ketika pengguna mengakses URL tertentu.
+
+Sederhananya, routing bertugas menghubungkan URL yang diakses pengguna dengan kode program yang akan dijalankan oleh aplikasi. Misalnya, ketika pengguna membuka http://127.0.0.1:8000/produk, Laravel akan memeriksa apakah terdapat route yang menangani URL `/produk`. Jika ditemukan, Laravel akan menjalankan fungsi atau controller yang terhubung dengan route tersebut.
+
+Pada Laravel 12, route untuk halaman website umumnya didefinisikan di:
+
+```text
+routes/
+├── web.php
+└── console.php
+```
+
+File `web.php` digunakan untuk mendefinisikan route yang berhubungan dengan halaman web, seperti halaman beranda, produk, kategori, dan dashboard.
+
+## 4.2. Basic Routing
+
+**Basic Routing** adalah cara paling sederhana untuk membuat route di Laravel. Kita dapat membuat route dengan menentukan HTTP Method, URL, dan fungsi yang akan dijalankan. Bentuk dasarnya:
+
+```php
+Route::get('/url', function () {
+    return 'Hasil dari route';
+});
+```
+
+Keterangan:
+
+- `Route` merupakan facade untuk mendefinisikan route.
+- `get()` merupakan HTTP Method yang digunakan.
+- `/url` merupakan alamat yang diakses pengguna.
+- `function()` merupakan fungsi yang dijalankan ketika URL diakses.
+- `return` digunakan untuk mengembalikan response.
+
+Mari kita praktikkan. Buka file `routes/web.php`. Lalu tambahkan kode di atas pada baris yang kosong di bawah:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::get('/url', function () {
+    return 'Hasil dari route';
+});
+```
+
+Setelah itu akses http://127.0.0.1:8000/url, jangan lupa jalankan dulu servernya dengan perintah
+
+```bash
+php artisan serve
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-24.png)
+
+Laravel menyediakan beberapa HTTP Method untuk menangani request.
+
+| Method | Fungsi                          | Contoh penggunaan  |
+| ------ | ------------------------------- | ------------------ |
+| GET    | Mengambil atau menampilkan data | Menampilkan produk |
+| POST   | Mengirim atau menyimpan data    | Menambahkan produk |
+| PUT    | Memperbarui seluruh data        | Mengubah produk    |
+| PATCH  | Memperbarui sebagian data       | Mengubah stok      |
+| DELETE | Menghapus data                  | Menghapus produk   |
+
+Contohnya kita route `/beranda` dengan GET, dan hapus saja route `url` sebelumnya:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::get('/beranda', function () {
+    return 'Selamat Datang di Website';
+});
+```
+
+Ketika pengguna mengakses `/beranda`, Laravel akan menampilkan teks tersebut.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-25.png)
+
+Perlu diingat, route POST, PUT, PATCH, dan DELETE umumnya diakses melalui formulir atau HTTP client, bukan dengan mengetik URL langsung di browser. Jadi akan kita coba pada praktik berikutnya.
+
+## 4.3. Route Parameters
+
+Route Parameter adalah fitur Laravel yang memungkinka kita menerima nilai atau data langsung dari URL. Fitur ini berguna ketika kita ingin menampilkan informasi berdasarkan identitas tertentu.
+
+Contohnya, sebuah website katalog produk memiliki beberapa produk:
+
+```text
+/produk/1
+/produk/2
+/produk/3
+```
+
+Angka pada URL tersebut dapat digunakan sebagai parameter untuk menentukan produk yang ingin ditampilkan.
+
+Berikut contoh pembuatan route parameters:
+
+```php
+Route::get('/produk/{id}', function ($id) {
+    return 'ID Produk: ' . $id;
+});
+```
+
+Untuk praktiknya silahkan tambahkan pada file `routes/web.php`:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::get('/beranda', function () {
+    return 'Selamat Datang di Website';
+});
+
+Route::get('/produk/{id}', function ($id) {
+    return 'ID Produk: ' . $id;
+});
+```
+
+Maka ketika pengguna mengakses http://127.0.0.1:8000/produk/5 akan tampil:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-26.png)
+
+Keterangan:
+
+- `{id}` merupakan parameter yang ditangkap dari URL.
+- `$id` merupakan variabel yang menerima nilai parameter.
+- Nilai parameter dapat digunakan dalam proses aplikasi.
+
+Kita juga dapat menggunakan lebih dari satu parameter:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::get('/beranda', function () {
+    return 'Selamat Datang di Website';
+});
+
+Route::get('/produk/{id}/{nama}', function ($id, $nama) {
+    return 'ID Produk: ' . $id . ' | Nama Produk: ' . $nama;
+});
+```
+
+Jika pengguna mengakses http://127.0.0.1:8000/produk/5/Laptop maka hasilnya:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-27.png)
+
+Urutan parameter pada fungsi harus sesuai dengan urutan parameter pada URL.
+
+Pada kasus di atas parameter harus diisi, karena kalau tidak diisi salah satu saja maka halaman web tidak bisa ditemukan:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-28.png)
+
+Maka dari itu ada Optional Parameters, yang memungkinkan parameter boleh diisi atau tidak diisi oleh pengguna. Untuk membuat parameter opsional, gunakan tanda `?` seperti contoh berikut:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::get('/beranda', function () {
+    return 'Selamat Datang di Website';
+});
+
+Route::get('/produk/{id}/{nama?}', function ($id, $nama = "Kosong") {
+    return 'ID Produk: ' . $id . ' | Nama Produk: ' . $nama;
+});
+```
+
+Perhatikan bahwa route membutuhkan 2 parameter namun kita hanya membawa 1 parameter di URL nya. maka parameter ke 2 akan menampilkan nilai opsionalnya
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-29.png)
+
+Laravel juga memungkinkan kita membatasi nilai parameter. Misalnya, parameter ID hanya boleh berisi angka
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::get('/beranda', function () {
+    return 'Selamat Datang di Website';
+});
+
+Route::get('/produk/{id}', function ($id) {
+    return 'ID Produk: ' . $id;
+})->whereNumber('id');
+```
+
+Maka ketika kita memasukkan kata ke dalam parameternya, contoh: http://127.0.0.1:8000/produk/laptop maka halaman tidak akan ditemukan
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-30.png)
+
+## 4.4. Named Routes
+
+Named Routes adalah fitur Laravel yang memungkinkan kita memberikan nama khusus pada sebuah route. Tujuannya adalah memudahkan kita memanggil route tanpa harus menuliskan URL secara langsung.
+
+Contohnya kita memiliki route:
+
+```php
+Route::get('/produk', function () {
+    return 'Halaman Produk';
+})->name('produk.index');
+```
+
+Route tersebut memiliki nama `produk.index` dan kita dapat memanggilnya menggunakan helper `route()`.
+
+Karena kita belum masuk ke materi view, kita coba named route di router dulu.
+
+Sekarang buat route `/coba-named-route` untuk percobaan saja melihat hasil named route, buat seperti berikut:
+
+```php
+Route::get('/coba-named-route', function () {
+    $url = route('produk.index');
+    return $url;
+});
+```
+
+Jangan tambahkan route tersebut di dalam file `routes/web.php` maka file tersebut sekarang berisi:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::get('/beranda', function () {
+    return 'Selamat Datang di Website';
+});
+
+Route::get('/produk', function () {
+    return 'Halaman Produk';
+})->name('produk.index');
+
+Route::get('/coba-named-route', function () {
+    $url = route('produk.index');
+    return $url;
+});
+```
+
+Dan hasilnya:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-31.png)
+
+Untuk menyisipkan parameter ke dalam named route, bisa dengan menambahkan parameter ke dua di dalam helpernya dalam bentuk asosiatif array, seperti contoh berikut:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::get('/beranda', function () {
+    return 'Selamat Datang di Website';
+});
+
+Route::get('/produk/{id}', function ($id) {
+    return 'Halaman Produk ID: ' . $id;
+})->name('produk.index');
+
+Route::get('/coba-named-route', function () {
+    $url = route('produk.index', ['id' => 5]);
+    return $url;
+});
+```
+
+Jika melihat hasilnya ketika mengakses http://127.0.0.1:8000/coba-named-route
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-32.png)
+
+Keuntungan menggunakan named route:
+
+- Tidak perlu menuliskan URL secara berulang.
+- Memudahkan pengelolaan route.
+- Lebih mudah ketika URL mengalami perubahan.
+- Memudahkan pembuatan link pada Blade Template.
+- Membuat kode aplikasi lebih terstruktur.
+
+Contohnya jika menggunakan named route di blade:
+
+```php
+<a href="{{ route('produk.index') }}">
+    Lihat Produk
+</a>
+```
+
+Akan kita bahas pada materi berikutnya.
+
+## 4.5. Route Groups
+
+Route Groups adalah fitur Laravel yang memungkinkan kita mengelompokkan beberapa route berdasarkan konfigurasi atau karakteristik yang sama. Dengan Route Groups, kita tidak perlu menuliskan konfigurasi yang sama secara berulang pada setiap route.
+
+Misalnya, sebuah website memiliki beberapa halaman admin:
+
+```text
+/admin
+/admin/produk
+/admin/pengguna
+/admin/laporan
+```
+
+Semua halaman tersebut dapat dikelompokkan menggunakan Route Groups.
+
+**Membuat Route Groups dengan Prefik**
+
+Prefik digunakan untuk memberikan awalan URL yang sama pada beberapa route. Contoh:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::prefix('admin')->group(function () {
+
+    Route::get('/', function () {
+        return 'Dashboard Admin';
+    });
+
+    Route::get('/produk', function () {
+        return 'Kelola Produk';
+    });
+
+    Route::get('/pengguna', function () {
+        return 'Kelola Pengguna';
+    });
+});
+```
+
+Maka sekarang silahkan coba akses berbagai macam url berikut:
+
+- http://127.0.0.1:8000/admin
+- http://127.0.0.1:8000/admin/produk
+- http://127.0.0.1:8000/admin/pengguna
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-33.png)
+
+**Route Groups dengan Name Prefix**
+
+Selain prefix URL, kita juga dapat memberikan awalan nama route menggunakan `name()`. Contohnya:
+
+```php
+Route::prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/', function () {
+            return 'Dashboard Admin';
+        })->name('dashboard');
+
+        Route::get('/produk', function () {
+            return 'Kelola Produk';
+        })->name('produk');
+
+    });
+```
+
+Nama route yang dihasilkan:
+
+| URL             | Nama Route        |
+| --------------- | ----------------- |
+| `/admin`        | `admin.dashboard` |
+| `/admin/produk` | `admin.produk`    |
+
+Perhatikan bahwa `name('admin.')` memberikan awalan nama kepada semua route dalam kelompok tersebut.
+
+**Route Groups dengan Middleware**
+
+Route Groups juga dapat digunakan untuk menerapkan middleware pada beberapa route sekaligus. Contohnya:
+
+```php
+Route::middleware('auth')->group(function () {
+
+    Route::get('/dashboard', function () {
+        return 'Halaman Dashboard';
+    });
+
+    Route::get('/profil', function () {
+        return 'Halaman Profil';
+    });
+
+});
+```
+
+Artinya, kedua route tersebut menggunakan middleware `auth`.
+
+Jika pengguna belum terautentikasi, middleware dapat mengarahkan pengguna ke halaman login sesuai konfigurasi autentikasi aplikasi.
+
+**Menggabungkan Prefix, Name, dan Middleware**
+
+Ketika konfigurasi tersebut juga dapat digunakan secara bersamaan.
+
+```php
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware('auth')
+    ->group(function () {
+
+        Route::get('/', function () {
+            return 'Dashboard Admin';
+        })->name('dashboard');
+
+        Route::get('/produk', function () {
+            return 'Kelola Produk';
+        })->name('produk');
+
+    });
+```
+
+Dengan cara ini, kita mendapatkan:
+
+- Prefix URL `/admin`
+- Awalan nama route `admin.`
+- Middleware auth untuk seluruh route dalam grup
+
+## 4.6. Praktik Membuat Routing Website Katalog Produk
+
+Agar materi ini tidak hanya dipahami secara teori, kita akan membuat satu proyek latihan yang digunakan secara berkelanjutan pada materi Laravel berikutnya.
+
+**Studi Kasus: Website Katalog Produk**
+
+Kita akan membangun website sederhana untuk menampilkan katalog produk. Nantinya, proyek ini akan dikembangkan secara bertahap menggunakan Controller, View (Blade), Database, Migration, Model, dan CRUD.
+
+Fitur yang akan kita bangun secara bertahap:
+
+- Halaman beranda.
+- Daftar produk.
+- Detail produk.
+- Kategori produk.
+- Dashboard admin.
+- Pengelolaan produk.
+
+**Langkah 1. Persiapan Proyek**
+
+Pastikan sudah memiliki proyek Laravel 12. Jika belum buat proyek baru dengan perintah:
+
+```bash
+composer create-project laravel/laravel katalog-produk
+```
+
+Tunggu sampai proses selesai
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-34.png)
+
+Jika proses selesai, masuk ke direktori proyek dan jalankan server
+
+```bash
+cd katalog-produk
+```
+
+```bash
+code .
+```
+
+```bash
+php artisan serve
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-35.png)
+
+Lalu buka browser dan akses http://127.0.0.1:8000
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-36.png)
+
+**Langkah 2. Menentukan Data Produk**
+
+Untuk praktik Routing kali ini, kita menggunakan data seementara berupa array PHP. Database belum diperlukan karena kita masih fokus mempelajari Routing.
+
+Data produk yang akan digunakan:
+
+| ID  | Nama Produk         | Kategori   | Harga           |
+| --- | ------------------- | ---------- | --------------- |
+| 1   | Laptop Asus         | Elektronik | Rp. 7.500.000,- |
+| 2   | Mouse Wireless      | Aksesoris  | Rp. 150.000,-   |
+| 3   | Keyboard Mechanical | Aksesoris  | Rp. 350.000,-   |
+| 4   | Monitor LG          | Elektronik | Rp. 2.000.000,- |
+
+**Langkah 3. Membuat Basic Routing**
+
+Buka file `routes/web.php` tambahkan route berikut:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+// Halaman Beranda
+Route::get('/', function () {
+    return 'Selamat Datang di Katalog Produk';
+});
+
+// Halaman Tentang
+Route::get('/tentang', function () {
+    return 'Website Katalog Produk';
+});
+```
+
+Coba akses:
+
+- http://127.0.0.1:8000/
+- http://127.0.0.1:8000/tentang
+
+Sampai sini kita sudah punya 2 route sederhana
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-37.png)
+
+**Langkah 4. Membuat Route Parameters untuk Detail Produk**
+
+Selanjutnya, kita akan membuat halaman detail produk berdasarkan ID. Tambahkan kode berikut:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+// Halaman Beranda
+Route::get('/', function () {
+    return 'Selamat Datang di Katalog Produk';
+});
+
+// Halaman Tentang
+Route::get('/tentang', function () {
+    return 'Website Katalog Produk';
+});
+
+Route::get('/produk/{id}', function ($id) {
+    return 'Detail Produk dengan ID: ' . $id;
+})->whereNumber('id');
+```
+
+Coba akses http://127.0.0.1:8000/produk/1
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-38.png)
+
+Coba juga akses:
+
+- http://127.0.0.1:8000/produk/2
+- http://127.0.0.1:8000/produk/3
+- http://127.0.0.1:8000/produk/4
+
+Kita berhasil menggunakan parameter URL untuk menentukan produk yang ingin dilihat.
+
+**Langkah 5. Membuat Named Routes**
+
+Agar route lebih mudah dipanggil, kita akan memberikan nama pada route produk. Ubah route detail produk menjadi:
+
+```php
+Route::get('/produk/{id}', function ($id) {
+    return 'Detail Produk dengan ID: ' . $id;
+})->whereNumber('id')->name('produk.detail');
+```
+
+Berikut lengkapnya file `routes/web.php`
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+// Halaman Beranda
+Route::get('/', function () {
+    return 'Selamat Datang di Katalog Produk';
+});
+
+// Halaman Tentang
+Route::get('/tentang', function () {
+    return 'Website Katalog Produk';
+});
+
+Route::get('/produk/{id}', function ($id) {
+    return 'Detail Produk dengan ID: ' . $id;
+})->whereNumber('id')->name('produk.detail');
+```
+
+Sementara kita tidak tes, karena masih digunakan nanti. Jika mau tes named routenya, boleh buat route sementara seperti contoh sebelumnya pada materi yang ada di atas.
+
+**Langkah 6. Membuat Route Groups untuk Admin**
+
+Sekarang kita akan membuat kelompok route khusus admin. Tambahkan kode berikut:
+
+```php
+Route::prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/', function () {
+            return 'Dashboard Admin';
+        })->name('dashboard');
+
+        Route::get('/produk', function () {
+            return 'Halaman Kelola Produk';
+        })->name('produk');
+
+        Route::get('/laporan', function () {
+            return 'Halaman Laporan Produk';
+        })->name('laporan');
+
+    });
+```
+
+Berikut isi lengkap file `routes/web.php`
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+// Halaman Beranda
+Route::get('/', function () {
+    return 'Selamat Datang di Katalog Produk';
+});
+
+// Halaman Tentang
+Route::get('/tentang', function () {
+    return 'Website Katalog Produk';
+});
+
+Route::get('/produk/{id}', function ($id) {
+    return 'Detail Produk dengan ID: ' . $id;
+})->whereNumber('id')->name('produk.detail');
+
+Route::prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/', function () {
+            return 'Dashboard Admin';
+        })->name('dashboard');
+
+        Route::get('/produk', function () {
+            return 'Halaman Kelola Produk';
+        })->name('produk');
+
+        Route::get('/laporan', function () {
+            return 'Halaman Laporan Produk';
+        })->name('laporan');
+    });
+```
+
+Coba akses:
+
+- http://127.0.0.1:8000/admin
+- http://127.0.0.1:8000/admin/produk
+- http://127.0.0.1:8000/admin/laporan
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-39.png)
+
+**Langkah 7. Menambahkan Data Produk**
+
+Tambahkan data produk di atas route pertama
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+// DATA SEMENTARA PRODUK
+$produk = [
+    [
+        'id' => 1,
+        'nama' => 'Laptop Asus',
+        'kategori' => 'Elektronik',
+        'harga' => 7500000
+    ],
+    [
+        'id' => 2,
+        'nama' => 'Mouse Wireless',
+        'kategori' => 'Aksesoris',
+        'harga' => 150000
+    ],
+    [
+        'id' => 3,
+        'nama' => 'Keyboard Mechanical',
+        'kategori' => 'Aksesoris',
+        'harga' => 350000
+    ],
+    [
+        'id' => 4,
+        'nama' => 'Monitor LG',
+        'kategori' => 'Elektronik',
+        'harga' => 2000000
+    ],
+];
+
+// Halaman Beranda
+Route::get('/', function () {
+    return 'Selamat Datang di Katalog Produk';
+});
+
+.....
+
+```
+
+Lalu tambahkan basic route untuk mengakses url `/produk` yang menampilkan semua daftar produk
+
+```php
+
+.....
+
+// Halaman Tentang
+Route::get('/tentang', function () {
+    return 'Website Katalog Produk';
+});
+
+// Menampilkan semua produk
+Route::get('/produk', function () use ($produk) {
+    return $produk;
+})->name('produk.index');
+
+Route::get('/produk/{id}', function ($id) {
+    return 'Detail Produk dengan ID: ' . $id;
+})->whereNumber('id')->name('produk.detail');
+
+.....
+
+```
+
+Berikut ketika mengakses http://127.0.0.1:8000/produk
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-40.png)
+
+Jangan khawatir jika tampilannya beda, karena saya menambahkan ekstension browser JSON Viewer, yang penting rincian produknya sudah muncul.
+
+Selanjutnya pada route `/produk` yang membawa parameter ID, buat supaya menampilkan produk berdasarkan ID yang dikirim, jika ID tidak cocok buat tampilan pesan bahwa produk tidak ditemukan.
+
+```php
+
+.....
+
+// Menampilkan semua produk
+Route::get('/produk', function () use ($produk) {
+    return $produk;
+})->name('produk.index');
+
+// Menampilkan salah satu produk
+Route::get('/produk/{id}', function ($id) use ($produk) {
+
+    // Mengambil satu produk berdasarkan ID yang cocok
+    $data = collect($produk)->firstWhere('id', (int) $id);
+
+    // Jika produk tidak ditemukan akan menampilkan halaman 404
+    if (!$data) {
+        abort(404, 'Produk tidak ditemukan');
+    }
+
+    // Menampilkan data 1 produk
+    return $data;
+})->whereNumber('id')->name('produk.detail');
+
+.....
+
+```
+
+Berikut hasilnya jika mengakses salah satu produk, contohnya http://127.0.0.1:8000/produk/2
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-41.png)
+
+Boleh juga menambahkan route untuk `/kategori`
+
+```php
+
+.....
+
+// Menampilkan salah satu produk
+Route::get('/produk/{id}', function ($id) use ($produk) {
+
+    // Mengambil satu produk berdasarkan ID yang cocok
+    $data = collect($produk)->firstWhere('id', (int) $id);
+
+    // Jika produk tidak ditemukan akan menampilkan halaman 404
+    if (!$data) {
+        abort(404, 'Produk tidak ditemukan');
+    }
+
+    // Menampilkan data 1 produk
+    return $data;
+})->whereNumber('id')->name('produk.detail');
+
+// Menampilkan kategori tertentu
+Route::get('/kategori/{kategori}', function ($kategori) use ($produk) {
+
+    $data = collect($produk)->where('kategori', $kategori);
+
+    return $data->values();
+})->name('produk.kategori');
+
+.....
+
+```
+
+Jika mengakses salah satu kategori, misalnya "Aksesoris"
+
+http://127.0.0.1:8000/kategori/Aksesoris
+
+Maka akan menampilkan semua produk yang memiliki kategori "Aksesoris"
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-42.png)
+
+Kode di atas menggunakan `collect()` untuk mempermudah pencarian data pada array. Ini merupakan Collection Laravel, bukan database. Pada materi berikutnya, data sementara ini akan kita pindahkan ke Controller, lalu dikembangkan menggunakan database.
+
+Jika terdapat kesulitan berikut full kode file `routes/web.php`, silahkan dicocokkan:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+// DATA SEMENTARA PRODUK
+$produk = [
+    [
+        'id' => 1,
+        'nama' => 'Laptop Asus',
+        'kategori' => 'Elektronik',
+        'harga' => 7500000
+    ],
+    [
+        'id' => 2,
+        'nama' => 'Mouse Wireless',
+        'kategori' => 'Aksesoris',
+        'harga' => 150000
+    ],
+    [
+        'id' => 3,
+        'nama' => 'Keyboard Mechanical',
+        'kategori' => 'Aksesoris',
+        'harga' => 350000
+    ],
+    [
+        'id' => 4,
+        'nama' => 'Monitor LG',
+        'kategori' => 'Elektronik',
+        'harga' => 2000000
+    ],
+];
+
+// Halaman Beranda
+Route::get('/', function () {
+    return 'Selamat Datang di Katalog Produk';
+});
+
+// Halaman Tentang
+Route::get('/tentang', function () {
+    return 'Website Katalog Produk';
+});
+
+// Menampilkan semua produk
+Route::get('/produk', function () use ($produk) {
+    return $produk;
+})->name('produk.index');
+
+// Menampilkan salah satu produk
+Route::get('/produk/{id}', function ($id) use ($produk) {
+
+    // Mengambil satu produk berdasarkan ID yang cocok
+    $data = collect($produk)->firstWhere('id', (int) $id);
+
+    // Jika produk tidak ditemukan akan menampilkan halaman 404
+    if (!$data) {
+        abort(404, 'Produk tidak ditemukan');
+    }
+
+    // Menampilkan data 1 produk
+    return $data;
+})->whereNumber('id')->name('produk.detail');
+
+// Menampilkan kategori tertentu
+Route::get('/kategori/{kategori}', function ($kategori) use ($produk) {
+
+    $data = collect($produk)->where('kategori', $kategori);
+
+    return $data->values();
+})->name('produk.kategori');
+
+Route::prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/', function () {
+            return 'Dashboard Admin';
+        })->name('dashboard');
+
+        Route::get('/produk', function () {
+            return 'Halaman Kelola Produk';
+        })->name('produk');
+
+        Route::get('/laporan', function () {
+            return 'Halaman Laporan Produk';
+        })->name('laporan');
+    });
+```
+
+**Langkah 8. Pengujian Route**
+
+Setelah selesai, jalankan perintah berikut di terminal atau cmd:
+
+```bash
+php artisan route:list
+```
+
+Perintah tersebut akan menampilkan daftar route yang telah dibuat
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-43.png)
+
+## 4.7. Kesimpulan
+
+| Sub Materi       | Hal yang Dipelajari                          |
+| ---------------- | -------------------------------------------- |
+| Basic Routing    | Membuat route berdasarkan HTTP Method        |
+| Route Parameters | Mengambil nilai dari URL                     |
+| Named Routes     | Memberikan nama pada route                   |
+| Route Groups     | Mengelompokkan route berdasarkan konfigurasi |
+
+Inti dari materi Routing: Routing merupakan penghubung antara URL yang diakses pengguna dengan proses yang dijalankan oleh aplikasi Laravel.
