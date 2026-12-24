@@ -1,0 +1,302 @@
+---
+title: "Request Lifecycle"
+description: "Memahami Alur request, HTTP Request, HTTP Response, Middleware"
+order: 3
+---
+
+## 3.1. Pengertian Request Lifecycle
+
+**Request Lifecycle** adalah proses perjalanan sebuah permintaan (_request_) dari pengguna menuju aplikasi Laravel hingga aplikasi mengirimkan hasilnya (_response_) kembali kepada pengguna. Ketika seseorang membuka halaman website, mengirimkan formulir, atau menekan tombol tertentu, browser akan mengirimkan HTTP Request ke server. Laravel kemudian memproses permintaan tersebut dan menghasilkan HTTP Response.
+
+Dengan memahami Request Lifecycle, kita bisa mengetahui bagaimana Laravel bekerja di balik layar, mulai dari menerima request, menjalankan middleware, mencari route, memproses controller, hingga mengirimkan response.
+
+**Contoh sederhana:**
+
+Misalnya, pengguna membuka halaman katalog produk:
+
+```php
+http://127.0.0.1:8000/produk
+```
+
+Laravel akan menjalankan beberapa proses:
+
+1. Menerima permintaan dari browser
+2. Memeriksa request melalui middleware
+3. Mencari route `/produk`
+4. Menjalankan controller atau fungsi yang sesuai
+5. Mengambil data produk jika diperlukan
+6. Mengirimkan halaman katalog sebagai response ke browser
+
+## 3.2. Alur Request pada Laravel
+
+Pada Laravel 12, setiap HTTP Request memiliki alur pemrosesan yang dimulai dari file `public/index.php`. Berikut gambaran sederhananya:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-22.png)
+
+<div align="center">_Sumber: https://chatgpt.com/_</div>
+
+Mari kita pahami setiap tahapannya.
+
+**1. Browser mengirimkan Request**
+
+Proses dimulai ketika pengguna melakukan aktivitas di browser, misalnya membuka halaman:
+
+```text
+http://127.0.0.1:8000/produk
+```
+
+Browser mengirimkan HTTP Request ke server. Request tersebut berisi informasi seperti:
+
+- URL yang ingin diakses
+- HTTP Method (GET, POST, PUT, DELETE)
+- Data yang dikirimkan melalui formulir
+- HTTP Headers
+- Cookies jika tersedia
+
+**2. Request masuk melalui `public/index.php`**
+File `public/index.php` merupakan pintu masuk utama bagi HTTP Request pada aplikasi Laravel. File ini bertugas memuat autoloader Composer dan mengambil instance aplikasi dari `bootstrap/app.php`. Contoh struktur proyek:
+
+```text
+belajar-laravel/
+│
+├── app/
+├── bootstrap/
+│   └── app.php
+├── public/
+│   └── index.php
+├── resources/
+├── routes/
+├── storage/
+├── vendor/
+└── artisan
+```
+
+Kita tidak perlu mengubah `public/index.php` untuk penggunaan Laravel sehari-hari. File ini sudah menangani proses awal aplikasi.
+
+**3. Aplikasi Laravel melakukan Bootstrap**
+
+Setelah melewati `public/index.php`, Laravel mempersiapkan aplikasi melalui `bootstrap/app.php`. Pada tahap ini, Laravel mempersiapkan berbagai komponen yang dibutuhkan agar aplikasi dapat berjalan, termasuk konfigurasi middleware dan service provider.
+
+**4. Request melewati Middleware**
+
+Sebelum request diproses oleh route atau controller, request dapat melewati middleware. Middleware bertugas memeriksa apakah suatu request memenuhi persyaratan tertentu. Contohnya:
+
+- Memeriksa apakah pengguna sudah login
+- Memeriksa token keamanan CSRF
+- Memeriksa apakah aplikasi sedang dalam maintenance
+- Mencatat aktivitas request
+
+Jika request tidak memenuhi persyaratan, middleware dapat menghentikan proses dan mengembalikan response tertentu.
+
+**5. Laravel menjalankan Routing**
+
+Setelah proses middleware yang relevan, Laravel mencocokkan request dengan route yang tersedia. Misalnya, kita memiliki route berikut pada `routes/web.php`:
+
+```php
+use Illuminate\Support\Facades\Route;
+
+Route::get('/produk', function () {
+    return 'Halaman Katalog Produk';
+});
+```
+
+Ketika pengguna mengakses http://127.0.0.1:8000/produk maka Laravel akan mencocokkan URL tersebut dengan route `/produk`.
+
+**6. Controller menjalankan proses aplikasi**
+
+Jika route diarahkan ke controller, Laravel akan menjalankan method yang sesuai. Contoh:
+
+```php
+Route::get('/produk', [ProdukController::class, 'index']);
+```
+
+Controller kemudian dapat mengambil data produk dari database, memproses data, dan mengirimkannya ke view.
+
+**7. Laravel mengirimkan Response**
+
+Setelah proses aplikasi selesai, Laravel menghasilkan HTTP Response. Response tersebut dapat berupa:
+
+- Halaman HTML
+- Data JSON
+- Redirect ke halaman lain
+- File untuk diunduh
+- Pesan error
+- dll.
+
+Response kemudian melewati kembali middleware yang sudah relevan sebelum akhirnya dikirimkan ke browser. Ini merupakan gambaran konseptual. Detail internal Laravel mencakup HTTP kernel, service providers, router, dan penanganan exception.
+
+## 3.3. HTTP Request
+
+HTTP Request adalah permintaan yang dikirimkan oleh client (misalnya browser) kepada server untuk meminta informasi atau menjalankan suatu proses. Dalam Laravel, HTTP Request direpresentasikan menggunakan class:
+
+```php
+Illuminate\Http\Request
+```
+
+Class ini membantu developer mengambil informasi yang dikirimkan pengguna, seperti input formulir, URL, HTTP Method, dan headers.
+
+Terdapat beberapa HTTP Method yang sering digunakan dalam pengembangan aplikasi web.
+
+| Method | Fungsi                    | Contoh                    |
+| ------ | ------------------------- | ------------------------- |
+| GET    | Mengambil data            | Menampilkan daftar produk |
+| POST   | Mengirim data baru        | Menambahkan produk        |
+| PUT    | Memperbarui seluruh data  | Mengubah data produk      |
+| PATCH  | Memperbarui sebagian data | Mengubah stok produk      |
+| DELETE | Menghapus data            | Menghapus produk          |
+
+Kita dapat menggunakan class `Request` untuk mengambil data dari pengguna. Contohnya ketika mengambil input dari formulir:
+
+```php
+use Illuminate\Http\Request;
+
+Route::post('/produk', function (Request $request) {
+    $nama = $request->input('nama');
+
+    return "Nama Produk: " . $nama;
+});
+```
+
+Penjelasan:
+
+- `Request $request` menerima objek HTTP Request
+- `$request->input('nama')` mengambil input dengan nama `nama`
+- Hasilnya ditampilkan sebagai response
+
+## 3.4. HTTP Response
+
+HTTP Response adalah jawaban yang dikirimkan oleh server kepada client setelah server memproses suatu HTTP Request.
+
+Dalam Laravel, response digunakan untuk mengirimkan hasil pemrosesan aplikasi kepada browser atau aplikasi lain. Contohnya, ketika pengguna membuka halaman katalog produk, Laravel mengirimkan halaman HTML yang berisi daftar produk.
+
+Beberapa jenis Response yang umum digunakan:
+
+| Jenis Response | Kegunaan                                      |
+| -------------- | --------------------------------------------- |
+| HTML           | Menampilkan halaman website                   |
+| JSON           | Mengirimkan data untuk API                    |
+| Redirect       | Mengarahkan pengguna ke halaman lain          |
+| File           | Mengirimkan file untuk diunduh                |
+| Error          | Memberikan informasi ketika terjadi kesalahan |
+
+Berikut contoh HTTP Response berupa teks langsung:
+
+```php
+Route::get('/halo', function () {
+    return 'Halo, selamat belajar Laravel 12!';
+});
+```
+
+Kalau ini HTTP Response berupa JSON:
+
+```php
+Route::get('/status', function () {
+
+    return response()->json([
+        'pesan' => 'Data berhasil ditemukan'
+    ], 200);
+
+});
+```
+
+Angka `200` merupakan HTTP Status Code yang menunjukkan bahwa request berhasil diproses.
+
+HTTP Status Code merupakan kode angka yang menjelaskan hasil pemrosesan request oleh server.
+
+| Status Code | Keterangan                                        |
+| ----------- | ------------------------------------------------- |
+| `200`       | OK - Request berhasil                             |
+| `201`       | Create - Data berhasil dibuat                     |
+| `301`       | Moved Permanently - Pindah permanen               |
+| `302`       | Found - Pengalihan sementara                      |
+| `400`       | Bad Request - Permintaan tidak valid              |
+| `401`       | Unauthorized - Belum terautentikasi               |
+| `403`       | Forbidden - Tidak memiliki izin                   |
+| `404`       | Not Found - Halaman tidak ditemukan               |
+| `422`       | Unprocessable Content - Data tidak lolos validasi |
+| `500`       | Internal Server Error - Kesalahan server          |
+
+Berbagai contoh Request dan Response yang sudah dibahas di atas akan dicoba lebih lanjut pada materi berikutnya.
+
+## 3.5. Middleware
+
+Middleware adalah lapisan perantara yang digunakan untuk memeriksa, menyaring, atau memproses HTTP Request sebelum request diteruskan ke bagian aplikasi yang dituju.
+
+Middleware juga dapat memeriksa atau memodifikasi HTTP Response sebelum dikirimkan kembali kepada pengguna. Bayangkan middleware seperti petugas keamanan di sebuah gedung. Setiap pengunjung harus melewati pemeriksaan terlebih dahulu sebelum diperbolehkan masuk.
+
+Dalam Laravel, middleware memiliki beberapa kegunaan, antara lain:
+
+- Memeriksa autentikasi pengguna.
+- Membatasi akses halaman.
+- Memeriksa token keamanan.
+- Mencatat aktivitas pengguna.
+- Menyaring request tertentu.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-23.png)
+
+<div align="center">_Sumber: https://chatgpt.com/_</div>
+
+Secara umum, Laravel 12 mendukung beberapa cara penggunaan middleware:
+
+- **Global Middleware** : Middleware yang djalankan pada setiap HTTP Request yang masuk ke aplikasi
+- **Route Middleware** : Middleware yang dipasang pada route tertentu
+- **Middleware Group** : Sekumpulan middleware yang diterapkan bersama-sama pada kelompok route. Contohnya kelompok `web` dan `api`
+
+Untuk membuat middleware baru, gunakan perintah Artisan:
+
+```bash
+php artisan make:middleware CekUsia
+```
+
+Maka Laravel akan membuat file:
+
+```text
+app/
+└── Http/
+    └── Middleware/
+        └── CekUsia.php
+```
+
+Berbeda dengan beberapa versi Laravel sebelumnya, pada Laravel 12 konfigurasi middleware dilakukan melalui file `bootstrap/app.php`.
+
+Untuk memasang middleware pada route, kita dapat mendaftarkan alias menggunakan `withMiddleware()` dan import berikut di bagian atas `bootstrap/app.php`:
+
+```php
+use App\Http\Middleware\CekUsia;
+use Illuminate\Foundation\Configuration\Middleware;
+```
+
+Kemudian daftarkan alias middleware :
+
+```php
+->withMiddleware(function (Middleware $middleware): void {
+
+    $middleware->alias([
+        'cek.usia' => CekUsia::class,
+    ]);
+
+})
+```
+
+Kita akan bahas lebih lanjut tentang middleware pada materi berikutnya.
+
+## 3.6. Kesimpulan
+
+Request Lifecycle merupakan proses penting yang menjelaskan bagaimana Laravel menerima, memproses, dan mengirimkan kembali permintaan pengguna.
+
+| Materi            | Inti Pembahasan                               |
+| ----------------- | --------------------------------------------- |
+| Request Lifecycle | Siklus perjalanan request hingga response     |
+| Alur Request      | Tahapan pemrosesan request di Laravel         |
+| HTTP Request      | Permintaan dari client kepada server          |
+| HTTP Response     | Jawaban server kepada client                  |
+| Middleware        | Lapisan untuk memeriksa dan menyaring request |
+
+Hal penting yang perlu diingat:
+
+- Request merupakan permintaan yang dikirimkan pengguna.
+- Response merupakan hasil yang dikirimkan server.
+- Middleware berfungsi sebagai lapisan pemeriksaan request dan response.
+- Route menentukan proses yang akan dijalankan.
+- Controller menangani logika aplikasi.
+- Laravel 12 menggunakan `bootstrap/app.php` sebagai tempat konfigurasi middleware aplikasi.
