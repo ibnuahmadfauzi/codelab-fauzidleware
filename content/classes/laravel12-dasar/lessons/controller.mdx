@@ -1,0 +1,765 @@
+---
+title: "Controller"
+description: "Memahami Pembuatan Controller, Controller Method, dan Resource Controller"
+order: 5
+---
+
+Pada materi sebelumnya, kita sudah mempelajari **Routing** dan membuat proyek latihan bernama **Katalog Produk**. Namun, proses aplikasi masih kita tulis langsung di dalam file `routes/web.php` menggunakan fungsi closure.
+
+Pada materi kali ini, kita akan mempelajari cara memindahkan proses tersebut ke dalam Controller agar kode aplikasi menjadi lebih terstruktur dan mudah dikembangkan.
+
+## 5.1. Pengertian Controller
+
+**Controller** adalah bagian dari Laravel yang bertugas menangani logika atau proses aplikasi. Controller menjadi penghubung antara Routing, Model, dan View.
+
+Misalnya, ketika pengguna membuka halaman daftar produk, prosesnya dapat digambarkan seperti berikut:
+
+1. Pengguna mengakses URL `/produk`
+2. Routing menerima request dan menentukan Controller yang akan dijalankan
+3. Controller mengambil data produk
+4. Controller mengirimkan data pada View
+5. View menapilkan daftar produk kepada pengguna
+
+Dengan Controller, kita tidak perlu menuliskan seluruh proses aplikasi di dalam file `routes/web.php`.
+
+**Mengapa Menggunakan Controller?**
+
+Bayangkan kita memiliki website katalog produk dengan berbagai fitur:
+
+- Menampilkan seluruh produk
+- Menampilkan detail produk
+- Menambahkan produk
+- Mengubah produk
+- Menghapus produk
+- Menampilkan kategori produk
+
+Jika seluruh proses tersebut ditulis langsung di `web.php`, kode akan semakin panjang dan sulit dikelola.
+
+Controller membantu memisahkan tanggung jawab aplikasi sehingga kode menjadi lebih rapi.
+
+**Hubungan Routing dengan Controller**
+
+Sebelum menggunakan Controller:
+
+```php
+Route::get('/produk', function () {
+
+    $produk = [
+        'Laptop Asus',
+        'Mouse Wireless',
+        'Keyboard Mechanical'
+    ];
+
+    return $produk;
+
+});
+```
+
+Pada contoh tersebut, proses pengambilan data langsung ditulis di dalam route.
+
+Setelah menggunakan Controller, pada file `web.php` penulisan routing hanya:
+
+```php
+Route::get('/produk', [ProdukController::class, 'index']);
+```
+
+Isi prosesnya ditulis di dalam file `ProdukController.php`
+
+```php
+public function index()
+{
+    $produk = [
+        'Laptop Asus',
+        'Mouse Wireless',
+        'Keyboard Mechanical'
+    ];
+
+    return $produk;
+}
+```
+
+Sekarang `web.php` hanya bertugas mengarahkan request, sedangkan Controller menangani proses aplikasinya.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-44.png)
+
+<div align="center">_Sumber: https://chatgpt.com/_</div>
+
+## 5.2. Membuat Controller
+
+### 5.2.1. Membuat Controller Menggunakan Artisan
+
+Laravel menyediakan perintah Artisan untuk membuat Controller secara otomatis. Buka terminal pada direktori proyek `katalog-produk`, kemudian jalankan:
+
+```bash
+php artisan make:controller ProdukController
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-45.png)
+
+Jika berhasil, Laravel akan membuat file:
+
+```text
+app/
+└── Http/
+    └── Controllers/
+        ├── Controller.php
+        └── ProdukController.php
+```
+
+File `ProdukController.php` merupakan tempat kita menulis proses yang berhubungan denga fitur produk.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-46.png)
+
+### 5.2.2. Struktur Dasar Controller
+
+Buka file `app/Http/Controllers/ProdukController.php`, dan secara sederhana struktur awalnya seperti berikut:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+class ProdukController extends Controller
+{
+    //
+}
+```
+
+Penjelasan:
+
+| Bagian               | Fungsi                                   |
+| -------------------- | ---------------------------------------- |
+| `namespace`          | Menentukan namespace Controller          |
+| `use`                | Memanggil class yang dibutuhkan          |
+| `ProdukController`   | Nama class Controller                    |
+| `extends Controller` | Mewarisi kemampuan dari Controller utama |
+| `{ }`                | Tempat menuliskan method Controller      |
+
+### 5.2.3. Menghubungkan Controller dengan Routing
+
+Setelah Controller dibuat, kita perlu menghubungkannya dengan route. Buka file `routes/web.php`, dan tambahkan kode:
+
+```php
+use App\Http\Controllers\ProdukController;
+```
+
+Dibawah `use Illuminate\Support\Facades\Route;`, jadi seperti ini:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProdukController;
+
+.....
+
+```
+
+Setelah itu ingat sebelumnya kita sudah punya route:
+
+- `/produk`
+- `/produk/{id}`
+- `/kategori/{kategori}`
+
+Silahkan hapus dulu ke tiga route tersebut termasuk data array `$produk`, nanti kita akan buat ulang di Controller. Jadi isi file `web.php` jadi seperti ini:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProdukController;
+
+// Halaman Beranda
+Route::get('/', function () {
+    return 'Selamat Datang di Katalog Produk';
+});
+
+// Halaman Tentang
+Route::get('/tentang', function () {
+    return 'Website Katalog Produk';
+});
+
+Route::prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/', function () {
+            return 'Dashboard Admin';
+        })->name('dashboard');
+
+        Route::get('/produk', function () {
+            return 'Halaman Kelola Produk';
+        })->name('produk');
+
+        Route::get('/laporan', function () {
+            return 'Halaman Laporan Produk';
+        })->name('laporan');
+    });
+```
+
+Tambahkan route `/produk` baru dan memanggil method `index` dari Controller, seperti berikut ini:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProdukController;
+
+// Halaman Beranda
+Route::get('/', function () {
+    return 'Selamat Datang di Katalog Produk';
+});
+
+Route::get('/produk', [ProdukController::class, 'index']);
+
+.....
+
+```
+
+Penjelasan:
+
+- `ProdukController::class` menunjukkan Controller yang akan digunakan.
+- `'index'` merupakan nama method yang akan dijalankan.
+- Ketika URL `/produk` diakses, Laravel akan menjalankan method `index()`.
+
+### 5.2.4. Membuat Method pada Controller
+
+Sekarang, buka file `ProdukController.php` dan tambahkan method `index()`
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+class ProdukController extends Controller
+{
+    public function index()
+    {
+        return 'Halaman Daftar Produk';
+    }
+}
+```
+
+Jalankan servernya, dan coba akses http://127.0.0.1:8000/produk
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-47.png)
+
+Selamat, kita sudah berhasil membuat Controller pertama pada proyek Katalog Produk.
+
+## 5.3. Controller Method
+
+### 5.3.1. Pengertian Controller Method
+
+Controller Method adalah fungsi yang berada di dalam class Controller dan bertugas menjalankan proses tertentu. Satu Controller dapat memiliki banyak method.
+
+Contohnya, `ProdukController` dapat memiliki method:
+
+| Method    | Fungsi                             |
+| --------- | ---------------------------------- |
+| index()   | Menampilkan seluruh produk         |
+| create()  | Menampilkan formulir tambah produk |
+| store()   | Memproses penyimpanan produk       |
+| show()    | Menampilkan detail produk          |
+| edit()    | Menampilkan formulir edit produk   |
+| update()  | Memproses perubahan produk         |
+| destroy() | Menghapus produk                   |
+
+Method tersebut nantinya akan digunakan untuk mengembangkan fitur CRUD.
+
+### 5.3.2. Membuat Beberapa Controller Method
+
+Misalnya, kita ingin membuat beberapa halaman pada website katalog produk. Buka lagi `ProdukController.php`, dan tambahkan beberapa method tambahan lagi seperti berikut:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+class ProdukController extends Controller
+{
+    public function index()
+    {
+        return 'Halaman Daftar Produk';
+    }
+
+    // Menampilkan formulir tambah produk
+    public function create()
+    {
+        return 'Halaman Tambah Produk';
+    }
+
+    // Menampilkan detail produk
+    public function show($id)
+    {
+        return 'Detail Produk dengan ID: ' . $id;
+    }
+
+    // Menampilkan formulir edit produk
+    public function edit($id)
+    {
+        return 'Form Edit Produk dengan ID: ' . $id;
+    }
+}
+```
+
+Sekarang Controller kita memiliki 4 method.
+
+### 5.3.3. Menghubungkan Setiap Method dengan Route
+
+Buka lagi file `routes/web.php`:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProdukController;
+
+// Halaman Beranda
+Route::get('/', function () {
+    return 'Selamat Datang di Katalog Produk';
+});
+
+// Daftar Produk
+Route::get('/produk', [ProdukController::class, 'index']);
+
+// Tambah Produk
+Route::get('/produk/create', [ProdukController::class, 'create']);
+
+// Detail Produk
+Route::get('/produk/{id}', [ProdukController::class, 'show']);
+
+// Edit Produk
+Route::get('/produk/{id}/edit', [ProdukController::class, 'edit']);
+
+.....
+
+```
+
+Coba akses beberapa URL:
+
+- http://127.0.0.1:8000/produk
+- http://127.0.0.1:8000/produk/create
+- http://127.0.0.1:8000/produk/2
+- http://127.0.0.1:8000/produk/2/edit
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-48.png)
+
+Route `/produk/create` harus didefinisikan sebelum `/produk/{id}` agar kata create tidak dianggap sebagai nilai parameter `{id}`.
+
+### 5.3.4. Mengirim Data dari Controller
+
+Controller tidak hanya mengembalikan teks. Kita juga dapat mengirimkan data kepada pengguna.
+
+Untuk praktik awal kita akan gunakan array sebagai penyimpanan sementara seperti pada contoh sebelumnya di materi Routing.
+
+Mulai dari method `index()` buat data array sebelum `return` dan isi `return` berupa response JSON:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+class ProdukController extends Controller
+{
+    public function index()
+    {
+        // DATA SEMENTARA PRODUK
+        $produk = [
+            [
+                'id' => 1,
+                'nama' => 'Laptop Asus',
+                'kategori' => 'Elektronik',
+                'harga' => 7500000
+            ],
+            [
+                'id' => 2,
+                'nama' => 'Mouse Wireless',
+                'kategori' => 'Aksesoris',
+                'harga' => 150000
+            ],
+            [
+                'id' => 3,
+                'nama' => 'Keyboard Mechanical',
+                'kategori' => 'Aksesoris',
+                'harga' => 350000
+            ],
+            [
+                'id' => 4,
+                'nama' => 'Monitor LG',
+                'kategori' => 'Elektronik',
+                'harga' => 2000000
+            ],
+        ];
+
+        return response()->json($produk);
+    }
+
+.....
+
+```
+
+Ketika mengakses http://127.0.0.1:8000/produk laravel akan mengembalikan data produk dalam bentuk JSON.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-49.png)
+
+Untuk saat ini kita cukup menggunakan JSON agar lebih mudah melihat hasil data. Pada materi View dan Blade Template nanti, data yang sama akan kita tampilkan sebagai halaman katalog.
+
+### 5.3.5 Mengambil Parameter pada Controller
+
+Pada materi Routing, kita sudah belajar menggunakan Route Parameters. Sekarang kita akan mengambil parameter tersebut melalui Controller.
+
+Contoh route:
+
+```php
+
+.....
+
+// Detail Produk
+Route::get('/produk/{id}', [ProdukController::class, 'show']);
+
+.....
+
+```
+
+Contoh method:
+
+```php
+
+.....
+
+// Menampilkan detail produk
+public function show($id)
+{
+    return 'Detail Produk dengan ID: ' . $id;
+}
+
+.....
+
+```
+
+Contoh tersebut sudah kita coba sebelumnya, dan parameter `$id` berhasil dikirimkan.
+
+Sekarang kita lakukan mengambilan data produk dari parameter `$id`, dan menampilkan response satu data yang ditemukan dalam bentuk JSON:
+
+```php
+
+.....
+
+// Menampilkan detail produk
+public function show($id)
+{
+    // DATA SEMENTARA PRODUK
+    $produk = [
+        [
+            'id' => 1,
+            'nama' => 'Laptop Asus',
+            'kategori' => 'Elektronik',
+            'harga' => 7500000
+        ],
+        [
+            'id' => 2,
+            'nama' => 'Mouse Wireless',
+            'kategori' => 'Aksesoris',
+            'harga' => 150000
+        ],
+        [
+            'id' => 3,
+            'nama' => 'Keyboard Mechanical',
+            'kategori' => 'Aksesoris',
+            'harga' => 350000
+        ],
+        [
+            'id' => 4,
+            'nama' => 'Monitor LG',
+            'kategori' => 'Elektronik',
+            'harga' => 2000000
+        ],
+    ];
+
+    // Mengambil satu produk berdasarkan ID yang cocok
+    $data = collect($produk)->firstWhere('id', (int) $id);
+
+    // Jika produk tidak ditemukan akan menampilkan halaman 404
+    if (!$data) {
+        abort(404, 'Produk tidak ditemukan');
+    }
+
+    return response()->json($data);
+}
+
+.....
+
+```
+
+Sekarang coba akses http://127.0.0.1:8000/produk/3
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-50.png)
+
+Karena kita belum menggunakan database, jadi sementara kita definisikan ulang array `$produk` di dalam method `show()`.
+
+### 5.3.6. Menggunakan Request pada Controller
+
+Controller juga dapat menerima HTTP Request menggunakan class `Request`. Contohnya:
+
+```php
+use Illuminate\Http\Request;
+
+public function store(Request $request)
+{
+    $nama = $request->input('nama');
+
+    return 'Produk berhasil dikirim: ' . $nama;
+}
+```
+
+Pada contoh tersebut:
+
+- `Request $request` menerima data HTTP Request.
+- `input('nama')` mengambil nilai input bernama `nama`.
+- Method `store()` memproses data yang dikirimkan.
+
+Pada bagian ini tidak perlu praktik dulu, karena materu CRUD nanti akan mengembangkan kode tersebut sekaligus melakukan validasi dan menyimpan produk ke database.
+
+## 5.4. Resource Controller
+
+### 5.4.1. Pengertian Resource Controller
+
+Resource Controller adalah jenis Controller yang menyediakan method standar untuk menangani operasi CRUD (_Create_, _Read_, _Update_, _Delete_). Dengan Resource Controller, kita tidak perlu membuat setiap route secara manual.
+
+Laravel menyediakan tujuh method standar:
+
+| Method      | HTTP Method | URL                     | Fungsi                    |
+| ----------- | ----------- | ----------------------- | ------------------------- |
+| `index()`   | GET         | `/produk`               | Menampilkan semua produk  |
+| `create()`  | GET         | `/produk/create`        | Form tambah produk        |
+| `store()`   | POST        | `/produk`               | Menyimpan produk          |
+| `show()`    | GET         | `/produk/{produk}`      | Menampilkan detail produk |
+| `edit()`    | GET         | `/produk/{produk}/edit` | Form edit produk          |
+| `update()`  | PUT/PATCH   | `/produk/{produk}`      | Memperbarui produk        |
+| `destroy()` | DELETE      | `/produk/{produk}`      | Menghapus produk          |
+
+Resource Controller sangat berguna ketika kita membangun aplikasi yang memiliki banyak operasi CRUD.
+
+### 5.4.2. Membuat Resource Controller
+
+Untuk membuat Resource Controller, jalankan perintah:
+
+```bash
+php artisan make:controller ProdukController --resource
+```
+
+Jika sebelumnya `ProdukController` sudah dibuat, jangan jalankan perintah ini untuk membuat ulang. Cukup tambahkan method yang belum tersedia secara manual.
+
+Berikut file `ProdukController.php` secara penuh:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+class ProdukController extends Controller
+{
+    public function index()
+    {
+        // DATA SEMENTARA PRODUK
+        $produk = [
+            [
+                'id' => 1,
+                'nama' => 'Laptop Asus',
+                'kategori' => 'Elektronik',
+                'harga' => 7500000
+            ],
+            [
+                'id' => 2,
+                'nama' => 'Mouse Wireless',
+                'kategori' => 'Aksesoris',
+                'harga' => 150000
+            ],
+            [
+                'id' => 3,
+                'nama' => 'Keyboard Mechanical',
+                'kategori' => 'Aksesoris',
+                'harga' => 350000
+            ],
+            [
+                'id' => 4,
+                'nama' => 'Monitor LG',
+                'kategori' => 'Elektronik',
+                'harga' => 2000000
+            ],
+        ];
+
+        return response()->json($produk);
+    }
+
+    // Menampilkan formulir tambah produk
+    public function create()
+    {
+        return 'Halaman Tambah Produk';
+    }
+
+    public function store(Request $request)
+    {
+        //
+    }
+
+    // Menampilkan detail produk
+    public function show($id)
+    {
+        // DATA SEMENTARA PRODUK
+        $produk = [
+            [
+                'id' => 1,
+                'nama' => 'Laptop Asus',
+                'kategori' => 'Elektronik',
+                'harga' => 7500000
+            ],
+            [
+                'id' => 2,
+                'nama' => 'Mouse Wireless',
+                'kategori' => 'Aksesoris',
+                'harga' => 150000
+            ],
+            [
+                'id' => 3,
+                'nama' => 'Keyboard Mechanical',
+                'kategori' => 'Aksesoris',
+                'harga' => 350000
+            ],
+            [
+                'id' => 4,
+                'nama' => 'Monitor LG',
+                'kategori' => 'Elektronik',
+                'harga' => 2000000
+            ],
+        ];
+
+        // Mengambil satu produk berdasarkan ID yang cocok
+        $data = collect($produk)->firstWhere('id', (int) $id);
+
+        // Jika produk tidak ditemukan akan menampilkan halaman 404
+        if (!$data) {
+            abort(404, 'Produk tidak ditemukan');
+        }
+
+        return response()->json($data);
+    }
+
+    // Menampilkan formulir edit produk
+    public function edit($id)
+    {
+        return 'Form Edit Produk dengan ID: ' . $id;
+    }
+
+    public function update(Request $request, string $id)
+    {
+        //
+    }
+
+    public function destroy(string $id)
+    {
+        //
+    }
+}
+```
+
+### 5.4.3. Menggunakan Resource Route
+
+Setelah membuat Resource Controller, kita dapat menghubungkannya dengan satu barus route. Buka lagi file `routes/web.php` dan hapus semua route yang mengarah ke `produk`, dan ganti dengan satu baris route berikut:
+
+```php
+
+.....
+
+// Resource Route
+Route::resource('produk', ProdukController::class);
+
+.....
+
+```
+
+Coba cek lagi tiap halamannya, seharusnya hasilnya masih sama. Karena Laravel otomatis membuat tujuh route yang terhubung dengan tujuh method pada `ProdukController`.
+
+### 5.4.4. Melihat Route yang Dihasilkan
+
+Untuk melihat seluruh rout yang dibuat, jalankan:
+
+```bash
+php artisan route:list
+```
+
+Atau khusus route produk:
+
+```bash
+php artisan route:list --path=produk
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-51.png)
+
+### 5.4.5. Membatasi Resource Route
+
+Terkadang kita hanya membutuhkan beberapa method dari Resource Controller.
+
+Laravel menyediakan `only()` dan `except()`.
+
+Jika hanya membutuhkan daftar produk dan detail produk:
+
+```php
+Route::resource('produk', ProdukController::class)
+    ->only(['index', 'show']);
+```
+
+Atau jika tidak ingin menggunaka method `destroy()`:
+
+```php
+Route::resource('produk', ProdukController::class)
+    ->except(['destroy']);
+```
+
+Gunakan sesuai kebutuhan. Untuk praktik yang kita gunakan sementara kita biarkan semua method aktif otomatis saja.
+
+### 5.4.5. Resource Controller dengan Nama Route
+
+Resource Route juga otomatis memberikan nama pada setiap route.
+
+Contohnya:
+
+| Nama Route       | Fungsi               |
+| ---------------- | -------------------- |
+| `produk.index`   | Daftar produk        |
+| `produk.create`  | Form tambah produk   |
+| `produk.store`   | Proses tambah produk |
+| `produk.show`    | Detail produk        |
+| `produk.edit`    | Form edit produk     |
+| `produk.update`  | Proses edit produk   |
+| `produk.destroy` | Proses hapus produk  |
+
+Untuk memanggilnya, kita bisa menggunakan helper `route()`.
+
+### 5.5 Kesimpulan
+
+| Sub Materi          | Hal yang Dipelajari                            |
+| ------------------- | ---------------------------------------------- |
+| Membuat Controller  | Membuat Controller menggunakan Artisan         |
+| Controller Method   | Membuat fungsi untuk menangani proses aplikasi |
+| Resource Controller | Menyediakan tujuh method standar untuk CRUD    |
+
+**Hal penting yang perlu diingat:**
+
+- Routing bertugas mengarahkan request.
+- Controller bertugas menangani logika aplikasi.
+- Controller dapat memiliki banyak method.
+- Resource Controller mempermudah pembuatan fitur CRUD.
+- Laravel 12 menggunakan app/Http/Controllers untuk menyimpan Controller.
+
+Untuk latihan penggunaan Controller ke proyek Katalog Produk sudah kita lakukan pelan-pelan. Silahkan dipelajari dan melanjutkan materi berikutnya.
