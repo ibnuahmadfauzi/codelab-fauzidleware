@@ -1,0 +1,988 @@
+---
+title: "View dan Blade Template"
+description: "Memahami Blade Syntax, Echo, Comments, Layout, Section, Yield, Include"
+order: 6
+---
+
+Pada materi sebelumnya, kita sudah mempelajari **Routing** dan **Controller** menggunakan proyek latihan yang sama, yaitu **Katalog Produk**.
+
+Sebelumnya, `ProdukController` sudah memiliki tugas untuk mengambil dan mengolah data produk, namun hasilnya masih ditampilkan dalam bentuk teks atau JSON.
+
+Pada materi kali ini, kita akan mengembangkan proyek tersebut agar data produk dapat ditampilkan dalam bentuk halaman website menggunakan **View dan Blade Template**.
+
+## 6.1. Pengertian View dan Blade Template
+
+**View** adalah bagian dari aplikasi Laravel yang bertanggung jawab untuk menampilkan antarmuka atau tampilan kepada pengguna.
+
+Contohnya:
+
+- Halaman beranda
+- Halaman daftar produk
+- Halaman detail produk
+- Halaman tambah produk
+- Halaman edit produk
+- Dashboard admin
+
+Pada Laravel 12, file View secara default disimpan di:
+
+```text
+resources/
+└── views/
+```
+
+Kita dapat membuat file HTML di dalam folder tersebut. Namun, Laravel juga menyediakan Blade Template untuk mempermudah pembuatan tampilan yang dinamis.
+
+**Blade** adalah template engine bawaan Laravel yang digunakan untuk membuat tampilan website secara dinamis. Dengan Blade, kita dapat:
+
+- Menampilkan data dari Controller
+- Membuat percabangan menggunakan `@if`
+- Membuat perulangan menggunakan `@foreach`
+- Menggunakan layout yang dapat digunakan berulang kali
+- Memisahkan bagian tampilan menjadi beberapa file
+- Menampilkan data dengan sintaks yang lebih sederhana
+
+File Blade menggunakan ekstensi `.blade.php`. Contonya:
+
+```text
+resources/
+└── views/
+    ├── beranda.blade.php
+    └── produk.blade.php
+```
+
+## 6.2. Hubungan Controller dengan View
+
+Sebelumnya, kita sudah mempelajari bahwa Controller bertugas menangani logika aplikasi. Sekarang, Controller akan mengirimkan data kepada View untuk ditampilkan kepada pengguna.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-52.png)
+
+<div align="center">_Sumber: https://chatgpt.com/_</div>
+
+Contohnya, Controller mengirimkan data produk ke View:
+
+```php
+return view('produk.index', [
+    'produk' => $produk
+]);
+```
+
+Kemudian, View menerima data tersebut dan menampilkannya menggunakan Blade.
+
+## 6.3. Blade Syntax
+
+**Blade Syntax** adalah kumpulan sintaks khusus yang disediakan Laravel untuk menulis logika tampilan di dalam file Blade. Blade menyediakan berbagai sintaks, seperti:
+
+| Sintaks     | Fungsi                                  |
+| ----------- | --------------------------------------- |
+| `{{ }}`     | Menampilkan data dengan escaping HTML   |
+| `{!! !!}`   | Menampilkan HTML tanpa escaping         |
+| `{{-- --}}` | Membuat komentar Blade                  |
+| `@if`       | Percabangan                             |
+| `@else`     | Alternatif percabangan                  |
+| `@foreach`  | Perulangan                              |
+| `@for`      | Perulangan dengan penghitung            |
+| `@include`  | Memasukkan file Blade lain              |
+| `@extends`  | Menggunakan layout utama                |
+| `@section`  | Mengisi bagian layout                   |
+| `@yield`    | Menyediakan tempat untuk konten section |
+
+**Percabangan dengan `@if`**
+
+`@if` digunakan untuk menjalankan bagian tampilan berdasarkan kondisi tertentu. Contohnya:
+
+```blade
+@if ($stok > 0)
+    <p>Produk tersedia</p>
+@else
+    <p>Produk habis</p>
+@endif
+```
+
+Jika `$stok` lebih dari 0, tulisan yang muncul adalah "Produk tersedia". Jika tidak, tulisan yang muncul adalah "Produk habis".
+
+**Perulangan dengan `@foreach`**
+
+`@foreach` digunakan untuk menampilkan data yang memiliki banyak elemen, misalnya daftar produk.
+
+Contoh:
+
+```blade
+@foreach ($produk as $item)
+    <p>{{ $item['nama'] }}</p>
+@endforeach
+```
+
+Jika Controller mengirimkan empat data produk, maka Blade akan menampilkan empat nama produk.
+
+Misalnya kita ingin menampilkan datar produk beserta status stoknya:
+
+```blade
+@foreach ($produk as $item)
+
+    <h3>{{ $item['nama'] }}</h3>
+
+    @if ($item['stok'] > 0)
+        <p>Stok tersedia</p>
+    @else
+        <p>Stok habis</p>
+    @endif
+
+@endforeach
+```
+
+Dengan Blade Syntax, kita dapat menampilkan data secara dinamis tanpa menuliskan HTML yang sama berulang kali.
+
+## 6.4. Echo
+
+**Echo** adalah sintaks yang digunakan untuk menampilkan nilai atau data ke dalam halaman HTML. Blade menyediakan dua cara utama untuk menampilkan data:
+
+- Escaped Echo menggunakan `{{ }}`
+- Unescaped Echo menggunakan `{!! !!}`
+
+Intinya dengan **Escaped Echo** data yang ditampilkan lebih aman karena jika ada elemen HTML yang disisipkan, maka akan ditamppilkan dalam bentuk teks. Namun jika menggunakan **Unescaped Echo** akan menampilkan HTML mentah, artinya data yang dikirimkan jika terdapat elemen HTML maka elemen tersebut akan dieksekusi.
+
+Gunakan `{{ }}` sebagai pilihan utama untuk menampilkan data pada Blade.
+
+## 6.5. Comments
+
+**Comments** adalah catatan atau keterangan di dalam kode program yang digunakan untuk membantu developer memahami kode. Komentar tidak akan ditampilkan sebagai konten halaman kepada pengguna.
+
+Pada Blade, komentar dibuat menggunakan sintaks:
+
+```blade
+{{-- Ini adalah komentar Blade --}}
+```
+
+Contoh penggunaannya:
+
+```blade
+{{-- Judul halaman katalog --}}
+<h1>Katalog Produk</h1>
+
+{{-- Menampilkan daftar produk --}}
+@foreach ($produk as $item)
+
+    <p>{{ $item['nama'] }}</p>
+
+@endforeach
+```
+
+Komentar tersebut hanya digunakan sebagai catatan bagi developer.
+
+Dalam Blade komentar berbeda hasilnya dengan komentar HTML:
+
+| Jenis         | Sintaks     | Terlihat di View Source Browser |
+| ------------- | ----------- | ------------------------------- |
+| HTML Comment  | `<!-- -->`  | Ya                              |
+| Blade Comment | `{{-- --}}` | Tidak                           |
+
+Blade Comment akan dihapus ketika Blade dikompilasi menjadi HTML.
+
+## 6.6. Layout, Section, dan Yield
+
+Ketika membuat website, biasanya terdapat beberapa bagian tampilan yang digunakan berulang kali, seperti:
+
+- Navbar atau menu navigasi
+- Header
+- Footer
+- Sidebar
+- Area konten utama
+
+Bayangkan kita memiliki lima halaman berbeda. Jika setiap halaman harus menuliskan navbar dan footer dari awal, kode akan menjadi panjang dan sulit dikelola.
+
+Blade menyediakan fitur **Layout**, **Section**, dan **Yield** untuk mengatasi masalah tersebut.
+
+### 6.6.1. Layout
+
+Layout adalah file Blade yang digunakan sebagai kerangka atau template utama sebuah halaman website. Layout biasanya berisi struktur HTML dasar, seperti:
+
+- `<!DOCTYPE html>`
+- `<html>`
+- `<head>`
+- `<body>`
+- Navbar
+- Footer
+
+Contoh struktur folder:
+
+```text
+resources/
+└── views/
+    ├── layouts/
+    │   └── app.blade.php
+    │
+    └── produk/
+        └── index.blade.php
+```
+
+Contoh isi dari Layout:
+
+```blade
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        @yield('title', 'Katalog Produk')
+    </title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Katalog Produk</h1>
+
+        <nav>
+            <a href="{{ route('beranda') }}">Beranda</a>
+            <a href="{{ route('produk.index') }}">Produk</a>
+            <a href="{{ route('tentang') }}">Tentang</a>
+        </nav>
+    </header>
+
+    <main>
+        @yield('content')
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Katalog Produk</p>
+    </footer>
+
+</body>
+
+</html>
+```
+
+Pada contoh tersebut, kita membuat satu layout utama yang dapat digunakan oleh berbagai halaman.
+
+### 6.6.2. Section
+
+Section adalah bagian yang digunakan untuk mengisi area tertentu pada Layout. Section biasanya ditulis menggunakan:
+
+```blade
+@section('nama_section')
+
+    Isi konten
+
+@endsection
+```
+
+Contohnya:
+
+```blade
+@section('title', 'Daftar Produk')
+
+@section('content')
+
+    <h2>Daftar Produk</h2>
+
+    <p>Selamat datang di katalog produk.</p>
+
+@endsection
+```
+
+Pada contoh tersebut, kita membuat dua section:
+
+- `title` untuk judul halaman.
+- `content` untuk isi halaman.
+
+Section tersebut nantinya akan ditempatkan pada Layout melalui `@yield`.
+
+### 6.6.3. Yield
+
+Yield digunakan untuk menyediakan tempat atau area yang akan diisi oleh Section. Contohnya, pada file layoutnya kita isi:
+
+```blade
+<title>@yield('title')</title>
+
+<main>
+    @yield('content')
+</main>
+```
+
+Kemudian, pada halaman yang menggunakan Layout:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Daftar Produk')
+
+@section('content')
+
+    <h2>Daftar Produk</h2>
+
+@endsection
+```
+
+Ketika halaman tersebut dibuka, Laravel akan menempatkan isi Section `title` dan `content` pada lokasi `@yield` yang sesuai.
+
+## 6.7. Menggunakan `@parent`
+
+Blade juga menyediakan `@parent` untuk mempertahankan isi Section dari Layout induk ketika Section pada halaman anak ingin menambahkan konten.
+
+Contoh pada Layout:
+
+```blade
+@section('sidebar')
+    <p>Menu Utama</p>
+@endsection
+```
+
+Pada halaman anak:
+
+```blade
+@extends('layouts.app')
+
+@section('sidebar')
+    @parent
+
+    <p>Menu Tambahan</p>
+@endsection
+```
+
+Hasilnya, bagian sidebar akan berisi menu utama dan menu tambahan.
+
+## 6.8. Include
+
+Include adalah fitur Blade yang digunakan untuk memasukkan atau menyertakan file Blade lain ke dalam sebuah halaman. Fitur ini berguna ketika terdapat bagian tampilan yang ingin digunakan berulang kali.
+
+Contohnya:
+
+- Navbar.
+- Footer.
+- Sidebar.
+- Card produk.
+- Pesan notifikasi.
+
+Dengan Include, kita tidak perlu menuliskan kode yang sama pada setiap halaman.
+
+Semisal kita ingin memisahkan Navbar dari Layout utama. Kita bisa membuat file sendiri di dalam folder baru dengan nama `partials` seperti berikut:
+
+```text
+resources/
+└── views/
+    ├── layouts/
+    │   └── app.blade.php
+    │
+    ├── partials/
+    │   └── navbar.blade.php
+    │
+    └── produk/
+        └── index.blade.php
+```
+
+Isi file tersebut dengan:
+
+```blade
+<nav>
+    <a href="{{ route('beranda') }}">Beranda</a>
+
+    <a href="{{ route('produk.index') }}">Produk</a>
+
+    <a href="{{ route('tentang') }}">Tentang</a>
+</nav>
+```
+
+Sekarang bagian Navbar di Layout bisa diganti dengan:
+
+```blade
+<header>
+    <h1>Katalog Produk</h1>
+
+    @include('partials.navbar')
+</header>
+```
+
+Laravel akan memasukkan isi `navbar.blade.php` ke dalam Layout.
+
+Include juga dapat menerima data. Contohnya:
+
+```blade
+@include('partials.navbar', [
+    'namaWebsite' => 'Katalog Produk'
+])
+```
+
+Kemudian pada file Navbar nya:
+
+```blade
+<nav>
+    <h2>{{ $namaWebsite }}</h2>
+
+    <a href="{{ route('beranda') }}">Beranda</a>
+    <a href="{{ route('produk.index') }}">Produk</a>
+</nav>
+```
+
+## 6.9. Praktik Mengembangkan Katalog Produk dengan Blade Template
+
+Sudah selesai dengan semua teori di atas, sekarang mari kita praktikkan langsung pada proyek kita yaitu **Katalog Produk**.
+
+Setelah praktik selesai, aplikasi kita akan memiliki:
+
+- Layout utama website.
+- Navbar.
+- Footer.
+- Halaman daftar produk.
+- Card produk.
+- Halaman detail produk.
+
+### 6.9.1. Struktur Folder yang Akan Dibuat
+
+Sesuaikan struktur folder dan file pada folder `resources/views` seperti berikut:
+
+```text
+resources/
+└── views/
+    │
+    ├── layouts/
+    │   └── app.blade.php
+    │
+    ├── partials/
+    │   ├── navbar.blade.php
+    │   ├── footer.blade.php
+    │   └── product-card.blade.php
+    │
+    └── produk/
+        ├── index.blade.php
+        └── show.blade.php
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-53.png)
+
+File `welcome.blade.php` adalah view bawaan Laravel, boleh dihapus atau dibiarkan saja dulu.
+
+Penjelasan:
+
+| File                              | Fungsi                |
+| --------------------------------- | --------------------- |
+| `layouts/app.blade.php`           | Layout utama          |
+| `partials/navbar.blade.php`       | Komponen navigasi     |
+| `partials/footer.blade.php`       | Komponen footer       |
+| `partials/product-card.blade.php` | Tampilan card produk  |
+| `produk/index.blade.php`          | Halaman daftar produk |
+| `produk/show.blade.php`           | Halaman detail produk |
+
+### 6.9.2. Menyiapkan ProdukController
+
+Kita akan menggunakan data produk sementara yang sebelumnya sudah dibuat.
+
+Buka `ProduckController.php` dan pindah data array `$produk` ke luar method atau langsung di dalam class `ProdukController` dengan tambahan keyword `private array` dan ubah pemanggilan `$produk` di dalam method menjadi `$this->produk` seperti berikut:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+class ProdukController extends Controller
+{
+    // DATA SEMENTARA PRODUK
+    private array $produk = [
+        [
+            'id' => 1,
+            'nama' => 'Laptop Asus',
+            'kategori' => 'Elektronik',
+            'harga' => 7500000,
+            'stok' => 5,
+            'deskripsi' => 'Laptop untuk kebutuhan kerja dan belajar.'
+        ],
+        [
+            'id' => 2,
+            'nama' => 'Mouse Wireless',
+            'kategori' => 'Aksesoris',
+            'harga' => 150000,
+            'stok' => 12,
+            'deskripsi' => 'Mouse wireless dengan desain ergonomis.'
+        ],
+        [
+            'id' => 3,
+            'nama' => 'Keyboard Mechanical',
+            'kategori' => 'Aksesoris',
+            'harga' => 350000,
+            'stok' => 8,
+            'deskripsi' => 'Keyboard mechanical untuk produktivitas.'
+        ],
+        [
+            'id' => 4,
+            'nama' => 'Monitor LG',
+            'kategori' => 'Elektronik',
+            'harga' => 2000000,
+            'stok' => 0,
+            'deskripsi' => 'Monitor untuk kebutuhan kerja dan multimedia.'
+        ],
+    ];
+
+    public function index()
+    {
+        return response()->json($this->produk);
+    }
+
+    // Menampilkan formulir tambah produk
+    public function create()
+    {
+        return 'Halaman Tambah Produk';
+    }
+
+    public function store(Request $request)
+    {
+        //
+    }
+
+    // Menampilkan detail produk
+    public function show($id)
+    {
+        // Mengambil satu produk berdasarkan ID yang cocok
+        $data = collect($this->produk)->firstWhere('id', (int) $id);
+
+        // Jika produk tidak ditemukan akan menampilkan halaman 404
+        if (!$data) {
+            abort(404, 'Produk tidak ditemukan');
+        }
+
+        return response()->json($data);
+    }
+
+    // Menampilkan formulir edit produk
+    public function edit($id)
+    {
+        return 'Form Edit Produk dengan ID: ' . $id;
+    }
+
+    public function update(Request $request, string $id)
+    {
+        //
+    }
+
+    public function destroy(string $id)
+    {
+        //
+    }
+}
+```
+
+Pastikan pada halaman web masih berjalan seperti sebelumnya.
+
+Selanjutnya perhatikan setiap `return` yang diberikan method. Sebelumnya mengembalikan `response()->json()` sekarang gunakan untuk mengembalikan `view()` seperti berikut ini:
+
+```php
+
+.....
+
+    public function index()
+    {
+        return view('produk.index', [
+            'produk' => $this->produk
+        ]);
+    }
+
+    // Menampilkan formulir tambah produk
+    public function create()
+    {
+        return 'Halaman Tambah Produk';
+    }
+
+    public function store(Request $request)
+    {
+        //
+    }
+
+    // Menampilkan detail produk
+    public function show($id)
+    {
+        // Mengambil satu produk berdasarkan ID yang cocok
+        $data = collect($this->produk)->firstWhere('id', (int) $id);
+
+        // Jika produk tidak ditemukan akan menampilkan halaman 404
+        if (!$data) {
+            abort(404, 'Produk tidak ditemukan');
+        }
+
+        return view('produk.show', [
+            'item' => $data
+        ]);
+    }
+
+.....
+
+```
+
+Artinya, Controller tidak lagi mengirimkan data dalam format JSON, tetapi mengirimkan data ke file Blade.
+
+Nama `produk.index` mengacu pada file `resources/views/produk/index.blade.php`, sedangkan `produk.show` mengacu pada file `resources/views/produk/show.blade.php`.
+
+### 6.9.3. Membuat Layout Utama
+
+Buka file `resources/views/layouts/app.blade.php` lalu isi dengan kode berkut:
+
+```blade
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>
+        @yield('title', 'Katalog Produk')
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            color: #222;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            background: #ffffff;
+            border-bottom: 1px solid #ddd;
+            padding: 18px 0;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .navbar a {
+            text-decoration: none;
+            color: #333;
+            margin-left: 15px;
+        }
+
+        main {
+            min-height: 75vh;
+            padding: 35px 0;
+        }
+
+        footer {
+            background: #ffffff;
+            border-top: 1px solid #ddd;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .product-card a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .price {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    {{-- NAVBAR --}}
+    @include('partials.navbar')
+
+    {{-- KONTEN HALAMAN --}}
+    <main class="container">
+        @yield('content')
+    </main>
+
+    {{-- FOOTER --}}
+    @include('partials.footer')
+
+</body>
+
+</html>
+```
+
+Di dalam file tersebut kita sudah menerapkan:
+
+- `@yield('title')` untuk judul halaman.
+- `@include('partials.navbar')` untuk memasukkan navbar.
+- `@yield('content')` untuk menampilkan konten halaman.
+- `@include('partials.footer')` untuk memasukkan footer.
+- CSS sederhana untuk mengatur tampilan website.
+
+### 6.9.4. Membat Navbar
+
+Buka file `resources/views/partials/navbar.blade.php` dan isi dengan kode berikut:
+
+```blade
+<header>
+    <div class="container navbar">
+
+        <h2>Katalog Produk</h2>
+
+        <nav>
+            <a href="{{ route('beranda') }}">
+                Beranda
+            </a>
+
+            <a href="{{ route('produk.index') }}">
+                Produk
+            </a>
+
+            <a href="{{ route('tentang') }}">
+                Tentang
+            </a>
+        </nav>
+
+    </div>
+</header>
+```
+
+Navbar ini akan digunakan oleh semua halaman yang menggunakan Layout utama.
+
+### 6.9.5. Membuat Footer
+
+Buka file `resources/views/partials/footer.blade.php` dan isi dengan kode berikut:
+
+```blade
+<footer>
+    <p>
+        &copy; {{ date('Y') }} Katalog Produk.
+        Semua Hak Dilindungi.
+    </p>
+</footer>
+```
+
+Kita juga sudah menggunakan Echo `{{ }}` untuk menampilkan tahun saat ini.
+
+### 6.9.6. Membuat Product Card
+
+Buka file `resources/views/partials/product-card.blade.php` dan isi dengan kode berikut:
+
+```blade
+<div class="product-card">
+
+    <h3>{{ $item['nama'] }}</h3>
+
+    <p>
+        Kategori: {{ $item['kategori'] }}
+    </p>
+
+    <p class="price">
+        Rp{{ number_format($item['harga'], 0, ',', '.') }}
+    </p>
+
+    @if ($item['stok'] > 0)
+
+        <p>Stok tersedia: {{ $item['stok'] }}</p>
+
+    @else
+
+        <p>Stok habis</p>
+
+    @endif
+
+    <a href="{{ route('produk.show', $item['id']) }}">
+        Lihat Detail
+    </a>
+
+</div>
+```
+
+File ini bertugas menampilkan satu card produk.
+
+Kita menggunakan:
+
+- Echo untuk menampilkan nama, kategori, dan harga.
+- `@if` untuk memeriksa stok.
+- `route()` untuk membuat link detail produk.
+
+### 6.9.7. Membuat Halaman Daftar Produk
+
+Buka file `resources/views/produk/index.blade.php` dan isi dengan kode berikut:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Daftar Produk')
+
+@section('content')
+
+    {{-- JUDUL HALAMAN --}}
+    <h1>Daftar Produk</h1>
+
+    <p>
+        Temukan berbagai produk yang tersedia
+        di katalog kami.
+    </p>
+
+    {{-- DAFTAR PRODUK --}}
+    <div class="product-grid">
+
+        @foreach ($produk as $item)
+
+            @include('partials.product-card', [
+                'item' => $item
+            ])
+
+        @endforeach
+
+    </div>
+
+@endsection
+```
+
+Perhatikan bahwa halaman ini tidak perlu menulis ulang struktur HTML, navbar, dan footer.
+
+Kita cukup menggunakan:
+
+```blade
+@extends('layouts.app')
+```
+
+Kemudian mengisi bagian konten menggunakan:
+
+```blade
+@section('content')
+```
+
+Kita juga menggunakan `@foreach` untuk menampilkan seluruh produk dan `@include` untuk menggunakan card produk.
+
+Sampai di sini seharusnya halaman daftar produk dengan alamat http://127.0.0.1:8000/produk/ sudah bisa diakses, namun jika mengikuti langkah-langkah dari awal di sini pasti akan muncul error seperti ini:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-54.png)
+
+Hal itu terjadi karena kita tidak punya named route `'beranda'`. Sekarang buka file `routes/web.php` lalu berikan named route di `'/'`:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProdukController;
+
+// Halaman Beranda
+Route::get('/', function () {
+    return 'Selamat Datang di Katalog Produk';
+})->name('beranda');
+
+.....
+
+```
+
+Masih error karena kita juga perlu menambahkan named route `'tentang'` di route `'/tentang'`:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-55.png)
+
+```php
+
+.....
+
+// Resource Route
+Route::resource('produk', ProdukController::class);
+
+// Halaman Tentang
+Route::get('/tentang', function () {
+    return 'Website Katalog Produk';
+})->name('tentang');
+
+.....
+
+```
+
+Sekarang halaman daftar produk sudah bisa tampil dan menampilkan daftar Card produk
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-56.png)
+
+### 6.9.8. Membuat Halaman Detail Produk
+
+Buka file `resources/views/produk/show.blade.php` dan isi dengan kode berikut:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Detail Produk')
+
+@section('content')
+
+    <h1>Detail Produk</h1>
+
+    <div class="product-card">
+
+        <h2>{{ $item['nama'] }}</h2>
+
+        <p>
+            Kategori: {{ $item['kategori'] }}
+        </p>
+
+        <p>
+            Harga:
+            Rp{{ number_format($item['harga'], 0, ',', '.') }}
+        </p>
+
+        <p>
+            Stok: {{ $item['stok'] }}
+        </p>
+
+        <p>
+            Deskripsi: {{ $item['deskripsi'] }}
+        </p>
+
+        <a href="{{ route('produk.index') }}">
+            Kembali ke Daftar Produk
+        </a>
+
+    </div>
+
+@endsection
+```
+
+Dan coba cek hasilnya dengna klik tombol atau link **[Lihat Detail]** di masing-masing Card produk.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-57.png)
+
+Data produk pada praktik ini masih menggunakan array di dalam Controller. Data tersebut hanya tersedia selama kode dijalankan dan belum tersimpan secara permanen di database. Kita akan mengembangkan penyimpanan data sebenarnya pada materi Database, Migration, Model, dan Eloquent ORM.
+
+## 6.10. Kesimpulan
+
+Berikut rangkuman materi yang sudah dipelajari:
+
+| Sub Materi   | Fungsi                                            |
+| ------------ | ------------------------------------------------- |
+| Blade Syntax | Menulis logika tampilan menggunakan sintaks Blade |
+| Echo         | Menampilkan data ke halaman                       |
+| Comments     | Menambahkan komentar pada kode Blade              |
+| Layout       | Membuat kerangka utama halaman                    |
+| Section      | Mengisi bagian tertentu pada Layout               |
+| Yield        | Menyediakan tempat untuk Section                  |
+| Include      | Memasukkan file Blade lain                        |
+
+Hal penting yang perlu diingat:
+
+- View digunakan untuk menampilkan antarmuka aplikasi.
+- Blade merupakan template engine bawaan Laravel.
+- Controller mengirimkan data ke View menggunakan `view()`.
+- `{{ }}` digunakan untuk menampilkan data dengan escaping.
+- `@extends`, `@section`, dan `@yield` digunakan untuk membuat sistem Layout.
+- `@include` digunakan untuk menggunakan kembali potongan tampilan.
