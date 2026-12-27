@@ -1,0 +1,489 @@
+---
+title: "Migration"
+description: "Belajar Membuat tabel, menambah kolom, mengubah tabel, rollback"
+order: 10
+---
+
+Pada materi sebelumnya, kita sudah berhasil menghubungkan aplikasi Laravel 12 dengan database MySQL menggunakan XAMPP. Database yang kita gunakan adalah `katalog_produk`.
+
+Namun, saat ini database tersebut belum memiliki tabel untuk menyimpan data produk.
+
+Sebelumnya, data produk masih kita simpan langsung di dalam Controller menggunakan array PHP. Sekarang, kita akan mulai memindahkan pengelolaan data ke database. Untuk melakukannya, Laravel menyediakan fitur bernama Migration. Pada materi ini, kita akan mempelajari empat hal utama:
+
+1. Membuat tabel.
+2. Menambah kolom.
+3. Mengubah tabel.
+4. Melakukan rollback.
+
+## 10.1. Pengertian Migration
+
+**Migration** adalah fitur Laravel yang digunakan untuk membuat dan mengelola struktur database melalui kode PHP. Dengan Migration, kita tidak perlu selalu membuat atau mengubah tabel secara manual melalui phpMyAdmin.
+
+Kita cukup menuliskan struktur tabel di dalam file Migration, kemudian menjalankan perintah Artisan agar Laravel menerapkan perubahan tersebut ke database.
+
+Misalnya, pada Website Katalog Produk, kita membutuhkan tabel `produk` untuk menyimpan informasi:
+
+- ID produk.
+- Nama produk.
+- Kategori produk.
+- Harga produk.
+- Stok produk.
+- Deskripsi produk.
+
+Gambaran proses Migration:
+
+1. Developer membuat file Migration.
+2. Developer menuliskan struktur tabel menggunakan kode PHP.
+3. Laravel menjalankan Migration.
+4. Laravel membuat atau mengubah tabel di database.
+5. Struktur tabel siap digunakan oleh aplikasi.
+
+Migration memiliki beberapa keuntungan:
+
+- `Terstruktur`: struktur database ditulis dalam kode PHP.
+- `Mudah dikelola`: perubahan tabel dapat dilakukan melalui file Migration.
+- `Konsisten`: developer dalam satu tim dapat menggunakan struktur database yang sama.
+- `Memiliki riwayat`: Laravel mencatat Migration yang sudah dijalankan.
+- `Dapat dibatalkan`: perubahan tertentu dapat dikembalikan menggunakan rollback.
+
+## 10.2. Mengenal Struktur File Migration
+
+Sebelum membuat tabel, kita perlu mengetahui lokasi file Migration. Dalam Laravel 12, file Migration disimpan di:
+
+```text
+database/
+└── migrations/
+    ├── 0001_01_01_000000_create_users_table.php
+    ├── 0001_01_01_000001_create_cache_table.php
+    └── 0001_01_01_000002_create_jobs_table.php
+```
+
+File-file tersebut merupakan Migration bawaan Laravel. Ketika kita membuat Migration baru, Laravel akan menambahkan file ke dalam folder yang sama.
+
+### 10.2.1. Membuat File Migration
+
+Untuk membuat Migration, gunakan perintah Artisan:
+
+```bash
+php artisan make:migration create_produk_table
+```
+
+Keterangan:
+
+- `make:migration` merupakan perintah untuk membuat file Migration
+- `create_produk_table` merupakan nama Migration yang menjelaskan perubahan yang akan dibuat
+
+Setelah perintah dijalankan, Laravel akan membuat file dengan nama yang diawali timestamp.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-81.png)
+
+Timestamp digunakan Laravel untuk menentukan urutan eksekusi Migration.
+
+### 10.2.2. Struktur Dasar Migration
+
+Buka file migration yang baru dibuat. Strukturnya kurang lebih seperti berikut:
+
+```php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('produk', function (Blueprint $table) {
+            $table->id();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('produk');
+    }
+};
+```
+
+Ada dua method yang perlu diperhatikan:
+
+| Method   | Fungsi                                         |
+| -------- | ---------------------------------------------- |
+| `up()`   | Menjalankan perubahan pada database            |
+| `down()` | Membatalkan perubahan yang dilakukan oleh up() |
+
+Analogi sederhana:
+
+- `up()` = membuat atau menerapkan perubahan
+- `down()` = membatalkan perubahan
+
+## 10.3. Membuat Tabel (Create Table)
+
+Sekarang kita mulai membuat tabel untuk Website Katalog Produk. Tabel yang akan dibuat bernama `produk`. Sebelum membuatnya, kita perlu menentukan kolom-kolom yang dibutuhkan.
+
+### 10.3.1. Merancang Struktur Tabel
+
+Berikut rancangan tabel produk:
+
+| Nama Kolom | Tipe Data | Keterangan                     |
+| ---------- | --------- | ------------------------------ |
+| id         | BIGINT    | Primary key dan auto increment |
+| nama       | VARCHAR   | Nama produk                    |
+| kategori   | VARCHAR   | Kategori produk                |
+| harga      | BIGINT    | Harga produk                   |
+| stok       | INT       | Jumlah stok                    |
+| deskripsi  | TEXT      | Deskripsi produk               |
+| created_at | TIMESTAMP | Waktu data dibuat              |
+| updated_at | TIMESTAMP | Waktu data diperbarui          |
+
+Rancangan tersebut akan kita implementasikan menggunakan Migration Laravel.
+
+### 10.3.2. Menulis Struktur Tabel
+
+Buka file `database/migrations/xxxx_xx_xx_xxxxxx_create_produk_table.php` kemudian perhatikan kode
+
+```php
+Schema::create('produk', function (Blueprint $table) {
+    $table->id();
+    $table->timestamps();
+});
+```
+
+Ubah menjadi:
+
+```php
+Schema::create('produk', function (Blueprint $table) {
+    $table->id();
+    $table->string('nama');
+    $table->string('kategori');
+    $table->unsignedBigInteger('harga');
+    $table->unsignedInteger('stok')->default(0);
+    $table->text('deskripsi')->nullable();
+    $table->timestamps();
+});
+```
+
+Keterangan:
+
+- **Schema::create()** : Digunakan untuk membuat tabel baru bernama `produk`.
+- **$table->id()** : Membuat kolom `id` sebagai primary key dengan auto increment. Artinya, ID akan bertambah secara otomatis ketika data baru ditambahkan.
+- **$table->string()** : Membuat kolom dengan tipe data string, yang secara default menggunakan panjang maksimal 255 karakter.
+- **$table->unsignedBigInteger()** : Membuat kolom bilangan bulat besar tanpa nilai negatif. Cocok untuk menyimpan harga produk dalam satuan rupiah tanpa pecahan.
+- **$table->unsignedInteger()** : Membuat kolom stok dengan nilai default `0`.
+- **nullable()** : Memungkinkan kolom deskripsi tidak memiliki nilai atau bernilai `NULL`.
+- **timestamps()** : Membuat dua kolom secara otomatis `created_at`: mencatat waktu data dibuat dan `updated_at`: mencatat waktu data diperbarui.
+
+### 10.3.3. Menjalankan Migration
+
+Setelah struktur tabel selesai dibuat, jalankan perintah:
+
+```bash
+php artisan migrate
+```
+
+Laravel akan membaca file Migration yang belum dijalankan dan menerapkan perubahan ke database. Jika berhasil, kamu akan melihat pesan yang menunjukkan Migration berhasil dijalankan.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-82.png)
+
+### 10.3.4. Memeriksa Tabel
+
+Buka phpMyAdmin http://localhost/phpmyadmin/
+
+Kemudian:
+
+1. Pilih database `katalog_produk`.
+2. Cari tabel produk.
+3. Buka tabel tersebut.
+4. Periksa kolom-kolom yang sudah dibuat.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-83.png)
+
+Sekarang tabel `produk` sudah berhasil dibuat. Perlu diingat, Migration hanya membuat struktur tabel. Data produk belum otomatis dimasukkan ke dalamnya.
+
+## 10.4. Menambahkan Kolom (Add Column)
+
+Dalam pengembangan aplikasi, terkadang kita perlu menambahkan kolom baru pada tabel yang sudah dibuat.
+
+Misalnya, tabel `produk` sebelumnya sudah memiliki kolom:
+
+- id
+- nama
+- kategori
+- harga
+- stok
+- deskripsi
+- created_at
+- updated_at
+
+Kemudian, kita ingin menambahkan kolom baru bernama `gambar` untuk menyimpan nama file gambar produk. Kita tidak perlu membuat ulang tabel. Cukup buat Migration baru untuk menambahkan kolom tersebut.
+
+### 10.4.1. Membuat Migration Baru
+
+Jalankan perintah
+
+```bash
+php artisan make:migration add_gambar_to_produk_table
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-84.png)
+
+Laravel akan membuat file Migration baru di folder `database/migrations`
+
+### 10.4.2. Menambahkan Kolom
+
+Buka file Migration yang baru dibuat. Isi pada method `up()` dan `down()` dengan kode berikut:
+
+```php
+
+.....
+
+    public function up(): void
+    {
+        Schema::table('produk', function (Blueprint $table) {
+            $table->string('gambar')->nullable();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('produk', function (Blueprint $table) {
+            $table->dropColumn('gambar');
+        });
+    }
+
+.....
+
+```
+
+### 10.4.3. Menjalankan Kembali Migration
+
+Jalankan kembali:
+
+```bash
+php artisan migrate
+```
+
+Laravel akan menjalankan Migration baru yang belum pernah diterapkan.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-85.png)
+
+## 10.5. Mengubah Tabel (Modify Tabel)
+
+Selain menambahkan kolom, kita juga bisa mengubah struktur kolom yang sudah tersedia. Misalnya, kita ingin mengubah panjang karakter kolom `nama` dari 255 menjadi 150 karakter. Kita juga bisa mengganti nama kolom atau menghapus kolom yang tidak diperlukan.
+
+Ada beberapa operasi yang perlu dipahami.
+
+### 10.5.1. Mengubah Tipe atau Panjang Kolom
+
+Buat migration baru:
+
+```bash
+php artisan make:migration modify_nama_in_produk_table
+```
+
+Kemudian ubah isi dari method `up()` dan `down()` seperti berikut ini:
+
+```php
+    public function up(): void
+    {
+        Schema::table('produk', function (Blueprint $table) {
+            $table->string('nama', 150)->change();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('produk', function (Blueprint $table) {
+            $table->string('nama', 255)->change();
+        });
+    }
+```
+
+Dari kode:
+
+```php
+$table->string('nama', 150)->change();
+```
+
+Artinya, mengubah kolom `nama` yang sudah ada menjadi tipe `string` dengan panjang maksimal 150 karakter. Method `change()` digunakan untuk memodifikasi definisi kolom yang sudah tersedia.
+
+Ketika menggunakan `change()`, tuliskan kembali atribut kolom yang ingin dipertahankan, misalnya `nullable()` atau `default()`. Atribut yang tidak dicantumkan dapat berubah atau hilang sesuai definisi baru. Laravel 12 mendukung perubahan kolom melalui Schema Builder tanpa perlu memasang Doctrine DBAL untuk operasi standar ini.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-86.png)
+
+Sementara hasil dari perubahan yang dilakukan seperti di atas.
+
+### 10.5.2. Mengubah Nama Kolom
+
+Misalnya, kita ingin mengubah nama kolom gambar menjadi foto.
+
+Buat file migration:
+
+```bash
+php artisan make:migration rename_gambar_to_foto_in_produk_table
+```
+
+Ubah lagi isi method `up()` dan `down()` seperti berikut ini:
+
+```php
+    public function up(): void
+    {
+        Schema::table('produk', function (Blueprint $table) {
+            $table->renameColumn('gambar', 'foto');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('produk', function (Blueprint $table) {
+            $table->renameColumn('foto', 'gambar');
+        });
+    }
+```
+
+Dari kode:
+
+```php
+$table->renameColumn('gambar', 'foto');
+```
+
+Artinya, mengganti nama kolom `gambar` menjadi `foto`.
+
+Setelah menjalankan perintah `artisan migrate`, coba cek lagi struktur tabelnya.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-87.png)
+
+### 10.5.3. Menghapus Kolom
+
+Misalnya, kolom `foto` sudah tidak diperlukan. Buat migration lagi:
+
+```bash
+php artisan make:migration drop_foto_from_produk_table
+```
+
+Ubah lagi isi method `up()` dan `down()` seperti berikut ini:
+
+```php
+    public function up(): void
+    {
+        Schema::table('produk', function (Blueprint $table) {
+            $table->dropColumn('foto');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('produk', function (Blueprint $table) {
+            $table->string('foto')->nullable();
+        });
+    }
+```
+
+Dari kode:
+
+```php
+$table->dropColumn('foto');
+```
+
+Digunakan untuk menghapus kolom `foto` dari tabel `produk`. Perhatikan bahwa `down()` membuat kembali kolom `foto` ketika Migration dibatalkan. Namun, data lama yang sebelumnya berada di kolom tersebut tidak otomatis kembali.
+
+Setelah menjalankan `artisan migrate` kolom `foto` sudah hilang.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-88.png)
+
+## 10.6. Rollback Migration
+
+Setelah mempelajari cara membuat dan mengubah tabel, sekarang kita akan mempelajari Rollback. Rollback adalah proses membatalkan Migration yang sebelumnya sudah dijalankan.
+
+Laravel menggunakan method `down()` untuk mengetahui bagaimana cara membatalkan perubahan database.
+
+### 10.6.1. Perintah migrate:rollback
+
+Untuk membatalkan Migration terakhir yang dijalankan dalam satu batch, gunakan:
+
+```bash
+php artisan migrate:rollback
+```
+
+Batch adalah kelompok Migration yang dijalankan bersama dalam satu eksekusi `php artisan migrate`.
+
+Misalnya, kamu menjalankan tiga Migration sekaligus:
+
+- create_produk_table
+- add_gambar_to_produk_table
+- modify_nama_in_produk_table
+  Ketiganya bisa masuk ke batch yang sama.
+
+Ketika menjalankan `migrate:rollback`, Laravel akan membatalkan seluruh Migration dalam batch terakhir tersebut, bukan hanya satu file.
+
+### 10.6.2. Rollback Satu Langkah
+
+Jika ingin membatalkan hanya satu Migration terakhir, gunakan:
+
+```bash
+php artisan migrate:rollback --step=1
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-89.png)
+
+Karena terakhir migrate yang dilakukan adalah menghapus kolom 'foto' maka dengan saya melakukan Rollback satu langkah, akan memunculkan kembali kolom `foto`
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-90.png)
+
+### 10.6.3. Menjalankan Ulang Migration
+
+Laravel juga menyediakan perintah:
+
+```bash
+php artisan migrate:refresh
+```
+
+Perintah tersebut melakukan rollback terhadap seluruh Migration, kemudian menjalankannya kembali.
+
+Ada juga:
+
+```bash
+php artisan migrate:fresh
+```
+
+Perintah ini menghapus seluruh tabel di database yang dipilih, kemudian menjalankan semua Migration dari awal. `migrate:fresh` dapat menghapus seluruh tabel beserta data di dalamnya. Jangan menjalankannya pada database produksi atau database yang menyimpan data penting tanpa backup.
+
+### 10.6.4. Memeriksa Status Migration
+
+Untuk melihat Migration yang sudah dan belum dijalankan:
+
+```bash
+php artisan migrate:status
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-91.png)
+
+Keterangan:
+
+- **Ran**: Migration sudah dijalankan
+- **Pending**: Migration belum dijalankan
+
+Status tersebut membantu kita mengetahui kondisi struktur database.
+
+## 10.7. Kesimpulan
+
+Dari materi Migration, ada beberapa hal penting yang perlu dipahami:
+
+1. Migration digunakan untuk mengelola struktur database melalui kode PHP.
+2. `Schema::create()` digunakan untuk membuat tabel baru.
+3. `Schema::table()` digunakan untuk mengubah tabel yang sudah tersedia.
+4. `change() digunakan untuk mengubah definisi kolom.
+5. `renameColumn()` digunakan untuk mengganti nama kolom.
+6. `dropColumn()` digunakan untuk menghapus kolom.
+7. `up()` digunakan untuk menerapkan perubahan.
+8. `down()` digunakan untuk membatalkan perubahan.
+9. Rollback membantu mengembalikan struktur database ke kondisi sebelumnya.
+10. Materi Selanjutnya
