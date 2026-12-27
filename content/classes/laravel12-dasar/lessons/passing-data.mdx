@@ -1,0 +1,413 @@
+---
+title: "Passing Data"
+description: "Belajar mengirim data Controller ke View, compact(), with()"
+order: 8
+---
+
+Pada materi sebelumnya, kita sudah belajar bagaimana Controller menangani request dari pengguna dan bagaimana View menampilkan halaman menggunakan Blade serta tools frontend lainnya.
+
+Sekarang, kita akan mempelajari bagaimana cara mengirimkan data dari Controller ke View agar informasi yang dikelola oleh Controller dapat ditampilkan pada halaman website.
+
+## 8.1. Pengertian Passing Data
+
+**Passing Data** adalah proses mengirimkan atau meneruskan data dari satu bagian aplikasi ke bagian lainnya. Dalam Laravel, Passing Data biasanya digunakan untuk mengirimkan data dari Controller ke View.
+
+Mengapa hal ini diperlukan?. Bayangkan kita memiliki website Katalog Produk. Controller menyimpan atau mengambil informasi produk, sedangkan View bertugas menampilkan informasi tersebut kepada pengguna.
+
+Agar View dapat menampilkan nama, kategori, dan harga produk, Controller harus mengirimkan data terlebih dahulu.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-70.jpg)
+
+<div align="center">
+  _Sumber:
+  https://daengweb.id/aplikasi-e-commerce-laravel-6-3-management-category-crud_
+</div>
+
+Alur Passing Data:
+
+1. Pengguna mengakses halaman katalog produk.
+2. Route mengarahkan request ke Controller.
+3. Controller menyiapkan data produk.
+4. Controller mengirimkan data ke View.
+5. View menerima dan menampilkan data menggunakan Blade.
+
+Contoh sederhana:
+
+```php
+public function index()
+{
+    $nama = 'Laptop Asus';
+
+    return view('produk.index', [
+        'nama' => $nama
+    ]);
+}
+```
+
+Pada contoh tersebut, Controller mengirimkan variabel `$nama` ke View `produk.index` kemudian di dalam file Blade kita dapat menampilkannya:
+
+```blade
+<h1>{{ $nama }}</h1>
+```
+
+## 8.2. Mengirimkan Data dari Controller ke View
+
+Laravel menyediakan beberapa cara untuk mengirimkan data dari Controller ke View. Pada matri ini, kita akan mempelajari tiga cara:
+
+- Menggunakan array
+- Menggunakan `compact()`
+- Menggunakan `with()`
+
+Dan sebenarnya kita sudah menggunakannya pada praktik-praktik sebelumnya, tapi baru kita bahas di materi ini.
+
+### 8.2.1. Menggunakan Array
+
+Cara pertama adalah mengirimkan data menggunakan array asosiatif sebagai argumen kedua dari fungsi `view()`.
+
+Buka lagi proyek **Katalog Produk**, lalu buat view baru dengan nama
+
+```text
+resources/
+└── views/
+    └── tentang/
+        └── index.blade.php
+```
+
+Lalu isi file `resources/views/tentang/index.blade.php` dengan kode berikut:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Halaman Tentang')
+
+@section('content')
+
+<h1 class="text-center mt-3 mb-3">~ Tentang Saya ~</h1>
+
+@endsection
+```
+
+Setelah itu buat Controller baru dengan nama TentangController juga dengan perintah artisan
+
+```bash
+php artisan make:controller TentangController --resource
+```
+
+Dengan itu pastinya kita sudah memiliki satu Resource Controller TentangController dengan beberapa method, pada method `index()` isi dengan:
+
+```php
+
+.....
+
+    public function index()
+    {
+        return view('tentang.index');
+    }
+
+.....
+
+```
+
+Lalu tambahkan modifikasi routing `/tentang` yang ada di file `routes/web.php` menjadi seperti berikut ini:
+
+```php
+
+.....
+
+// Halaman Tentang
+Route::resource('tentang', TentangController::class);
+
+.....
+
+```
+
+Coba jalankan servernya dan akses http://127.0.0.1:8000/tentang, namun jika masih muncul error seperti ini
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-71.png)
+
+Padahal routing tentang di file `routes/web.php` sudah ada menggunakan resource route, ubah named route yang dipanggil di navbar atau file `resources/views/partials/navbar.blade.php` menjadi seperti berikut ini:
+
+```blade
+
+.....
+
+<li class="nav-item">
+    <a class="nav-link text-white fw-semibold px-3"
+        href="{{ route('tentang.index') }}">
+        Tentang
+    </a>
+</li>
+
+.....
+
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-72.png)
+
+Sekarang tambahkan beberapa data lagi tentang biodata diri di file `resources/view/tentang/index.blade.php`:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Halaman Tentang')
+
+@section('content')
+
+<h1 class="text-center mt-3 mb-3">~ Tentang Saya ~</h1>
+
+<div class="card mb-5">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-lg-4">
+                <img src="/images/ibnu.jpg" class="w-100 img-thumbnail" alt="">
+            </div>
+            <div class="col-lg-8">
+                <table class="table table-bordered">
+                    <tr>
+                        <td><b>Nama</b></td>
+                        <td>Ibnu Ahmad Fauzi</td>
+                    </tr>
+                    <tr>
+                        <td><b>Email</b></td>
+                        <td>ibnu7897@gmail.com</td>
+                    </tr>
+                    <tr>
+                        <td><b>Pekerjaan</b></td>
+                        <td>Full Stack Web Developer</td>
+                    </tr>
+                    <tr>
+                        <td><b>Deskripsi</b></td>
+                        <td>Seorang Full Stack Web Developer yang memiliki ketertarikan di bidang pengembangan website dan teknologi. Saya memiliki kemampuan dalam mengembangkan aplikasi web, baik dari sisi frontend maupun backend, serta senang mempelajari teknologi baru untuk meningkatkan kemampuan dan menghasilkan solusi digital yang fungsional, responsif, dan mudah digunakan. Saya dapat dihubungi melalui email ibnu7897@gmail.com.</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@endsection
+```
+
+Hasilnya:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-73.png)
+
+Perhatikan bahwa saya bisa menampilkan gambar secara offline bukan dari link seperti sebelumnya. Gambar tersebut di simpan di dalam folder `public`.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-74.png)
+
+Jadi ketika saya mengisikan nilai `'/images/ibnu.jpg'`, secara otomatis Laravel akan mencari folder /images dan file ibnu.jpg di dalam folder /public.
+
+Dari contoh di atas kita masih mempersiapkan datanya, sekarang kita buat data dan mengirimkan ke View menggunakan asosiatif array. Semisal di dalam method `index()` dari `TentangController` saya punya lima variabel seperti berikut:
+
+```php
+
+.....
+
+    public function index()
+    {
+        $nama = "Ibnu Ahmad Fauzi";
+        $email = "ibnu7897@gmail.com";
+        $pekerjaan = "Full Stack Web Developer";
+        $deskripsi = "Seorang Full Stack Web Developer yang memiliki ketertarikan di bidang pengembangan website dan teknologi. Saya memiliki kemampuan dalam mengembangkan aplikasi web, baik dari sisi frontend maupun backend, serta senang mempelajari teknologi baru untuk meningkatkan kemampuan dan menghasilkan solusi digital yang fungsional, responsif, dan mudah digunakan. Saya dapat dihubungi melalui email ibnu7897@gmail.com.";
+        $gambar = "images/ibnu.jpg";
+
+        return view('tentang.index');
+    }
+
+.....
+
+```
+
+Kita bisa memasukkan ke lima variabel menjadi nilai asosiatif array di parameter ke dua dari `view()` seperti berikut:
+
+```php
+
+.....
+
+    return view('tentang.index', [
+        'nama' => $nama,
+        'email' => $email,
+        'pekerjaan' => $pekerjaan,
+        'deskripsi' => $deskripsi,
+        'gambar' => $gambar,
+    ]);
+
+.....
+
+```
+
+Dengan begitu kita bisa gunakan ke lima nilai key dari asosiatif array sebagai nama variabel di View nya:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Halaman Tentang')
+
+@section('content')
+
+<h1 class="text-center mt-3 mb-3">~ Tentang Saya ~</h1>
+
+<div class="card mb-5">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-lg-4">
+                <img src="{{ $gambar }}" class="w-100 img-thumbnail" alt="">
+            </div>
+            <div class="col-lg-8">
+                <table class="table table-bordered">
+                    <tr>
+                        <td><b>Nama</b></td>
+                        <td>{{ $nama }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Email</b></td>
+                        <td>{{ $email }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Pekerjaan</b></td>
+                        <td>{{ $pekerjaan }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Deskripsi</b></td>
+                        <td>{{ $deskripsi }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@endsection
+```
+
+Seharusnya jika sudah sesuai halaman Tentang masih sama tampilannya.
+
+### 8.2.2. Menggunakan compact()
+
+Cara kedua adalah menggunakan fungsi PHP bernama `compact()`. Itu merupakan fungsi bawaan PHP yang digunakan untuk membuat array asosiatif berdasarkan nama variabel yang sudah tersedia. Dengan `compact()`, kita tidak perlu menuliskan pasangan key dan value secara manual.
+
+Untuk meringkas kita bungkus data tadi dalam satu asosiatif array juga:
+
+```php
+
+.....
+
+    public function index()
+    {
+        $data_profil = [
+            'nama' => "Ibnu Ahmad Fauzi",
+            'email' => "ibnu7897@gmail.com",
+            'pekerjaan' => "Full Stack Web Developer",
+            'deskripsi' => "Seorang Full Stack Web Developer yang memiliki ketertarikan di bidang pengembangan website dan teknologi. Saya memiliki kemampuan dalam mengembangkan aplikasi web, baik dari sisi frontend maupun backend, serta senang mempelajari teknologi baru untuk meningkatkan kemampuan dan menghasilkan solusi digital yang fungsional, responsif, dan mudah digunakan. Saya dapat dihubungi melalui email ibnu7897@gmail.com.",
+            'gambar' => "images/ibnu.jpg",
+        ];
+
+        return view('tentang.index', [
+            'data_profil' => $data_profil
+        ]);
+    }
+
+.....
+
+```
+
+Lalu pada file `index.blade.php` nya juga ubah pemanggilan variabelnya dari `$gambar` menjadi `$data_profil['gambar']` seperti berikut ini:
+
+```bash
+@extends('layouts.app')
+
+@section('title', 'Halaman Tentang')
+
+@section('content')
+
+<h1 class="text-center mt-3 mb-3">~ Tentang Saya ~</h1>
+
+<div class="card mb-5">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-lg-4">
+                <img src="{{ $data_profil['gambar'] }}" class="w-100 img-thumbnail" alt="">
+            </div>
+            <div class="col-lg-8">
+                <table class="table table-bordered">
+                    <tr>
+                        <td><b>Nama</b></td>
+                        <td>{{ $data_profil['nama'] }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Email</b></td>
+                        <td>{{ $data_profil['email'] }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Pekerjaan</b></td>
+                        <td>{{ $data_profil['pekerjaan'] }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Deskripsi</b></td>
+                        <td>{{ $data_profil['deskripsi'] }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@endsection
+```
+
+Perhatikan pada proses pengiriman data di method `index()`, bahwa kita mengirim data dengan penulisan:
+
+```php
+'data_profil' => $data_profil
+```
+
+Karena nama variabel dan nama data yang dikirim sama, bisa diringkas menggunakan `compact()` seperti berikut:
+
+```php
+
+.....
+
+return view('tentang.index', compact('data_profil'));
+
+.....
+
+```
+
+### 8.2.3. Menggunakan with()
+
+Cara ketiga adalah menggunakan method `with()`. Method ini digunakan untuk menambahkan data ke View.
+
+Berbeda dengan dua cara sebelumnya, `with()` dapat digunakan setelah pemanggilan `view()`.
+
+```php
+
+.....
+
+return view('tentang.index')->with('data_profil', $data_profil);
+
+.....
+
+```
+
+Jika ingin mengirim data dalam jumlah banyak namun beda variabel atau beda array, bisa tambahkan `with()` beruntun lagi dibelakangnya.
+
+## 8.3. Kesimpulan
+
+Ketiga metode tersebut memiliki tujuan yang sama, yaitu mengirimkan data dari Controller ke View. Perbedaannya terletak pada cara penulisannya.
+
+| Metode    | Keterangan                               |
+| --------- | ---------------------------------------- |
+| Array     | Menuliskan key dan value secara langsung |
+| compact() | Membuat array berdasarkan nama variabel  |
+| with()    | Menambahkan data melalui method View     |
+
+Kapan sebaiknya digunakan?
+
+- Array: cocok ketika ingin mengirim data dengan nama key yang mungkin berbeda dari nama variabel.
+- compact(): cocok ketika nama variabel dan nama data yang diterima View sama.
+- with(): cocok ketika ingin menambahkan data ke View melalui method chaining.
+
+Ketiganya sama-sama valid digunakan dalam Laravel 12.
+
+Tidak ada praktik tambahan, karena praktik penggunaan passing data sudah kita lakukan sedikit di atas.
