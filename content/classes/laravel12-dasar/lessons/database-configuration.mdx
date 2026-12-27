@@ -1,0 +1,323 @@
+---
+title: "Database Configuration"
+description: "Belajar konfigurasi MySQL, koneksi database, .env"
+order: 9
+---
+
+Pada materi sebelumnya, kita sudah mempelajari Passing Data, yaitu mengirimkan data dari Controller ke View menggunakan array, `compact()`, dan `with()`. Namun, data produk yang kita gunakan masih disimpan langsung di dalam Controller menggunakan array PHP.
+
+Contohnya:
+
+```php
+// DATA SEMENTARA PRODUK
+private array $produk = [
+    [
+        'id' => 1,
+        'nama' => 'Laptop Asus',
+        'kategori' => 'Elektronik',
+        'harga' => 7500000,
+        'stok' => 5,
+        'deskripsi' => 'Laptop untuk kebutuhan kerja dan belajar.'
+    ],
+    [
+        'id' => 2,
+        'nama' => 'Mouse Wireless',
+        'kategori' => 'Aksesoris',
+        'harga' => 150000,
+        'stok' => 12,
+        'deskripsi' => 'Mouse wireless dengan desain ergonomis.'
+    ],
+    [
+        'id' => 3,
+        'nama' => 'Keyboard Mechanical',
+        'kategori' => 'Aksesoris',
+        'harga' => 350000,
+        'stok' => 8,
+        'deskripsi' => 'Keyboard mechanical untuk produktivitas.'
+    ],
+    [
+        'id' => 4,
+        'nama' => 'Monitor LG',
+        'kategori' => 'Elektronik',
+        'harga' => 2000000,
+        'stok' => 0,
+        'deskripsi' => 'Monitor untuk kebutuhan kerja dan multimedia.'
+    ],
+];
+```
+
+Cara tersebut memang bisa digunakan untuk latihan, tetapi memiliki keterbatasan. Data hanya tersedia di dalam kode program dan tidak dikelola melalui sistem database. Dalam pengembangan aplikasi sebenarnya, data produk biasanya disimpan di database agar lebih mudah dikelola, ditambah, diubah, dan dihapus.
+
+Oleh karena itu, kita akan mulai mempelajari Database Configuration, yaitu proses mengatur dan menghubungkan aplikasi Laravel dengan database. Pada materi ini, kita akan menggunakan MySQL melalui XAMPP, kemudian menghubungkannya dengan Laravel 12.
+
+## 9.1. Pengertian Database Configuration
+
+**Database Configuration** adalah proses mengatur informasi koneksi database agar aplikasi dapat berkomunikasi dengan sistem database. Dalam Laravel, konfigurasi database diperlukan agar aplikasi dapat melakukan berbagai operasi, seperti:
+
+- Mengambil data produk dari database.
+- Menambahkan produk baru.
+- Mengubah informasi produk.
+- Menghapus produk.
+- Menyimpan data pengguna.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-75.png)
+
+<div align="center">_Sumber: https://chatgpt.com/_</div>
+
+Gambaran prosesnya:
+
+1. Laravel menjalankan aplikasi.
+2. Laravel membaca konfigurasi database.
+3. Laravel menggunakan informasi koneksi untuk menghubungi MySQL.
+4. MySQL menerima permintaan dari Laravel.
+5. Laravel dapat membaca atau mengelola data di database.
+
+## 9.2. Konfigurasi MySQL
+
+Sebelum menghubungkan Laravel dengan database, kita perlu menyiapkan MySQL terlebih dahulu. MySQL merupakan sistem manajemen basis data relasional (RDBMS) yang digunakan untuk menyimpan dan mengelola data dalam bentuk tabel.
+
+Dalam proyek ini, kita menggunakan MySQL yang tersedia melalui XAMPP.
+
+### 9.2.1. Menjalankan MySQL melalui XAMPP
+
+Pastikan XAMPP sudah bisa menjalankan MySQL dengan cara:
+
+1. Buka aplikasi XAMPP Control Panel.
+2. Cari bagian MySQL.
+3. Klik tombol Start.
+4. Pastikan status MySQL menunjukkan bahwa layanan sudah berjalan.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-76.png)
+
+Karena kita menjalankan web dengan `artisan serve`, sebenarnya kita tidak memerlukan **Apache**, namun di sini Apache tetap kita nyalakan karena kebutuhan menggunakan database client dari **phpMyAdmin**.
+
+### 9.2.2. Membuat Database
+
+Setelah MySQL berjalan, kita perlu membuat database yang akan digunakan oleh proyek Laravel. Ada beberapa cara untuk membuat database, salah satunya melalui phpMyAdmin.
+
+1. Buka browser.
+2. Akses http://localhost/phpmyadmin.
+3. Pilih menu New atau Baru.
+4. Masukkan nama database: "katalog_produk"
+5. Pilih collation `utf8mb4_unicode_ci` jika tersedia.
+6. Klik tombol **[Create]** atau **[Buat]**.
+
+Sekarang database `katalog_produk` sudah tersedia dan siap digunakan oleh aplikasi Laravel.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-77.png)
+
+## 9.3. Konfigurasi File .env
+
+Setelah database dibuat, langkah berikutnya adalah mengatur informasi koneksi database pada Laravel. File `.env` digunakan untuk menyimpan konfigurasi lingkungan aplikasi termasuk informasi koneksi database.
+
+File `.env` berada di direktori utama proyek Laravel. Contoh struktur direktori:
+
+```text
+katalog-produk/
+│
+├── app/
+├── bootstrap/
+├── config/
+├── database/
+├── public/
+├── resources/
+├── routes/
+│
+├── .env
+├── artisan
+├── composer.json
+└── package.json
+```
+
+### 9.3.1. Mengenal File .env
+
+File `.env` berisi konfigurasi yang dapat berbeda antara lingkungan pengembangan lokal dan server produksi. Beberapa konfigurasi yang umum ditemukan di dalamnya adalah:
+
+- Nama aplikasi.
+- Mode lingkungan aplikasi.
+- URL aplikasi.
+- Konfigurasi database.
+- Informasi layanan email.
+- Pengaturan cache.
+
+Contohnya:
+
+```env
+APP_NAME=KatalogProduk
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost
+
+.....
+
+```
+
+Keterangan:
+
+| Konfigurasi | Fungsi                                              |
+| ----------- | --------------------------------------------------- |
+| APP_NAME    | Nama aplikasi Laravel                               |
+| APP_ENV     | Lingkungan aplikasi, misalnya local atau production |
+| APP_DEBUG   | Mengaktifkan atau menonaktifkan informasi debug     |
+| APP_URL     | Alamat utama aplikasi                               |
+
+### 9.3.2. Mengatur Koneksi Database di .env
+
+Sekarang cari bagian konfigurasi database pada file `.env`. Secara default, Laravel 12 dapat menggunakan SQLite, dan karena kita akan menggunakan MySQL, ubah konfigurasinya menjadi berikut:
+
+```env
+
+.....
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=katalog_produk
+DB_USERNAME=root
+DB_PASSWORD=
+
+.....
+
+```
+
+Penjelasan:
+
+| Konfigurasi   | Keterangan                    |
+| ------------- | ----------------------------- |
+| DB_CONNECTION | Jenis database yang digunakan |
+| DB_HOST       | Alamat server database        |
+| DB_PORT       | Port yang digunakan MySQL     |
+| DB_DATABASE   | Nama database                 |
+| DB_USERNAME   | Username MySQL                |
+| DB_PASSWORD   | Password MySQL                |
+
+Pada konfigurasi XAMPP standar, username biasanya `root` dan password kosong. Jika kamu sudah mengubah username atau password MySQL, sesuaikan dengan konfigurasi komputermu.
+
+File `.env` berisi informasi sensitif. Jangan mengunggah file tersebut ke repositori publik. Laravel secara default sudah memasukkan `.env` ke dalam `.gitignore`.
+
+## 9.4. Memahami Koneksi Database Laravel
+
+Setelah mengatur `.env`, Laravel perlu membaca konfigurasi tersebut untuk membangun koneksi ke MySQL. Namun, sebenarnya Laravel tidak membaca seluruh konfigurasi database langsung dari `.env` di setiap bagian aplikasi.
+
+Laravel menggunakan file `config/database.php`. File tersebut berisi pengaturan koneksi database yang digunakan oleh aplikasi.
+
+### 9.4.1. Mengenal config/database.php
+
+Buka file `config/database.php`. Di dalamnya terdapat konfigurasi koneksi MySQL yang kurang lebih seperti berikut:
+
+```php
+
+.....
+
+'mysql' => [
+    'driver' => 'mysql',
+    'url' => env('DB_URL'),
+    'host' => env('DB_HOST', '127.0.0.1'),
+    'port' => env('DB_PORT', '3306'),
+    'database' => env('DB_DATABASE', 'laravel'),
+    'username' => env('DB_USERNAME', 'root'),
+    'password' => env('DB_PASSWORD', ''),
+    'unix_socket' => env('DB_SOCKET', ''),
+    'charset' => env('DB_CHARSET', 'utf8mb4'),
+    'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+    'prefix' => '',
+    'prefix_indexes' => true,
+    'strict' => true,
+    'engine' => null,
+    'options' => extension_loaded('pdo_mysql') ? array_filter([
+        (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
+    ]) : [],
+],
+
+.....
+
+```
+
+Perhatikan penggunaan fungsi `env()`.
+
+```php
+'host' => env('DB_HOST', '127.0.0.1'),
+```
+
+Artinya, Laravel mengambil nilai `DB_HOST` dari file `.env`. Jika tidak tersedia, Laravel menggunakan nilai default `127.0.0.1`.
+
+Hubungan antara `.env` dan `config/database.php`:
+
+1. File `.env` menyimpan informasi koneksi database.
+2. File `config/database.php` membaca informasi tersebut.
+3. Laravel menggunakan konfigurasi tersebut untuk membuat koneksi ke MySQL.
+
+Kita tidak perlu mengubah `config/database.php` untuk konfigurasi dasar MySQL karena Laravel sudah menyediakan pengaturannya.
+
+## 9.5. Menguji Koneksi Database
+
+Setelah konfigurasi selesai, kita perlu memastikan bahwa Laravel berhasil terhubung dengan MySQL. Ada beberapa cara untuk mengujinya.
+
+### 9.5.1. Membersihkan Cache Konfigurasi
+
+Setelah mengubah file .env, jalankan perintah berikut melalui terminal pada direktori proyek Laravel:
+
+```bash
+php artisan config:clear
+```
+
+Perintah tersebut digunakan untuk membersihkan cache konfigurasi agar Laravel membaca kembali konfigurasi terbaru.
+
+### 9.5.2. Menguji Koneksi melalui Artisan Tinker
+
+Laravel menyediakan Tinker, yaitu REPL (Read-Eval-Print Loop) yang memungkinkan kita menjalankan kode PHP Laravel secara langsung melalui terminal.
+
+Jalankan:
+
+```bash
+php artisan tinker
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-78.png)
+
+Kemudian masukkan perintah:
+
+```bash
+DB::connection()->getPdo();
+```
+
+Jika koneksi berhasil, Laravel akan mendapatkan objek koneksi PDO dari MySQL.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-79.png)
+
+Untuk keluar dari TInker, gunakan perintah:
+
+```bash
+exit
+```
+
+### 9.5.3. Menguji Koneksi melalui Artisan Command
+
+Kita juga dapat menggunakan perintah:
+
+```bash
+php artisan db:show
+```
+
+Namun jika hasilnya seperti ini:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-80.png)
+
+Tidak perlu khawatir. Koneksi database sebenarnya sudah berhasil. Error ini bukan berarti Laravel gagal terhubung ke MySQL. Masalahnya ada pada perintah `php artisan db:show` yang mencoba membaca informasi status server melalui tabel:
+
+```sql
+performance_schema.session_status
+```
+
+Sedangkan database yang saya gunakan adalah MariaDB 10.4.32 dari XAMPP. Pada konfigurasi MariaDB saya, tabel tersebut tidak tersedia.
+
+## 9.6. Kesimpulan
+
+Dari materi Database Configuration, ada beberapa hal penting yang perlu dipahami:
+
+1. Database Configuration adalah proses mengatur koneksi aplikasi dengan database.
+2. MySQL digunakan untuk menyimpan dan mengelola data aplikasi.
+3. XAMPP dapat digunakan untuk menjalankan MySQL di lingkungan lokal.
+4. File `.env` digunakan untuk menyimpan konfigurasi koneksi database.
+5. File `config/database.php` mengatur bagaimana Laravel membaca dan menggunakan konfigurasi database.
+6. Laravel menyediakan perintah untuk menguji koneksi database, seperti Tinker dan `db:show`.
