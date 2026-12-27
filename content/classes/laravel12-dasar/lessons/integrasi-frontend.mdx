@@ -1,0 +1,1120 @@
+---
+title: "Integrasi Frontend"
+description: "Menggunakan HTML, CSS, JavaScript, Bootstrap, Laravel Vite"
+order: 7
+---
+
+Materi ini merupakan lanjutan dari pembelajaran sebelumnya, yaitu **View** dan **Blade Template**. Setelah mempelajari cara menampilkan data menggunakan Blade, sekarang kita akan belajar bagaimana membuat tampilan website menjadi lebih menarik, interaktif, dan responsif dengan mengintegrasikan teknologi frontend ke dalam Laravel. Kita akan tetap menggunakan studi kasus yang sama, yaitu **Katalog Produk**.
+
+## 7.1. Pengertian Integrasi Frontend
+
+**Integrasi Frontend** adalah proses menggabungkan teknologi yang digunakan untuk membangun tampilan dan interaksi pengguna ke dalam aplikasi Laravel. Laravel berperan dalam mengelola proses backend, seperti routing, controller, pengolahan data, dan pengiriman data ke View.
+
+Sementara itu, frontend bertugas menampilkan informasi tersebut kepada pengguna melalui halaman website. Dalam Laravel, teknologi frontend dapat diintegrasikan menggunakan Blade Template, HTML, CSS, JavaScript, Bootstrap, dan Vite.
+
+Dalam Website Katalog Produk:
+
+- Laravel mengambil data produk dari Controller.
+- Blade menerima dan menampilkan data produk.
+- HTML membentuk struktur halaman katalog.
+- CSS mengatur warna, ukuran, dan tata letak.
+- JavaScript memberikan interaksi kepada pengguna.
+- Bootstrap membantu membuat tampilan responsif.
+- Vite mengelola file CSS dan JavaScript agar dapat digunakan oleh aplikasi Laravel
+
+## 7.2. HTML (HyperText Markup Language)
+
+### 7.2.1. Pengertian HTML
+
+HTML adalah bahasa markup yang digunakan untuk membuat struktur dan menyusun elemen-elemen pada halaman website.
+
+HTML berfungsi menentukan bagian-bagian halaman, seperti:
+
+- Judul halaman.
+- Paragraf.
+- Gambar.
+- Tombol.
+- Formulir.
+- Tabel.
+- Daftar produk.
+
+Cukup singkat saja penjelasan HTML karena jika sudah belajar sampai tahap Laravel, pastinya sudah menguasai HTML.
+
+Dalam Laravel, HTML biasanya ditulis di dalam file yang memiliki ekstensi `.blade.php`.
+
+### 7.2.2. Integrasi HTML dengan Laravel
+
+Pada materi sebelumnya, kita sudah membuat file:
+
+```text
+resources/
+└── views/
+    └── produk/
+        └── index.blade.php
+```
+
+Sekarang kita akan menggunakan HTML untuk menyusun halaman katalog produk.
+
+Buka file `resources/views/produk/index.blade.php` dan ubah kodenya seperti berikut ini:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Katalog Produk')
+
+@section('content')
+
+<h1>Katalog Produk</h1>
+
+@foreach ($produk as $item)
+<div class="product-card">
+
+    <h3>{{ $item['nama'] }}</h3>
+
+    <p>{{ $item['kategori'] }}</p>
+
+    <p class="product-price">
+        Rp {{ number_format($item['harga'], 0, ',', '.') }}
+    </p>
+
+    <p class="product-link">
+        <a href="{{ route('produk.show', $item['id']) }}">Lihat Detail</a>
+    </p>
+
+</div>
+@endforeach
+
+@endsection
+```
+
+Penjelasan:
+
+- `<h1` digunakan untuk menampilkan judul halaman
+- `<p>` digunakan untuk menampilkan paragraf
+- `<div>` digunakan sebagai wadah elemen HTML
+- `@foreach` digunakan untuk mengulang data produk
+- `{{ }}` digunakan untuk menampilkan data dari Laravel Blade
+- `route()` digunakan untuk menghasilkan URL berdasarkan nama route
+
+Perlu dipahami bahwa Blade bukan pengganti HTML. Blade membantu kita menghasilkan HTML secara dinamis menggunakan data dan fitur Laravel.
+
+Pada contoh di atas beberapa elemen seperti pembuatan Card saya ganti dulu dengan HTML biasa sebagai contoh praktik.
+
+## 7.3. CSS (Cascading Style Sheets)
+
+### 7.3.1. Pengertian CSS
+
+CSS adalah bahasa stylesheet yang digunakan untuk mengatur tampilan dan desain halaman website. Jika HTML bertugas membangun struktur halaman, CSS bertugas mempercantik tampilan struktur tersebut.
+
+CSS dapat digunakan untuk mengatur:
+
+- Warna teks dan latar belakang.
+- Jenis dan ukuran font.
+- Jarak antar elemen.
+- Ukuran elemen.
+- Border dan bayangan.
+- Tata letak halaman.
+- Tampilan responsif.
+
+### 7.3.2. Integrasi CSS dengan Laravel
+
+Pada Laravel 12, file CSS frontend secara default dapat diletakkan di:
+
+```text
+resources/
+└── css/
+    └── app.css
+```
+
+Buka file `resources/css/app.css`, kemudian tambahkan kode berikut:
+
+```css
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f5f5f5;
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  width: 90%;
+  margin: 30px auto;
+}
+
+.product-card {
+  background-color: white;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+
+.product-card h3 {
+  color: #333;
+}
+
+.product-price {
+  color: #198754;
+  font-weight: bold;
+}
+```
+
+Jadi sekarang file `resources/css/app.css` saya isinya seperti ini:
+
+```css
+@import "tailwindcss";
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+  --font-sans:
+    "Instrument Sans", ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f5f5f5;
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  width: 90%;
+  margin: 30px auto;
+}
+
+.product-card {
+  background-color: white;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+
+.product-card h3 {
+  color: #333;
+}
+
+.product-price {
+  color: #198754;
+  font-weight: bold;
+}
+```
+
+Lalu pada file Layout yaitu `resources/views/layouts/app.blade.php` ganti kode CSS dengan pemanggilan `@vite` seperti berikut ini:
+
+```blade
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>
+        @yield('title', 'Katalog Produk')
+    </title>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+</head>
+
+<body>
+
+    {{-- NAVBAR --}}
+    @include('partials.navbar')
+
+    {{-- KONTEN HALAMAN --}}
+    <main class="container">
+        @yield('content')
+    </main>
+
+    {{-- FOOTER --}}
+    @include('partials.footer')
+
+</body>
+
+</html>
+```
+
+Selanjutnya pastikan dependensinya sudah terpasang, jika belum pasang dengan perintah:
+
+```bash
+npm install
+```
+
+Tunggu sampai proses instalasi selesai.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-58.png)
+
+Lalu jalankan vite dengan mode development:
+
+```bash
+npm run dev
+```
+
+Jadi sekarang untuk proyek ini kita menjalankan 2 server
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-59.png)
+
+Perhatikan hasil halaman http://127.0.0.1:8000/produk/
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-60.png)
+
+Jika style nyasih kurang coba kita buat lebih bagus lagi. ubah kode CSS menjadi seperti ini:
+
+```css
+@import "tailwindcss";
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+  --font-sans:
+    "Instrument Sans", ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+   NAVBAR - SALMON ELEGANT
+======================================== */
+
+header {
+  background-color: #fa8f83;
+  border-bottom: 1px solid #f5a69d;
+  box-shadow: 0 3px 15px rgba(160, 75, 65, 0.08);
+  position: relative;
+  z-index: 100;
+}
+
+/* Container Navbar */
+header .navbar {
+  max-width: 1200px;
+  width: 100%;
+  min-height: 76px;
+  margin: 0 auto;
+  padding: 0 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+/* Logo / Nama Website */
+header .navbar h2 {
+  font-size: 23px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+
+/* Navigasi */
+header .navbar nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Link Navigasi */
+header .navbar nav a {
+  display: inline-block;
+  padding: 10px 17px;
+
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  border-radius: 7px;
+  transition: all 0.25s ease;
+}
+
+/* Hover Navigasi */
+header .navbar nav a:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* ========================================
+   KATALOG PRODUK - SALMON THEME
+======================================== */
+
+/* Container Utama */
+main.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+/* Judul Halaman */
+main.container h1 {
+  color: #7d514b;
+  font-size: 30px;
+  font-weight: 700;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+/* Layout Card Produk */
+main.container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+/* Judul memenuhi seluruh baris */
+main.container h1 {
+  grid-column: 1 / -1;
+}
+
+/* Card Produk */
+.product-card {
+  background-color: #ffffff;
+  border: 1px solid #f5d5d0;
+  border-radius: 12px;
+  padding: 24px;
+
+  box-shadow: 0 4px 12px rgba(125, 81, 75, 0.06);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* Efek Hover Card */
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 24px rgba(125, 81, 75, 0.12);
+}
+
+/* Nama Produk */
+.product-card h3 {
+  color: #70443f;
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+/* Kategori Produk */
+.product-card p {
+  color: #8b7773;
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+
+/* Harga Produk */
+.product-card .product-price {
+  color: #e4776b;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Link Produk */
+.product-card .product-link {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #008cff;
+}
+
+/* Footer */
+
+footer {
+  background-color: #e4776b;
+  padding: 10px 0;
+}
+
+footer p {
+  text-align: center;
+  color: #ffffff;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+/* Tablet */
+@media (max-width: 900px) {
+  main.container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  header .navbar {
+    min-height: auto;
+    padding: 18px 20px;
+
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  header .navbar h2 {
+    font-size: 21px;
+  }
+
+  header .navbar nav {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  header .navbar nav a {
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+
+  main.container {
+    grid-template-columns: 1fr;
+    padding: 30px 18px;
+  }
+
+  main.container h1 {
+    font-size: 25px;
+  }
+}
+```
+
+Dengan begitu tampilannya jadi seperti ini
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-61.png)
+
+Lebih mendingan daripada yang tadi. Namun, tampilan halaman detail produknya seperti ini:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-62.png)
+
+Tidak masalah, nanti kita benahi sambil jalan.
+
+## 7.4. JavaScript
+
+### 7.4.1. Pengertian JavaScript
+
+JavaScript adalah bahasa pemrograman yang digunakan untuk menambah interaksi dan perilaku dinamis pada halamn website. Jika HTML membangun struktur dan CSS mengatur tampilan, JavaScript memungkinkan halaman website merespons tindakan pengguna.
+
+JavaScript dapat digunakan untuk:
+
+- Menampilkan pesan.
+- Menangani klik tombol.
+- Melakukan validasi formulir.
+- Menampilkan dan menyembunyikan elemen.
+- Mengubah konten halaman.
+- Membuat fitur pencarian dan filter sederhana.
+
+### 7.4.2. Integrasi JavaScript dengan Laravel
+
+Pada Laravel 12, file JavaScript utama secara default berada di:
+
+```text
+resources/
+└── js/
+    └── app.js
+```
+
+Buka file `resource/js/app.js`, Kemudian tambahkan kode berikut:
+
+```javascript
+document.addEventListener("DOMContentLoaded", function () {
+  const tombol = document.querySelector("#btn-pesan");
+
+  if (tombol) {
+    tombol.addEventListener("click", function () {
+      alert("Terima kasih telah memilih produk!");
+    });
+  }
+});
+```
+
+Setelah itu buka file `resources/views/produk/show.blade.php` lalu tambah tombol atau link **Pesan Produk** seperti berikut ini:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Detail Produk')
+
+@section('content')
+
+<h1>Detail Produk</h1>
+
+<div class="product-card">
+
+    <h2>{{ $item['nama'] }}</h2>
+
+    <p>
+        Kategori: {{ $item['kategori'] }}
+    </p>
+
+    <p class="product-price">
+        Harga:
+        Rp{{ number_format($item['harga'], 0, ',', '.') }}
+    </p>
+
+    <p>
+        Stok: {{ $item['stok'] }}
+    </p>
+
+    <p>
+        Deskripsi: {{ $item['deskripsi'] }}
+    </p>
+
+    <a class="product-link" id="btn-pesan" href="#">
+        Pesan Produk
+    </a>
+
+    |
+
+    <a class="product-link" href="{{ route('produk.index') }}">
+        Kembali ke Daftar Produk
+    </a>
+
+</div>
+
+@endsection
+```
+
+Lalu buka salah satu produk, dan coba klik link **Pesan Produk**
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-63.png)
+
+Penjelasan:
+
+- `DOMContentLoaded` memastikan HTML selesai dimuat sebelum JavaScript dijalankan.
+- `querySelector()` digunakan untuk memilih elemen HTML.
+- `addEventListener()` digunakan untuk mendengarkan suatu kejadian.
+- `click` merupakan kejadian ketika pengguna menekan tombol.
+- `alert()` digunakan untuk menampilkan pesan kepada pengguna.
+
+Dengan JavaScript, tombol pada halaman katalog produk dapat memberikan respons ketika diklik.
+
+## 7.5. Bootstrap
+
+### 7.5.1. Pengertian Bootstrap
+
+Bootstrap adalah library CSS yang menyediakan kumpulan class siap pakai untuk membantu pengembang membuat tampilan website dengan lebih cepat dan konsisten.
+
+Bootstrap menyediakan berbagai komponen, seperti:
+
+- Navbar.
+- Button.
+- Card.
+- Form.
+- Alert.
+- Modal.
+- Grid System.
+- Pagination.
+
+Salah satu kelebihan Bootstrap adalah mendukung desain responsif, yaitu tampilan website dapat menyesuaikan ukuran layar perangkat, seperti komputer, tablet, dan smartphone.
+
+### 7.5.2. Instalasi Bootstrap pada Laravel 12
+
+Mengapa Menggunakan Bootstrap?, Bayangkan kita ingin membuat kartu produk menggunakan CSS biasa. Kita perlu menulis beberapa aturan CSS untuk mengatur warna, jarak, border, dan tata letaknya. Dengan Bootstrap, kita dapat memanfaatkan class yang sudah disediakan sehingga proses pembuatan tampilan menjadi lebih cepat.
+
+Karena proyek kita menggunakan Laravel 12 dengan Vite, Bootstrap dapat dipasang melalui NPM. Buka terminal pada folder proyek Laravel, kemudian jalankan:
+
+```bash
+npm install bootstrap @popperjs/core
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-64.png)
+
+Keterangan:
+
+- `bootstrap` merupakan package utama Bootstrap.
+- `@popperjs/core` merupakan dependensi yang digunakan oleh beberapa komponen Bootstrap, seperti dropdown dan tooltip.
+
+### 7.5.3. Menghubungkan Bootstrap dengan Laravel
+
+Setelah instalasi selesai, buka file `resources/css/app.css` lalu tambahkan:
+
+```css
+@import "bootstrap/dist/css/bootstrap.min.css";
+```
+
+Sekarang isi file `resources/css/app.css` jadi seperti ini:
+
+```css
+@import "bootstrap/dist/css/bootstrap.min.css";
+
+/* ========================================
+   GLOBAL
+======================================== */
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #fffafa;
+  color: #70443f;
+}
+
+/* ========================================
+   NAVBAR
+======================================== */
+
+header {
+  background-color: #fa8f83;
+  border-bottom: 1px solid #f5a69d;
+  box-shadow: 0 3px 15px rgba(160, 75, 65, 0.08);
+}
+
+header .navbar {
+  max-width: 1200px;
+  width: 100%;
+  min-height: 76px;
+  margin: 0 auto;
+  padding: 0 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+header .navbar h2 {
+  font-size: 23px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+
+header .navbar nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+header .navbar nav a {
+  display: inline-block;
+  padding: 10px 17px;
+
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  border-radius: 7px;
+  transition: all 0.25s ease;
+}
+
+header .navbar nav a:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* ========================================
+   KATALOG PRODUK
+======================================== */
+
+main.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px;
+
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+main.container h1 {
+  grid-column: 1 / -1;
+
+  color: #7d514b;
+  font-size: 30px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+/* Product Card */
+.product-card {
+  background-color: #ffffff;
+  border: 1px solid #f5d5d0;
+  border-radius: 12px;
+  padding: 24px;
+
+  box-shadow: 0 4px 12px rgba(125, 81, 75, 0.06);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 24px rgba(125, 81, 75, 0.12);
+}
+
+.product-card h3 {
+  color: #70443f;
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.product-card p {
+  color: #8b7773;
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+
+.product-card .product-price {
+  color: #e4776b;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Link Produk */
+.product-card .product-link {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e4776b;
+  text-decoration: none;
+}
+
+.product-card .product-link:hover {
+  color: #c85e53;
+  text-decoration: underline;
+}
+
+/* ========================================
+   FOOTER
+======================================== */
+
+footer {
+  background-color: #e4776b;
+  padding: 15px 0;
+}
+
+footer p {
+  text-align: center;
+  color: #ffffff;
+  margin: 0;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+/* Tablet */
+@media (max-width: 900px) {
+  main.container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  header .navbar {
+    min-height: auto;
+    padding: 18px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  header .navbar h2 {
+    font-size: 21px;
+  }
+
+  header .navbar nav {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  header .navbar nav a {
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+
+  main.container {
+    grid-template-columns: 1fr;
+    padding: 30px 18px;
+  }
+
+  main.container h1 {
+    font-size: 25px;
+  }
+}
+```
+
+Kemudian buka file `resources/js/app.js` tambahkan:
+
+```js
+import "bootstrap";
+```
+
+### 7.5.4. Contoh Penggunaan Bootstrap
+
+Untuk menggunakan Bootstrap, kita buat agar website tidak menggunakan CSS, karena styling kita akan menggunakan Bootstrap.
+
+Buka file `resources/css/app.css/` dan hapus semua isinya, sisakan:
+
+```css
+@import "bootstrap/dist/css/bootstrap.min.css";
+```
+
+Maka tampilannya akan berantakan lagi. Tapi minimal font nya sudah menggunakan bawaan Bootstrap
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-65.png)
+
+Sekarang buka file `resources/views/partials/navbar.blade.php`. Ubah seluruh kodenya menjadi seperti ini:
+
+```blade
+<header>
+    <nav class="navbar navbar-expand-lg bg-danger">
+        <div class="container">
+
+            <!-- Brand / Logo -->
+            <a class="navbar-brand fw-bold text-white" href="{{ route('beranda') }}">
+                Katalog Produk
+            </a>
+
+            <!-- Toggle Mobile -->
+            <button
+                class="navbar-toggler border-white"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarMenu"
+                aria-controls="navbarMenu"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Menu Navigasi -->
+            <div class="collapse navbar-collapse" id="navbarMenu">
+                <ul class="navbar-nav ms-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link text-white fw-semibold px-3"
+                            href="{{ route('beranda') }}">
+                            Beranda
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link text-white fw-semibold px-3"
+                            href="{{ route('produk.index') }}">
+                            Produk
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link text-white fw-semibold px-3"
+                            href="{{ route('tentang') }}">
+                            Tentang
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+
+        </div>
+    </nav>
+</header>
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-66.png)
+
+Sekarang buka file `resources/views/produk/index.blade.php` lalu ubah seluruh kodenya seperti ini:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Katalog Produk')
+
+@section('content')
+
+<h1 class="text-center mt-3 mb-3">~ Katalog Produk ~</h1>
+
+<div class="row justify-content-center">
+    @foreach ($produk as $item)
+    <div class="col-lg-4">
+        <section class="card mb-4" style="max-width: 100%">
+            <img src="https://www.cloudways.com/blog/wp-content/uploads/Laravel-9.jpg" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h4 class="card-title">{{ $item['nama'] }}</h4>
+                <p class="card-text">{{ $item['kategori'] }}</p>
+                <small class="d-block fw-bold text-danger mb-3">Rp {{ number_format($item['harga'], 0, ',', '.') }}</small>
+                <a href="{{ route('produk.show', $item['id']) }}" class="btn btn-sm btn-primary">Lihat Detail</a>
+            </div>
+        </section>
+    </div>
+    @endforeach
+</div>
+
+@endsection
+```
+
+Dengan begitu tampilan halaman daftar produk menjadi seperti ini:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-67.png)
+
+Thumbnail setiap produk kita sama ratakan dulu saja. Di materi berikutnya baru kita perbaiki.
+
+Sekarang buka file `resources/views/partials/footer.blade.php` lalu ganti kodenya menjadi seperti ini:
+
+```blade
+<footer class="bg-danger py-2">
+    <p class="text-center m-0 text-light fw-semibold">
+        &copy; {{ date('Y') }} Katalog Produk.
+        Semua Hak Dilindungi.
+    </p>
+</footer>
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-68.png)
+
+Sekarang terakhir memperbaiki halaman Detail Produk. Ubah file `resources/views/produk/show.blade.php` dengan kode berikut ini:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Detail Produk')
+
+@section('content')
+
+<h1 class="text-center mt-3 mb-4">~ Detail Produk ~</h1>
+
+<div class="card mb-5">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-lg-6">
+                <img src="https://www.cloudways.com/blog/wp-content/uploads/Laravel-9.jpg" class="w-100" alt="">
+            </div>
+            <div class="col-lg-6">
+                <h2>{{ $item['nama'] }}</h2>
+
+                <hr>
+
+                <table class="table table-stripped">
+                    <tbody>
+                        <tr>
+                            <td><b>Kategori</b></td>
+                            <td>: {{ $item['kategori'] }}</td>
+                        </tr>
+                        <tr>
+                            <td><b>Harga</b></td>
+                            <td>: Rp{{ number_format($item['harga'], 0, ',', '.') }}</td>
+                        </tr>
+                        <tr>
+                            <td><b>Stok</b></td>
+                            <td>: {{ $item['stok'] }}</td>
+                        </tr>
+                        <tr>
+                            <td><b>Deskripsi</b></td>
+                            <td>: {{ $item['deskripsi'] }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <button class="btn btn-sm btn-success text-light" id="btn-pesan">Pesan Produk</button>
+
+                <a class="btn btn-sm btn-secondary ms-3" href="{{ route('produk.index') }}">
+                    Kembali ke Daftar Produk
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@endsection
+```
+
+Dan tampilannya jadi seperti ini:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-69.png)
+
+## 7.6. Laravel Vite
+
+### 7.6.1. Pengertian Laravel Vite
+
+Vite adalah build tool frontend yang digunakan Laravel untuk mengelola dan memproses file CSS serta JavaScript. Dalam Laravel 12, Vite sudah terintegrasi secara default sebagai alat pengelolaan aset frontend.
+
+Sederhananya, Vite membantu Laravel mengenali, memuat, dan memproses file frontend yang kita gunakan dalam aplikasi.
+
+Contohnya:
+
+```text
+resources/
+├── css/
+│   └── app.css
+│
+└── js/
+    └── app.js
+```
+
+File `app.css` digunakan untuk mengelola CSS, sedangkan `app.js` digunakan untuk mengelola JavaScript
+
+### 7.6.2. Menghubungkan Vite dengan Blade
+
+Mengapa Laravel menggunakan Vite?, Vite membantu proses pengembangan frontend menjadi lebih praktis. Beberapa fungsi dan kelebihannya:
+
+- **Mengelola aset frontend** : memungkinkan mengelola file CSS dan JavaScript yang digunakan aplikasi.
+- **Hot Module Replacement (HMR)** : memungkinkan perubahan kode frontend ditampilkan di browser tanpa harus melakukan refresh halaman secara manual dalam banyak situasi.
+- **Proses Build** : mengolah aset frontend agar siap digunakan ketika aplikasi dipublikasikan.
+- **Mendukung module JavaScript** : memungkinkan kita menggunakan `import` dan `export` untuk mengelola kode JavaScript.
+
+Laravel 12 secara default sudah menyediakan konfigurasi Vite, dan kita sudah banyak menggunakannya di praktik sebelumnya.
+
+Contohnya pada file `resourcs/views/layouts/app.blade.php` di dalam lingkup elemen `<head>` memiliki kode
+
+```blade
+@vite(['resources/css/app.css', 'resources/js/app.js'])
+```
+
+Bukan lagi elemen `<style>`, karena semua CSS ditempatkan di dalam file 'resources/js/app.js'. Jadi satu baris tersebut digunakan untuk menghubungkan file CSS dan JavaScript ke dalam halaman Blade melalui Vite.
+
+### 7.6.3. Menjalankan Vite
+
+Tidak seperti menggunakan CSS pada umumnya, Vite harus dijalankan dengan perintah:
+
+```bash
+npm run dev
+```
+
+Agar kode CSS nya dapat dibaca. Jadi ketika menjalankan proyek laravel, kita menjalankan 2 server: artisan serve dan vite
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-59.png)
+
+## 7.7. Kesimpulan
+
+Tabel hubungan antara Laravel dan tools lainnya:
+
+| Teknologi    | Peran dalam Laravel                                                    |
+| ------------ | ---------------------------------------------------------------------- |
+| HTML         | Membentuk struktur halaman website                                     |
+| CSS          | Mengatur desain dan tampilan halaman                                   |
+| JavaScript   | Menambahkan interaksi dan perilaku halaman                             |
+| Bootstrap    | Mempermudah pembuatan desain responsif menggunakan komponen siap pakai |
+| Laravel Vite | Mengelola dan memproses file CSS serta JavaScript                      |
+
+Integrasi frontend memungkinkan aplikasi Laravel memiliki tampilan yang lebih menarik, interaktif, dan responsif.
+
+Dalam proyek Website Katalog Produk, kita menggunakan HTML untuk menyusun struktur halaman, CSS untuk mengatur tampilan, JavaScript untuk menambahkan interaksi, Bootstrap untuk mempercepat pembuatan desain responsif, dan Laravel Vite untuk mengelola aset frontend.
+
+Dengan memahami materi ini, kita sudah memiliki bekal untuk mengembangkan tampilan aplikasi Laravel yang lebih profesional.
