@@ -1,0 +1,531 @@
+---
+title: "Database Seeder dan Factory"
+description: "Belajar Membuat Seeder, Factory, Dummy Data"
+order: 11
+---
+
+Pada materi sebelumnya, kita sudah mempelajari cara membuat dan mengelola struktur tabel database menggunakan Migration. Kita juga sudah berhasil membuat tabel `produk` di database `katalog_produk`. Namun, saat ini tabel `produk` masih kosong karena kita belum memasukkan data ke dalamnya.
+
+Apakah kita harus memasukkan data satu per satu melalui phpMyAdmin?, Tidak perlu. Laravel menyediakan fitur **Seeder** dan **Factory** untuk membantu kita mengisi database dengan data secara otomatis.
+
+Pada materi ini, kita akan mempelajari tiga hal utama:
+
+- Seeder
+- Factory
+- Dummy Data
+
+Kita akan menggunakan tabel produk yang sudah dibuat pada materi Migration sebelumnya.
+
+## 11.1. Pengertian Database Seeder dan Factory
+
+Seeder dan Factory merupakan fitur Laravel yang digunakan untuk membantu mengisi database dengan data awal maupun data contoh. Keduanya memiliki fungsi yang saling berkaitan, tetapi cara kerjanya berbeda.
+
+### 11.1.1. Database Seeder
+
+**Seeder** adalah fitur Laravel yang digunakan untuk memasukkan data awal ke dalam database secara otomatis.
+
+Contohnya, kita ingin memasukkan beberapa data produk ke dalam tabel `produk`:
+
+| ID  | Nama Produk         | Kategori   | Harga       | Stok | Deskripsi                                 |
+| --- | ------------------- | ---------- | ----------- | ---- | ----------------------------------------- |
+| 1   | Laptop Asus         | Elektronik | Rp7.500.000 | 5    | Laptop untuk kebutuhan kerja dan belajar. |
+| 2   | Mouse Wireless      | Aksesoris  | Rp150.000   | 12   | Mouse wireless dengan desain ergonomis.   |
+| 3   | Keyboard Mechanical | Aksesoris  | Rp350.000   | 8    | Keyboard mechanical untuk produktivitas.  |
+
+Daripada memasukkan data tersebut satu per satu melalui phpMyAdmin, kita dapat menuliskannya di dalam file Seeder. Kemudian Laravel akan memasukkan seluruh data tersebut ke database melalui perintah Artisan.
+
+### 11.1.2. Factory
+
+**Factory** adalah fitur Laravel yang digunakan untuk menghasilkan data contoh secara otomatis dengan bantuan Faker. Misalnya, kita ingin membuat 100 data produk untuk menguji tampilan katalog. Kita tidak perlu menulis 100 nama produk secara manual. Factory dapat menghasilkan data seperti:
+
+- Nama produk secara acak.
+- Kategori produk.
+- Harga produk.
+- Stok produk.
+- Deskripsi produk.
+
+Factory sangat berguna ketika kita membutuhkan banyak data untuk keperluan pengembangan dan pengujian aplikasi.
+
+### 11.1.3. Dummy Data
+
+**Dummy Data** adalah data contoh atau data palsu yang digunakan untuk mengisi aplikasi selama proses pengembangan dan pengujian.
+
+Contohnya, kita membuat 50 produk fiktif agar halaman katalog terlihat memiliki banyak pilihan produk. Dummy Data bukan fitur khusus Laravel. Data tersebut dapat dibuat secara manual melalui Seeder atau dihasilkan secara otomatis menggunakan Factory.
+
+## 11.2. Mengenal Perbedaan Seeder dan Factory
+
+Sebelum praktik, pahami terlebih dahulu perbedaan keduanya.
+
+| Aspek       | Seeder                         | Factory                         |
+| ----------- | ------------------------------ | ------------------------------- |
+| Fungsi      | Memasukkan data ke database    | Menghasilkan data contoh        |
+| Sumber data | Biasanya ditulis secara manual | Dibuat menggunakan Faker        |
+| Jumlah data | Sesuai data yang ditentukan    | Bisa menghasilkan banyak data   |
+| Penggunaan  | Data awal aplikasi             | Data pengujian dan pengembangan |
+| Contoh      | Produk Laptop Asus             | 100 produk acak                 |
+
+Hubungan Seeder dan Factory:
+
+- Factory bertugas menghasilkan data.
+- Seeder bertugas memasukkan data ke database.
+- Keduanya dapat digunakan bersama untuk mengisi database secara otomatis.
+
+## 11.3. Database Seeder
+
+Sekarang kita akan mulai praktik menggunakan project **Katalog Produk**. Kita akan memasukkan beberapa data produk secara manual melalui Seeder.
+
+### 11.3.1. Mengenal Lokasi Seeder
+
+File Seeder disimpan di dalam folder:
+
+```text
+database/
+└── seeders/
+    ├── DatabaseSeeder.php
+```
+
+Laravel sudah menyediakan file `DatabaseSeeder.php` sebagai Seeder utama. Kita juga dapat membuat Seeder tambahan sesuai kebutuhan aplikasi.
+
+### 11.3.2. Membuat Seeder
+
+Untuk membuat Seeder baru, jalankan perintah:
+
+```bash
+php artisan make:seeder ProdukSeeder
+```
+
+Laravel akan membuat file `database/seeders/ProdukSeeder.php`.
+
+Struktur awal filenya seperti ini:
+
+```php
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+
+class ProdukSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        //
+    }
+}
+```
+
+Method `run()` merupakan tempat kita menuliskan perintah untuk memasukkan data ke database.
+
+### 11.3.3. Mengisi Data Menggunakan Seeder
+
+Sekarang kita memasukkan beberapa data produk. Ubah isi `ProdukSeeder.php` menjadi:
+
+```php
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+
+class ProdukSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        DB::table('produk')->insert([
+            [
+                'nama' => 'Laptop Asus',
+                'kategori' => 'Elektronik',
+                'harga' => 7500000,
+                'stok' => 5,
+                'deskripsi' => 'Laptop untuk kebutuhan kerja dan belajar.',
+            ],
+            [
+                'nama' => 'Mouse Wireless',
+                'kategori' => 'Aksesoris',
+                'harga' => 150000,
+                'stok' => 12,
+                'deskripsi' => 'Mouse wireless dengan desain ergonomis.',
+            ],
+            [
+                'nama' => 'Keyboard Mechanical',
+                'kategori' => 'Aksesoris',
+                'harga' => 350000,
+                'stok' => 8,
+                'deskripsi' => 'Keyboard mechanical untuk produktivitas.',
+            ],
+        ]);
+    }
+}
+```
+
+Perhatikan kode:
+
+```php
+use Illuminate\Support\Facades\DB;
+```
+
+Digunakan agar kita dapat berinteraksi dengan database melalui Query Builder Laravel.
+
+Lalu kode:
+
+```php
+DB::table('produk')->insert([
+    // Data produk
+]);
+```
+
+Artinya kita memasukkan data ke tabel `produk`. Setiap array di dalam `insert()` merepresentasikan satu baris data produk.
+
+### 11.3.4. Mendaftarkan Seeder ke DatabaseSeeder
+
+Setelah membuat `ProdukSeeder`, kita perlu memanggilnya melalui `DatabaseSeeder`. Buka file `database/seeders/DatabaseSeeder.php` lalu ubah menjadi:
+
+```php
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\User;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    use WithoutModelEvents;
+
+    /**
+     * Seed the application's database.
+     */
+    public function run(): void
+    {
+        // User::factory(10)->create();
+
+        $this->call([
+            ProdukSeeder::class,
+        ]);
+    }
+}
+```
+
+Dengan cara tersebut, ketika Seeder utama dijalankan, Laravel juga akan menjalankan `ProdukSeeder`.
+
+### 11.3.5. Menjalankan Seeder
+
+Untuk menjalankan seluruh Seeder yang terdaftar dalam `DatabaseSeeder`, gunakan perintah:
+
+```bash
+php artisan db:seed
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-92.png)
+
+Jika berhasil, Laravel akan memasukkan empat data produk ke tabel `produk`.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-93.png)
+
+### 11.3.6. Menjalankan Seeder Tertentu
+
+Jika hanya ingin menjalankan `ProdukSeeder`, gunakan:
+
+```bash
+php artisan db:seed --class=ProdukSeeder
+```
+
+Perintah ini berguna ketika aplikasi memiliki banyak Seeder, tetapi kita hanya ingin menjalankan salah satunya. Seeder manual di atas akan menambahkan data setiap kali dijalankan. Jika dijalankan berulang kali, data yang sama dapat masuk berkali-kali. Untuk menghindarinya, kita dapat menggunakan `updateOrInsert()`, `upsert()`, atau mengosongkan tabel secara sengaja sebelum mengisi ulang data.
+
+## 11.4. Factory
+
+Pada bagian sebelumnya, kita sudah berhasil memasukkan data produk secara manual menggunakan Seeder.
+
+Sekarang, kita akan belajar menggunakan Factory untuk menghasilkan data produk secara otomatis.
+
+Misalnya, kita membutuhkan 100 data produk untuk menguji halaman katalog. Jika menggunakan Seeder manual, kita harus menuliskan data satu per satu. Dengan Factory, Laravel dapat membuat data tersebut menggunakan Faker.
+
+### 11.4.1. Mengenal Faker
+
+Faker adalah library yang digunakan untuk menghasilkan data palsu atau data contoh secara otomatis.
+
+Laravel sudah menyediakan Faker sehingga kita tidak perlu menginstalnya secara terpisah. Faker dapat menghasilkan berbagai jenis data, seperti:
+
+| Jenis Data | Contoh                                          |
+| ---------- | ----------------------------------------------- |
+| Nama       | Laptop Gaming Asus                              |
+| Email      | user@example.com                                |
+| Angka      | 150000                                          |
+| Kalimat    | Produk berkualitas untuk kebutuhan sehari-hari. |
+| Alamat     | Jalan Merdeka No. 10                            |
+
+Dalam proyek Katalog Produk, kita akan menggunakan Faker untuk menghasilkan nama produk, kategori, harga, stok, dan deskripsi.
+
+## 11.4.2. Membuat Model Produk
+
+Factory bekerja dengan Model Eloquent. Pada proyek kita, tabel yang digunakan bernama produk. Karena nama tabel kita menggunakan bentuk tunggal, kita perlu memastikan Model menggunakan tabel tersebut secara eksplisit.
+
+Jika Model `Produk` belum tersedia, jalankan perintah:
+
+```bash
+php artisan make:model Produk
+```
+
+Maka akan menghasilkan file `app/Models/Produk.php`. Dan isi dengan:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Produk extends Model
+{
+    protected $table = 'produk';
+}
+```
+
+Mengapa menggunakan:
+
+```php
+protected $table = 'produk';
+```
+
+Karena secara default Eloquent akan menebak nama tabel berdasarkan nama Model. Dengan menetapkan $table, kita memastikan Model Produk menggunakan tabel produk yang sudah dibuat melalui Migration sebelumnya.
+
+### 11.4.3. Membuat Factory
+
+Untuk membuat Factory, jalankan perintah:
+
+```bash
+php artisan make:factory ProdukFactory --model=Produk
+```
+
+Laravel akan membuat file `database/factories/ProdukFactory.php`. Strukturnya kurang lebih:
+
+```php
+<?php
+
+namespace Database\Factories;
+
+use App\Models\Produk;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<Produk>
+ */
+class ProdukFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            //
+        ];
+    }
+}
+```
+
+### 11.4.4. Mengisi Factory
+
+Sekarang kita tentukan data apa saja yang akan dihasilkan secara otomatis. Ubah isi `ProdukFactory.php` menjadi:
+
+```php
+<?php
+
+namespace Database\Factories;
+
+use App\Models\Produk;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<Produk>
+ */
+class ProdukFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            'nama' => fake()->words(3, true),
+
+            'kategori' => fake()->randomElement([
+                'Elektronik',
+                'Aksesoris',
+                'Komputer',
+                'Peralatan Rumah'
+            ]),
+
+            'harga' => fake()->numberBetween(50000, 15000000),
+
+            'stok' => fake()->numberBetween(0, 100),
+
+            'deskripsi' => fake()->sentence(10),
+        ];
+    }
+}
+```
+
+Mari kita pahami kode di atas.
+
+- **fake()->words()** : Menghasilkan nama produk yang terdiri dari tiga kata.
+- **fake()->randomElement()** : Memilih satu kategori secara acak dari daftar yang tersedia.
+- **fake()->numberBetween()** : Menghasilkan angka acak antara 50.000 sampai 15.000.000.
+- **fake()->sentence()** : Menghasilkan kalimat contoh dengan sekitar 10 kata.
+
+Dengan Factory tersebut, Laravel dapat membuat satu data produk dengan informasi yang bervariasi.
+
+### 11.4.5. Menjalankan Factory
+
+Factory biasanya dijalankan melalui Model Eloquent. Buka terminal dan jalankan:
+
+```bash
+php artisan tinker
+```
+
+Kemudian:
+
+```php
+\App\Models\Produk::factory()->create();
+```
+
+Perintah tersebut akan menghasilkan satu data produk dan langsung menyimpannya ke database.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-94.png)
+
+Namun jika muncul Error seperti di atas, penyebab yang paling mungkin adalah model `Produk` belum menggunakan trait `HasFactory`. Buka model `Produk.php` dan ubah isinya menjadi seperti ini:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Produk extends Model
+{
+    use HasFactory;
+
+    protected $table = 'produk';
+}
+```
+
+Setelah itu tutup Tinker nya dari terminal dan buka lagi lalu jalankan ulang perintahnya.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-95.png)
+
+Jika ingin membuat 10 data produk sekaligus, tambahkan `count(10)`:
+
+```php
+\App\Models\Produk::factory()->count(10)->create();
+```
+
+Untuk memeriksa jumlah data, gunakan:
+
+```php
+\App\Models\Produk::count();
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-96.png)
+
+Sampai di sini saya sudah punya 14 data di dalam tabel `produk`.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-97.png)
+
+## 11.5. Dummy Data
+
+Setelah mempelajari Seeder dan Factory, sekarang kita akan memahami Dummy Data lebih lanjut. **Dummy Data** adalah data contoh yang digunakan untuk mengisi aplikasi selama proses pengembangan dan pengujian.
+
+Dummy Data biasanya tidak berasal dari transaksi atau aktivitas pengguna yang sebenarnya. Contohnya, kita ingin menguji tampilan Website Katalog Produk dengan 100 produk. Daripada memasukkan data satu per satu, kita dapat membuat 100 produk menggunakan Factory.
+
+### 11.5.1. Mengapa Dummy Data Dibutuhkan?
+
+Dummy Data memiliki beberapa kegunaan:
+
+- Menguji tampilan halaman dengan banyak data
+- Menguji fitur pencarian produk
+- Menguji fitur pagination
+- Menguji pengurutan harga produk
+- Menguji performa aplikasi dengan jumlah data tertentu
+- Mempermudah proses pengembangan tanpa harus memasukkan data secara manual
+
+Sebagai contoh, halaman katalog kita mungkin terlihat bagus ketika hanya memiliki tiga produk. Namun, belum tentu tampilannya tetap baik ketika memiliki 100 produk. Dengan Dummy Data, kita dapat menguji kondisi tersebut.
+
+### 11.5.2. Membuat Dummy Data Menggunakan Factory
+
+Kita bisa langsung menghasilkan 100 data produk menggunakan perintah Tinker:
+
+```bash
+php artisan tinker
+```
+
+Kemudian:
+
+```php
+\App\Models\Produk::factory()->count(100)->create();
+```
+
+Laravel akan membuat 100 produk secara otomatis berdasarkan definisi `ProdukFactory`.
+
+### 11.5.3. Memasukkan Dummy Data Melalui Seeder
+
+Agar proses pembuatan data lebih terstruktur, kita juga bisa menjalankan Factory melalui Seeder. Buka file `database/seeders/ProdukSeeder.php`, dan jika ingin menggunakan Factory sebagai sumber data, ubah isi Seeder menjadi:
+
+```php
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Produk;
+use Illuminate\Database\Seeder;
+
+class ProdukSeeder extends Seeder
+{
+    public function run(): void
+    {
+        Produk::factory()->count(100)->create();
+    }
+}
+```
+
+Sekarang Seeder tidak lagi menuliskan data produk satu per satu. Seeder cukup memanggil Factory untuk menghasilkan 100 produk.
+
+Jalankan:
+
+```bash
+php artisan db:seed --class=ProdukSeeder
+```
+
+Hasilnya, 100 data produk akan dimasukkan ke tabel `produk`.
+
+## 11.6. Kesimpulan
+
+Dari materi Database Seeder dan Factory, ada beberapa hal penting yang perlu dipahami:
+
+- Seeder digunakan untuk memasukkan data ke database secara otomatis
+- Factory digunakan untuk menghasilkan data contoh menggunakan Faker
+- Dummy Data merupakan data contoh untuk kebutuhan pengembangan dan pengujian
+- Seeder dapat menggunakan data manual maupun data yang dihasilkan Factory
+- Factory dapat dipanggil melalui Model Eloquent
+- Seeder dan Factory dapat digunakan bersama untuk menghasilkan banyak data secara otomatis
+
+Intinya:
+
+- Seeder = memasukkan data
+- Factory = menghasilkan data
+- Dummy Data = data contoh yang digunakan untuk pengujian
