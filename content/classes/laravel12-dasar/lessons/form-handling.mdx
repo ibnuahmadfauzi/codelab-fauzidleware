@@ -1,0 +1,529 @@
+---
+title: "Form Handling"
+description: "Belajar GET, POST, PUT, PATCH, DELETE, CSRF Token"
+order: 14
+---
+
+Pada materi sebelumnya, kita sudah mempelajari CRUD (Create, Read, Update, Delete) menggunakan Laravel 12. Kita telah membuat fitur untuk menambahkan, menampilkan, mengubah, dan menghapus data produk.
+
+Sekarang kita akan mempelajari **Form Handling**, yaitu bagaimana Laravel menangani data yang dikirimkan pengguna melalui form HTML Dalam materi ini, kita akan menggunakan studi kasus yang sama, yaitu Katalog Produk.
+
+Setelah mempelajari materi ini, kita diharapkan mampu:
+
+- Memahami cara kerja form dalam aplikasi web.
+- Memahami perbedaan HTTP Method GET, POST, PUT, PATCH, dan DELETE.
+- Mengirim data dari form HTML ke Laravel.
+- Memahami fungsi CSRF Token.
+- Menerapkan HTTP Method pada fitur CRUD.
+
+## 14.1. Pengertian Form Handling
+
+Form Handling adalah proses menerima, membaca, memvalidasi, dan mengolah data yang dikirimkan pengguna melalui form pada aplikasi web. Contohnya, ketika pengguna ingin menambahkan produk baru, pengguna akan mengisi form seperti nama produk, kategori, harga, dan stok.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-104.png)
+
+Ketika pengguna menekan tombol Simpan Produk, data akan dikirimkan ke server Laravel untuk diproses.
+
+Form Handling tidak hanya digunakan untuk menyimpan data. Form juga dapat digunakan untuk pencarian, login, pengubahan data, dan penghapusan data.
+
+## 14.2. GET Method
+
+GET merupakan HTTP Method yang digunakan untuk meminta atau mengambil data dari server. Dalam Laravel, GET biasanya digunakan untuk menampilkan halaman atau mengambil informasi dari database.
+
+Penerapan yang paling umum adalah ketika pengguna membuka halaman katalog produk, browser mengirimkan request GET ke Laravel.
+
+### 14.2.1. Membuat Route GET
+
+Buka `routes/web.php`
+
+```php
+use App\Http\Controllers\ProdukController;
+
+Route::get('/produk', [ProdukController::class, 'index'])
+    ->name('produk.index');
+```
+
+Penjelasan:
+
+- `Route::get()` digunakan untuk membuat Route dengan HTTP Method GET.
+- `/produk` merupakan URL yang diakses pengguna.
+- `index` merupakan method Controller yang dijalankan.
+- `produk.index` merupakan Named Route.
+
+### 14.2.2. Membuat Form GET
+
+GET juga dapat digunakan untuk membuat fitur pencarian produk.
+
+```blade
+<form action="{{ route('produk.index') }}" method="GET">
+
+    <input
+        type="text"
+        name="keyword"
+        placeholder="Cari nama produk..."
+    >
+
+    <button type="submit">
+        Cari
+    </button>
+
+</form>
+```
+
+Ketika pengguna memasukkan kata `Laptop`, browser akan mengirimkan request seperti /produk?keyword=Laptop dan data GET dikirimkan melalui URL sebagai query string.
+
+### 14.2.3. Mengambil Data GET di Controller
+
+```php
+public function index(Request $request)
+{
+    $keyword = $request->query('keyword');
+
+    $produk = Produk::query()
+        ->when($keyword, function ($query, $keyword) {
+            $query->where('nama', 'like', "%{$keyword}%");
+        })
+        ->get();
+
+    return view('produk.index', compact('produk'));
+}
+```
+
+Penjelasan:
+
+- `$request->query('keyword')` mengambil parameter pencarian dari URL.
+- `when()` menjalankan kondisi pencarian jika keyword tersedia.
+- `where()` mencari produk berdasarkan nama.
+- `get()` mengambil hasil pencarian.
+
+GET sebaiknya digunakan untuk mengambil data, bukan untuk menyimpan, mengubah, atau menghapus data.
+
+## 14.3. POST Method
+
+POST merupakan HTTP Method yang digunakan untuk mengirimkan data baru ke server. Dalam Laravel, POST biasanya digunakan untuk menyimpan data yang dikirimkan melalui form.
+
+Penerapan yang paling umum adalah ketika pengguna menambahkan produk baru ke katalog, form akan mengirimkan data menggunakan POST.
+
+### 14.3.1. Membuat Route POST
+
+Buka file `routes/web.php`
+
+```php
+Route::post('/produk', [ProdukController::class, 'store'])
+    ->name('produk.store');
+```
+
+Route tersebut akan menjalankan method `store()` ketika menerima request POST.
+
+### 14.3.2. Membuat Form POST
+
+Buka `resources/views/produk/create.blade.php`
+
+```blade
+<form action="{{ route('produk.store') }}" method="POST">
+
+    @csrf
+
+    <div class="mb-3">
+        <label>Nama Produk</label>
+        <input type="text" name="nama" class="form-control">
+    </div>
+
+    <div class="mb-3">
+        <label>Kategori</label>
+        <input type="text" name="kategori" class="form-control">
+    </div>
+
+    <div class="mb-3">
+        <label>Harga</label>
+        <input type="number" name="harga" class="form-control">
+    </div>
+
+    <div class="mb-3">
+        <label>Stok</label>
+        <input type="number" name="stok" class="form-control">
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Simpan Produk
+    </button>
+
+</form>
+```
+
+Perhatikan bagian
+
+```blade
+<form action="{{ route('produk.store') }}" method="POST">
+```
+
+- `action` menentukan tujuan pengiriman data
+- `method="POST"` menentukan HTTP Method yang digunakan
+- `@csrf` menyertakan token keamanan Laravel
+
+### 14.3.3. Memproses POST di Controller
+
+Pada `ProdukController.php`, gunakan method `store()`:
+
+```php
+public function store(Request $request)
+{
+    $validated = $request->validate([
+        'nama' => 'required|string|max:255',
+        'kategori' => 'required|string|max:255',
+        'harga' => 'required|integer|min:0',
+        'stok' => 'required|integer|min:0',
+    ]);
+
+    Produk::create($validated);
+
+    return redirect()
+        ->route('produk.index')
+        ->with('success', 'Produk berhasil ditambahkan.');
+}
+```
+
+Laravel menerima data melalui `$request`, memvalidasinya, kemudian menyimpan data menggunakan Eloquent.
+
+## 14.4. PUT Method
+
+PUT merupakan HTTP Method yang digunakan untuk memperbarui data pada server. Dalam aplikasi Katalog Produk, PUT dapat digunakan ketika pengguna ingin mengubah informasi produk yang sudah tersimpan.
+
+Contohnya:
+
+- Mengubah nama produk.
+- Mengubah kategori.
+- Mengubah harga.
+- Mengubah stok.
+
+### 14.4.1. Membuat Route PUT
+
+Tambahkan pada `routes/web.php`
+
+```php
+Route::put('/produk/{id}', [ProdukController::class, 'update'])
+    ->name('produk.update');
+```
+
+Parameter `{id}` digunakan untuk menentukan produk yang akan diperbarui.
+
+### 14.4.2. Membuat Form PUT
+
+Buka `resources/views/produk/edit.blade.php`.
+
+```blade
+<form action="{{ route('produk.update', $produk->id) }}"
+      method="POST">
+
+    @csrf
+    @method('PUT')
+
+    <div class="mb-3">
+        <label>Nama Produk</label>
+        <input
+            type="text"
+            name="nama"
+            class="form-control"
+            value="{{ old('nama', $produk->nama) }}"
+        >
+    </div>
+
+    <div class="mb-3">
+        <label>Kategori</label>
+        <input
+            type="text"
+            name="kategori"
+            class="form-control"
+            value="{{ old('kategori', $produk->kategori) }}"
+        >
+    </div>
+
+    <div class="mb-3">
+        <label>Harga</label>
+        <input
+            type="number"
+            name="harga"
+            class="form-control"
+            value="{{ old('harga', $produk->harga) }}"
+        >
+    </div>
+
+    <div class="mb-3">
+        <label>Stok</label>
+        <input
+            type="number"
+            name="stok"
+            class="form-control"
+            value="{{ old('stok', $produk->stok) }}"
+        >
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Simpan Perubahan
+    </button>
+
+</form>
+```
+
+Ada dua sintaks penting:
+
+```blade
+@csrf
+@method('PUT')
+```
+
+- `@csrf` menyertakan token keamanan.
+- `@method('PUT')` memberi tahu Laravel bahwa request harus diperlakukan sebagai PUT.
+
+### 14.4.3. Memproses PUT di Controller
+
+```php
+public function update(Request $request, $id)
+{
+    $produk = Produk::findOrFail($id);
+
+    $validated = $request->validate([
+        'nama' => 'required|string|max:255',
+        'kategori' => 'required|string|max:255',
+        'harga' => 'required|integer|min:0',
+        'stok' => 'required|integer|min:0',
+    ]);
+
+    $produk->update($validated);
+
+    return redirect()
+        ->route('produk.index')
+        ->with('success', 'Produk berhasil diperbarui.');
+}
+```
+
+Pada contoh ini, semua atribut yang dikelola oleh form dikirim kembali untuk memperbarui data produk.
+
+PUT umumnya digunakan untuk memperbarui representasi resource secara keseluruhan. Dalam praktik aplikasi, Laravel juga mendukung pembaruan dengan PATCH.
+
+## 14.5. PATCH Method
+
+PATCH merupakan HTTP Method yang digunakan untuk memperbarui sebagian data pada server. Perbedaannya dengan PUT terletak pada cakupan perubahan data.
+
+Misalnya, pengguna hanya ingin mengubah harga produk tanpa mengubah nama, kategori, dan stok.
+
+### 14.5.1. Perbedaan PUT dan PATCH
+
+| PUT                                                 | PATCH                                       |
+| --------------------------------------------------- | ------------------------------------------- |
+| Umumnya untuk pembaruan resource secara keseluruhan | Untuk pembaruan sebagian atribut            |
+| Biasanya mengirimkan seluruh atribut yang dikelola  | Cukup mengirimkan atribut yang ingin diubah |
+| Cocok untuk form edit lengkap                       | Cocok untuk perubahan data tertentu         |
+
+### 14.5.2. Membuat Route PATCH
+
+Tambahkan pada `routes/web.php`:
+
+```php
+Route::patch('/produk/{id}', [ProdukController::class, 'updateHarga'])
+    ->name('produk.update-harga');
+```
+
+### 14.5.3. Membuat Form PATCH
+
+Misalnya, kita ingin menyediakan form khusus untuk mengubah harga produk.
+
+```blade
+<form action="{{ route('produk.update-harga', $produk->id) }}"
+      method="POST">
+
+    @csrf
+    @method('PATCH')
+
+    <div class="mb-3">
+        <label>Harga Baru</label>
+
+        <input
+            type="number"
+            name="harga"
+            class="form-control"
+            value="{{ $produk->harga }}"
+        >
+    </div>
+
+    <button type="submit" class="btn btn-warning">
+        Ubah Harga
+    </button>
+
+</form>
+```
+
+Perhatikan:
+
+```blade
+@method('PATCH')
+```
+
+Sintaks tersebut digunakan untuk mengirimkan request PATCH melalui form HTML.
+
+### 14.5.4. Memproses PATCH di Controller
+
+Tambahkan method `updateHarga()` pada `ProdukController.php`:
+
+```php
+public function updateHarga(Request $request, $id)
+{
+    $validated = $request->validate([
+        'harga' => 'required|integer|min:0',
+    ]);
+
+    $produk = Produk::findOrFail($id);
+
+    $produk->update($validated);
+
+    return redirect()
+        ->route('produk.index')
+        ->with('success', 'Harga produk berhasil diperbarui.');
+}
+```
+
+Pada contoh ini, hanya kolom `harga` yang diperbarui. Kolom lainnya tidak perlu dikirimkan.
+
+## 14.6. DELETE Method
+
+DELETE merupakan HTTP Method yang digunakan untuk menghapus data dari server. Pada website Katalog Produk, DELETE digunakan ketika pengguna ingin menghapus produk yang sudah tidak diperlukan.
+
+### 14.6.1. Membuat Route DELETE
+
+Tambahkan pada `routes/web.php`:
+
+```php
+Route::delete('/produk/{id}', [ProdukController::class, 'destroy'])
+    ->name('produk.destroy');
+```
+
+Route tersebut menerima ID produk yang akan dihapus.
+
+### 14.6.2. Membuat Form DELETE
+
+Pada halaman `resources/views/produk/index.blade.php`, tambahkan form berikut pada bagian tombol aksi:
+
+```blade
+<form action="{{ route('produk.destroy', $item->id) }}"
+      method="POST"
+      class="d-inline">
+
+    @csrf
+    @method('DELETE')
+
+    <button
+        type="submit"
+        class="btn btn-danger btn-sm"
+        onclick="return confirm('Yakin ingin menghapus produk ini?')"
+    >
+        Hapus
+    </button>
+
+</form>
+```
+
+Mengapa menggunakan form POST?. Karena form HTML secara langsung hanya mendukung GET dan POST. Laravel menyediakan method spoofing melalui `@method('DELETE')` agar form dapat mengirimkan request DELETE.
+
+### 14.6.3. Memproses DELETE di Controller
+
+```blade
+public function destroy($id)
+{
+    $produk = Produk::findOrFail($id);
+
+    $produk->delete();
+
+    return redirect()
+        ->route('produk.index')
+        ->with('success', 'Produk berhasil dihapus.');
+}
+```
+
+Ketika tombol Hapus ditekan:
+
+1. Browser mengirimkan request.
+2. Laravel menerima request DELETE.
+3. Controller mencari produk berdasarkan ID.
+4. Model menghapus produk dari database.
+5. Pengguna diarahkan kembali ke halaman katalog.
+
+## 14.7. CSRF Token
+
+CSRF merupakan singkatan dari _Cross-Site Request Forgery_. CSRF adalah jenis serangan yang mencoba membuat pengguna yang sudah terautentikasi melakukan tindakan tanpa sepengetahuan atau persetujuannya.
+
+Contohnya, seseorang sedang login ke website. Kemudian, ia membuka halaman lain yang mencoba mengirimkan request untuk mengubah atau menghapus data pada website tersebut. Laravel menyediakan perlindungan CSRF untuk memeriksa apakah request yang mengubah data berasal dari form yang memiliki token keamanan yang valid.
+
+### 14.7.1. Apa itu CSRF Token?
+
+CSRF Token adalah token unik yang digunakan untuk memverifikasi request yang dikirimkan melalui form.
+
+Laravel secara otomatis menyediakan token tersebut untuk aplikasi yang menggunakan middleware `web`.
+
+### 14.7.2. Menggunakan CSRF Token
+
+Dalam Blade, kita cukup menuliskan:
+
+```blade
+<form action="{{ route('produk.store') }}" method="POST">
+
+    @csrf
+
+    <input type="text" name="nama">
+
+    <button type="submit">
+        Simpan
+    </button>
+
+</form>
+```
+
+Ketika menggunakan `@csrf`, Laravel akan menghasilkan input tersembunyi yang berisi token keamanan. Secara sederhana, hasil HTML-nya menyerupai:
+
+```blade
+<input type="hidden" name="_token" value="token-keamanan">
+```
+
+Nilai token sebenarnya dibuat oleh Laravel dan tidak perlu ditulis secara manual.
+
+### 14.7.3. Mengapa CSRF Token Penting?
+
+CSRF Token membantu Laravel memastikan bahwa request yang mengubah data memiliki token yang sesuai dengan session pengguna. Tanpa token yang valid, request yang dilindungi CSRF biasanya akan ditolak oleh Laravel dengan respons **419 Page Expired**.
+
+### 14.7.4. Kapan Menggunakan `@csrf`?
+
+Gunakan `@csrf` pada form yang mengirimkan request melalui Route dengan middleware `web`, terutama untuk operasi yang mengubah data.
+
+Contohnya:
+
+```blade
+{{-- POST --}}
+<form method="POST">
+    @csrf
+</form>
+
+{{-- PUT --}}
+<form method="POST">
+    @csrf
+    @method('PUT')
+</form>
+
+{{-- PATCH --}}
+<form method="POST">
+    @csrf
+    @method('PATCH')
+</form>
+
+{{-- DELETE --}}
+<form method="POST">
+    @csrf
+    @method('DELETE')
+</form>
+```
+
+GET biasanya tidak memerlukan CSRF Token karena digunakan untuk mengambil data, bukan mengubah keadaan aplikasi.
+
+## 14.8. Kesimpulan
+
+Form Handling merupakan proses mengelola data yang dikirimkan pengguna melalui form. Dalam Laravel, GET digunakan untuk mengambil data, POST untuk menambahkan data, PUT dan PATCH untuk memperbarui data, serta DELETE untuk menghapus data. Selain itu, CSRF Token digunakan untuk membantu melindungi aplikasi dari request tidak sah. Dengan memahami Form Handling, kita dapat membangun fitur CRUD yang lebih terstruktur dan aman.
+
+Dari contoh-contoh di atas, boleh coba dipraktikkan atau dipelajari saja. Karena dari praktik materi sebelumnya kita cukup menggunakan Resource bawaan Laravel.
