@@ -1,0 +1,752 @@
+---
+title: "CRUD"
+description: "Belajar Create, Read, Update, Delete"
+order: 13
+---
+
+Pada materi sebelumnya, kita sudah mempelajari **Model** dan **Eloquent ORM**, mulai dari pembuatan Model hingga mengambil, menyimpan, dan menghapus data.
+
+Sekarang kita akan menerapkan konsep tersebut ke dalam website Katalog Produk menggunakan fitur **CRUD**.
+
+Pada akhir materi ini, kita akan memiliki halaman katalog produk yang dapat digunakan untuk:
+
+- Melihat daftar produk
+- Menambahkan produk baru
+- Mengubah informasi produk
+- Menghapus produk
+
+## 13.1. Pengertian CRUD
+
+CRUD adalah singkatan dari:
+
+| Operasi | Kepanjangan | Fungsi                        |
+| ------- | ----------- | ----------------------------- |
+| C       | Create      | Menambahkan data baru         |
+| R       | Read        | Membaca atau menampilkan data |
+| U       | Update      | Mengubah data yang sudah ada  |
+| D       | Delete      | Menghapus data                |
+
+Keempat operasi tersebut saling melengkapi dan menjadi dasar pengelolaan data dalam aplikasi web.
+
+## 13.2. Persiapan Project
+
+Dari praktik sebelumnya, kita sudah punya dua View yang ada pada bagian produk, yaitu `index.blade.php` untuk menampilkan seluruh data produk, dan `show.blade.php` untuk menampilkan detail salah satu data produk. Sekarang tambahkan dua View lagi yaitu `create.blade.php` dan `edit.blade.php` sehingga kita jadi punya struktur View seperti ini:
+
+```text
+katalog-produk/
+│
+├── app/
+│   ├── Http/
+│   │   └── Controllers/
+│   │       └── ProdukController.php
+│   │
+│   └── Models/
+│       └── Produk.php
+│
+├── resources/
+│   └── views/
+│       ├── layouts/
+│       │   └── app.blade.php
+│       │
+│       └── produk/
+│           ├── index.blade.php
+│           ├── show.blade.php
+│           ├── create.blade.php
+│           └── edit.blade.php
+│
+└── routes/
+    └── web.php
+```
+
+Masih menggunakan tabel `produk` yang dibuat pada materi-materi sebelumnya.
+
+Berikut struktur kolom tabelnya:
+
+| Kolom      | Tipe Data            |
+| ---------- | -------------------- |
+| id         | Big Integer          |
+| nama       | String               |
+| kategori   | String               |
+| harga      | Unsigned Big Integer |
+| stok       | Unsigned Integer     |
+| deskripsi  | Text (nullable)      |
+| gambar     | String (nullable)    |
+| created_at | Timestamp            |
+| updated_at | Timestamp            |
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-100.png)
+
+### 13.2.1. Periksa Model Produk
+
+Buka `app/Models/Produk.php`, dan pastikan isinya seperti berikut:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Produk extends Model
+{
+    use HasFactory;
+
+    protected $table = 'produk';
+
+    protected $fillable = [
+        'nama',
+        'kategori',
+        'harga',
+        'stok',
+        'deskripsi',
+        'gambar',
+    ];
+}
+```
+
+`$fillable` digunakan agar atribut yang diizinkan dapat diisi melalui method seperti `create()` dan `update()`.
+
+### 13.2.2. Menyiapkan Controller
+
+Siapkan controler dengan nama `ProdukController`, jika belum ada buat dengan perintah:
+
+```bash
+php artisan make:controller ProdukController --resource
+```
+
+Dan sesuaikan isinya dengan kode berikut:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Produk;
+use Illuminate\Http\Request;
+
+class ProdukController extends Controller
+{
+    public function index()
+    {
+        return view('produk.index', [
+            'produk' => Produk::all()
+        ]);
+    }
+
+    // Menampilkan formulir tambah produk
+    public function create()
+    {
+        return 'Halaman Tambah Produk';
+    }
+
+    public function store(Request $request)
+    {
+        //
+    }
+
+    // Menampilkan detail produk
+    public function show($id)
+    {
+        // Mengambil satu produk berdasarkan ID yang cocok
+        $data = Produk::find($id);
+
+        // Jika produk tidak ditemukan akan menampilkan halaman 404
+        if (!$data) {
+            abort(404, 'Produk tidak ditemukan');
+        }
+
+        return view('produk.show', [
+            'item' => $data
+        ]);
+    }
+
+    // Menampilkan formulir edit produk
+    public function edit($id)
+    {
+        return 'Form Edit Produk dengan ID: ' . $id;
+    }
+
+    public function update(Request $request, string $id)
+    {
+        //
+    }
+
+    public function destroy(string $id)
+    {
+        //
+    }
+}
+```
+
+Sesuaikan isi dari tabel `produk`, agar kosong dulu karena kita akan lakukan penambahan data mulai dari awal.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-101.png)
+
+## 13.3. Create (Menambahkan Data)
+
+Create merupakan operasi untuk menambahkan data baru ke dalam database. Pada website Katalog Produk, kita akan membuat halaman form yang memungkinkan pengguna memasukkan informasi produk.
+
+### 13.3.1. Menyiapkan Route
+
+Buka file `routes/web.php`, dan karena kita masih menggunakan method atau alur biasa dari aplikasi Laravel, maka kita tetap memanfaatkan route resource
+
+```php
+// Resource Route
+Route::resource('produk', ProdukController::class);
+```
+
+### 13.3.2. Menyiapkan Controller
+
+Mulai di sini kita manfaatkan method `create()` dan `store()`. Buka file `app/Http/Controllers/ProdukController.php` dan atur isi dari method `create()` seperti berikut:
+
+```php
+    // Menampilkan formulir tambah produk
+    public function create()
+    {
+        return view('produk.create');
+    }
+```
+
+Sementara isi file `create.blade.php` seperti ini:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Tambah Produk')
+
+@section('content')
+
+<h1 class="text-center mt-3 mb-3">~ Tambah Data Produk ~</h1>
+
+@endsection
+```
+
+Harusnya sekarang ketika akses http://127.0.0.1:8000/produk/create sudah muncul halaman seperti ini
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-102.png)
+
+### 13.3.3. Membuat View Form
+
+View Form atau Formulir untuk input data produk dibuat di dalam file View `create.blade.php`, sesuaikan isinya seperti ini:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Tambah Produk')
+
+@section('content')
+
+<h1 class="text-center mt-3 mb-3">~ Tambah Data Produk ~</h1>
+
+<div class="card mb-5 mt-5">
+    <div class="card-body">
+        <form action="{{ route('produk.store') }}" method="POST">
+
+            @csrf
+
+            <div class="mb-3">
+                <label class="form-label">Nama Produk</label>
+                <input
+                    type="text"
+                    name="nama"
+                    class="form-control"
+                    value="{{ old('nama') }}">
+                @error('nama')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Kategori</label>
+                <input
+                    type="text"
+                    name="kategori"
+                    class="form-control"
+                    value="{{ old('kategori') }}">
+                @error('kategori')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Harga</label>
+                <input
+                    type="number"
+                    name="harga"
+                    class="form-control"
+                    value="{{ old('harga') }}">
+                @error('harga')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Stok</label>
+                <input
+                    type="number"
+                    name="stok"
+                    class="form-control"
+                    value="{{ old('stok') }}">
+                @error('stok')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Deskripsi</label>
+                <textarea
+                    name="deskripsi"
+                    class="form-control">{{ old('deskripsi') }}</textarea>
+                @error('deskripsi')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Simpan Produk
+            </button>
+
+            <a href="{{ route('produk.index') }}"
+                class="btn btn-secondary">
+                Kembali
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@endsection
+```
+
+Maka akan muncul tampilkan formulir input data produk seperti ini
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-103.png)
+
+Untuk fitur upload gambar kita lewati dulu ke materi berikutnya. Sementara nanti di akali dulu di Controller.
+
+Beberapa hal penting dari formulir di atas:
+
+- `method="POST"` digunakan untuk mengirim data baru
+- `@csrf` melindungi form dari serangan Cross-Site Request Forgery
+- `name` harus sesuai dengan nama kolom yang diterima Controller
+- `old()` mempertahankan input sebelumnya ketika validasi gagal
+- `@error` menampilkan pesan kesalahan validasi
+
+### 13.3.4. Membuat Proses Input
+
+Proses input dibuat pada method `store()` yang ada di `ProdukController` dan method tersebut berjalan melalui `/produk` yang menggunakan `POST` bukan `GET`. Untuk percobaan atur method tersebut agar membawa `Request` dan mengembalikannya langsung ke client
+
+```php
+    // Menyimpan data dari formulir ke database
+    public function store(Request $request)
+    {
+        return $request;
+    }
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-104.png)
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-105.png)
+
+Jika data sudah berhasil tampil seperti gambar di atas, artinya data dari formulir berhasil terkirim.
+
+Sekarang sesuaikan isi method `store()` seperti berikut ini:
+
+```php
+    // Menyimpan data dari formulir ke database
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+            'kategori' => 'required|string|max:255',
+            'harga' => 'required|integer|min:0',
+            'stok' => 'required|integer|min:0',
+            'deskripsi' => 'nullable|string',
+        ]);
+
+        Produk::create($validated);
+
+        return redirect()
+            ->route('produk.index')
+            ->with('success', 'Produk berhasil ditambahkan.');
+    }
+```
+
+Penjelasan:
+
+- `create()` menampilkan halaman form
+- `store()` menerima data yang dikirim dari form
+- `$request->validate()` memvalidasi data
+- `Produk::create($validated)` menyimpan data ke database
+- `redirect()` mengarahkan pengguna kembali ke halaman katalog
+- `with()` mengirim pesan sementara (flash message)
+
+Buka lagi halaman http://127.0.0.1:8000/produk/create lalu input ulang dan lihat hasilnya ketika data di proses
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-106.png)
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-107.png)
+
+Hasilnya kita langsung diarahkan ke halaman http://127.0.0.1:8000/produk dan karena dari awal data sudah mengambil dari database, maka otomatis data sudah tampil.
+
+## 13.4. Read (Menampilkan Data)
+
+Untuk menampilkan data, masih sama dengan sebelumnya. Kita tetap menggunakan route bawaan resource, dan pada method `index()` di `ProdukController` isikan dengan:
+
+```php
+    // Menampilkan semua data produk
+    public function index()
+    {
+        return view('produk.index', [
+            'produk' => Produk::all()
+        ]);
+    }
+```
+
+Lalu pada view `index.blade.php` tambahkan tombol untuk akses halaman Create dan juga menampilkan **message** ketika data berhasil dibuat
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Katalog Produk')
+
+@section('content')
+
+<h1 class="text-center mt-3 mb-2">~ Katalog Produk ~</h1>
+
+<div class="mb-2 text-center">
+    <a href="{{ route('produk.create') }}"
+        class="btn btn-sm btn-primary">
+        + Tambah Produk
+    </a>
+</div>
+
+@if (session('success'))
+<div class="alert alert-success">
+    {{ session('success') }}
+</div>
+@endif
+
+<div class="row justify-content-center mt-2">
+    @foreach ($produk as $item)
+    <div class="col-lg-4">
+        <section class="card mb-4" style="max-width: 100%">
+            <img src="https://www.cloudways.com/blog/wp-content/uploads/Laravel-9.jpg" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h4 class="card-title">{{ $item['nama'] }}</h4>
+                <p class="card-text">{{ $item['kategori'] }}</p>
+                <small class="d-block fw-bold text-danger mb-3">Rp {{ number_format($item['harga'], 0, ',', '.') }}</small>
+                <a href="{{ route('produk.show', $item['id']) }}" class="btn btn-sm btn-primary">Lihat Detail</a>
+            </div>
+        </section>
+    </div>
+    @endforeach
+</div>
+
+@endsection
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-108.png)
+
+Lakukan tambah data lagi dan lihat hasilnya
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-109.png)
+
+## 13.5. Update (Mengubah Data)
+
+Update merupakan operasi untuk mengubah data yang sudah tersimpan di database.
+
+Contohnya, kita ingin mengubah informasi produk:
+
+- Nama produk setelah diubah: Laptop ASUS VivoBook.
+- Harga setelah diubah: Rp9.000.000.
+
+Untuk membuat fitur Update, kita membutuhkan Route, Controller, dan View.
+
+### 13.5.1. Menyiapkan Route dan Controller
+
+Route yang digunakan masih bisa memanfaatkan route dari resource. Untuk controller, kita atur method `edit()` pada `ProdukController` untuk mengembalikan ke halaman View `edit.blade.php`.
+
+```php
+    // Menampilkan formulir edit produk
+    public function edit($id)
+    {
+        $produk = Produk::findOrFail($id);
+
+        return view('produk.edit', compact('produk'));
+    }
+```
+
+Kode tersebut digunakan untuk mencari salah satu data produk sesuai dengan ID yang dibawa, lalu data produk yang ditemukan akan diteruskan ke View Edit.
+
+### 13.5.2. Menyiapkan View Edit
+
+Isi View dari `edit.blade.php` hampir mirip dengan `create.blade.php`, sesuaikan isinya seperti berikut ini:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Edit Produk')
+
+@section('content')
+
+<h1 class="text-center mt-3 mb-3">~ Edit Data Produk ~</h1>
+
+<div class="card mb-5 mt-5">
+    <div class="card-body">
+        <form action="{{ route('produk.update', $produk->id) }}"
+            method="POST">
+
+            @csrf
+            @method('PUT')
+
+            <div class="mb-3">
+                <label class="form-label">Nama Produk</label>
+                <input
+                    type="text"
+                    name="nama"
+                    class="form-control"
+                    value="{{ old('nama', $produk->nama) }}">
+                @error('nama')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Kategori</label>
+                <input
+                    type="text"
+                    name="kategori"
+                    class="form-control"
+                    value="{{ old('kategori', $produk->kategori) }}">
+                @error('kategori')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Harga</label>
+                <input
+                    type="number"
+                    name="harga"
+                    class="form-control"
+                    value="{{ old('harga', $produk->harga) }}">
+                @error('harga')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Stok</label>
+                <input
+                    type="number"
+                    name="stok"
+                    class="form-control"
+                    value="{{ old('stok', $produk->stok) }}">
+                @error('stok')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Deskripsi</label>
+                <textarea
+                    name="deskripsi"
+                    class="form-control">{{ old('deskripsi', $produk->deskripsi) }}</textarea>
+                @error('deskripsi')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Simpan Perubahan
+            </button>
+
+            <a href="{{ route('produk.index') }}"
+                class="btn btn-secondary">
+                Kembali
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@endsection
+```
+
+Hal penting yang perlu diperhatikan:
+
+- `@method('PUT')` digunakan karena HTML form secara langsung hanya mendukung GET dan POST. Laravel menyediakan method spoofing untuk PUT.
+- `old('nama', $produk->nama)` menampilkan input lama jika validasi gagal, atau nilai produk saat ini jika belum ada input sebelumnya.
+- `@csrf` tetap wajib digunakan.
+
+Untuk uji coba akses halaman http://127.0.0.1:8000/produk/1/edit dan pastikan data dari produk dengan ID 1 sudah muncul di formulirnya
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-110.png)
+
+Sekarang sesuaikan isi method `update()` untuk mengatur proses update data yang dilakukan dari view Edit.
+
+```php
+    // Update data produk
+    public function update(Request $request, string $id)
+    {
+        $produk = Produk::findOrFail($id);
+
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+            'kategori' => 'required|string|max:255',
+            'harga' => 'required|integer|min:0',
+            'stok' => 'required|integer|min:0',
+            'deskripsi' => 'nullable|string',
+        ]);
+
+        $produk->update($validated);
+
+        return redirect()
+            ->route('produk.index')
+            ->with('success', 'Produk berhasil diperbarui.');
+    }
+```
+
+Sekarang lakukan perubahan datanya, contohnya ubah nama produknya menjadi "Lenovo IdeaPad Slim 4"
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-111.png)
+
+Jangan lupa tambahkan tombol edit di masing-masing produknya yang ada di view `show.blade.php`
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Detail Produk')
+
+@section('content')
+
+<h1 class="text-center mt-3 mb-4">~ Detail Produk ~</h1>
+
+<div class="card mb-5">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-lg-6">
+                <img src="https://www.cloudways.com/blog/wp-content/uploads/Laravel-9.jpg" class="w-100" alt="">
+            </div>
+            <div class="col-lg-6">
+                <h2>{{ $item['nama'] }}</h2>
+
+                <hr>
+
+                <table class="table table-stripped">
+                    <tbody>
+                        <tr>
+                            <td><b>Kategori</b></td>
+                            <td>: {{ $item['kategori'] }}</td>
+                        </tr>
+                        <tr>
+                            <td><b>Harga</b></td>
+                            <td>: Rp{{ number_format($item['harga'], 0, ',', '.') }}</td>
+                        </tr>
+                        <tr>
+                            <td><b>Stok</b></td>
+                            <td>: {{ $item['stok'] }}</td>
+                        </tr>
+                        <tr>
+                            <td><b>Deskripsi</b></td>
+                            <td>: {{ $item['deskripsi'] }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <button class="btn btn-sm btn-success text-light" id="btn-pesan">Pesan Produk</button>
+
+                <a class="btn btn-sm btn-warning ms-3 text-light" href="{{ route('produk.edit', $item['id']) }}">
+                    Edit Produk
+                </a>
+
+                <a class="btn btn-sm btn-secondary ms-3" href="{{ route('produk.index') }}">
+                    Kembali ke Daftar Produk
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@endsection
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-112.png)
+
+## 13.6. Delete (Menghapus Data)
+
+Delete merupakan operasi untuk menghapus data dari database. Pada website Katalog Produk, kita akan membuat fitur untuk menghapus produk yang sudah tidak diperlukan.
+
+### 13.6.1. Menyiapkan Route dan Controller
+
+Routenya masih tetap memanfaatkan resource route dari Laravel. Untuk controller kita cukup melakukan perubahan atau penyesuaian pada method `destroy()` menjadi seperti ini:
+
+```php
+    public function destroy(string $id)
+    {
+        $produk = Produk::findOrFail($id);
+
+        $produk->delete();
+
+        return redirect()
+            ->route('produk.index')
+            ->with('success', 'Produk berhasil dihapus.');
+    }
+```
+
+Penjelasan:
+
+- findOrFail($id) mencari produk berdasarkan ID
+- $produk->delete() menghapus data dari database
+- redirect() mengembalikan pengguna ke halaman katalog
+- with() mengirim pesan bahwa produk berhasil dihapus
+
+### 13.6.2. Membuat tombol hapus
+
+Sekarang buka file `produk/show.blade.php` dan tambahkan tombol hapus diantara tombol-tombol yang lain:
+
+```blade
+<button class="btn btn-sm btn-success text-light" id="btn-pesan">Pesan Produk</button>
+
+<a class="btn btn-sm btn-warning ms-3 text-light" href="{{ route('produk.edit', $item['id']) }}">
+    Edit Produk
+</a>
+
+<form action="{{ route('produk.destroy', $item['id']) }}"
+    class="d-inline ms-3" method="POST">
+
+    @csrf
+    @method('DELETE')
+
+    <button type="submit"
+        class="btn btn-sm btn-danger"
+        onclick="return confirm('Yakin ingin menghapus produk ini?')">
+        Hapus
+    </button>
+
+</form>
+
+<a class="btn btn-sm btn-secondary ms-3" href="{{ route('produk.index') }}">
+    Kembali ke Daftar Produk
+</a>
+```
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-113.png)
+
+Sekarang coba lakukan hapus satu data
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-114.png)
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-115.png)
+
+Mengapa tidak menggunakan link biasa?. Karena penghapusan data merupakan operasi yang mengubah database. Kita menggunakan HTTP DELETE melalui form, bukan GET.
+
+`@method('DELETE')` memberi tahu Laravel bahwa request tersebut harus diperlakukan sebagai DELETE.
+
+## 13.7. Kesimpulan
+
+Untuk praktik sesuaikan saja dengan praktik kita di atas.
+
+CRUD (Create, Read, Update, Delete) merupakan empat operasi dasar dalam pengelolaan data pada aplikasi web. Dengan Laravel 12 dan Eloquent ORM, kita dapat menambahkan, menampilkan, mengubah, dan menghapus data melalui Model, Controller, Route, dan View. Penerapan CRUD membuat website Katalog Produk menjadi aplikasi dinamis yang memungkinkan pengguna mengelola data produk dengan lebih mudah dan terstruktur.
