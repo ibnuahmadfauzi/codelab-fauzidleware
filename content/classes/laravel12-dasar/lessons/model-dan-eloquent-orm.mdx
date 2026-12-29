@@ -1,0 +1,424 @@
+---
+title: "Model dan Eloquent ORM"
+description: "Belajar Membuat Model, mengambil, menyimpan, mengubah, menghapus data"
+order: 12
+---
+
+Sebelumnya kita sudah mempelajari Migration, Seeder, dan Factory. Sekarang kita akan mempelajari cara Laravel berinteraksi dengan database menggunakan Model dan Eloquent ORM.
+
+## 12.1. Pengertian Model dan Eloquent ORM
+
+### 12.1.1. Apa itu Model?
+
+Model adalah bagian dari Laravel yang digunakan untuk berinteraksi dengan tabel database. Melalui Mode, kita dapat melakukan berbagai operasi terhadap data, seperti:
+
+- Mengambil data produk dari database
+- Menambahkan produk baru
+- Mengubah informasi produk
+- Menghapus produk
+
+Sebagai contoh, kita memiliki tabel database bernama `produk`. Sederhananya, Model menjadi penghubung antara aplikasi Laravel dengan tabel database.
+
+### 12.1.2. Apa itu Eloquent ORM?
+
+Eloquent ORM (Object Relational Mapper) adalah fitur bawaan Laravel yang memungkinkan kita berinteraksi dengan database menggunakan sintaks PHP berorientasi objek.
+
+Tanpa Eloquent, kita bisa mengambil data menggunakan SQL secara langsung:
+
+```sql
+SELECT * FROM produk;
+```
+
+Dengan Eloquent, kita cukup menuliskan:
+
+```php
+Produk::all();
+```
+
+Keduanya memiliki tujuan yang sama, yaitu mengambil seluruh data dari tabel produk.
+
+Keuntungan menggunakan Eloquent ORM:
+
+- Penulisan kode lebih sederhana
+- Tidak perlu menulis SQL secara manual untuk operasi umum
+- Memudahkan pengelolaan data
+- Mendukung relasi antar tabel
+- Terintegrasi dengan fitur Laravel lainnya
+
+## 12.2. Membuat Model
+
+Model digunakan untuk mempresentasikan tabel database. Pada studi kasus yang kita buat, sebelumnya sudah dibuat tabel `produk` melalui Migration. Sekarang kita akan membuat Model yang mewakili tabel tersebut.
+
+### 12.2.1. Membuat Model menggunakan Artisan
+
+Buka terminal pada direktori proyek Laravel, kemudian jalankan:
+
+```bash
+php artisan make:model Produk
+```
+
+Laravel akan membuat file `app/Models/Produk.php`. File ini sudah berhasil kita buat pada materi sebelumnya, jika belum punya silahkan diikuti langkahnya.
+
+### 12.2.2. Mengenal isi Model
+
+Buka file `app/Models/Produk.php`, dan sesuaikan isinya dengan kode berikut:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Produk extends Model
+{
+    use HasFactory;
+
+    protected $table = 'produk';
+}
+```
+
+Penjelasan:
+
+| Kode                           | Fungsi                                   |
+| ------------------------------ | ---------------------------------------- |
+| `namespace App\Models;`        | Menentukan lokasi namespace Model        |
+| `use Model;`                   | Mengimpor class Model Laravel            |
+| `use HasFactory;`              | Mengaktifkan fitur Factory               |
+| `class Produk extends Model`   | Membuat Model Produk                     |
+| `protected $table = 'produk';` | Menentukan tabel database yang digunakan |
+
+Mengapa kita menambahkan `$table`?. Secara default, Eloquent menggunakan nama tabel berbentuk jamak dari nama Model. Contohnya:
+
+| Model     | Nama tabel default |
+| --------- | ------------------ |
+| `User`    | `users`            |
+| `Product` | `products`         |
+| `Produk`  | `produks`          |
+
+Karena tabel database kita bernama `produk`, maka kita perlu menambahkan:
+
+```php
+protected $table = 'produk';
+```
+
+## 12.3. Mengambil Data (Read)
+
+Setelah Model dibuat, kita dapat menggunakannya untuk mengambil data dari database. Misalnya, tabel `produk` sudah memiliki beberapa data hasil Seeder dan Factory.
+
+### 12.3.1. Mengambil seluruh data
+
+Gunakan method `all()`.
+
+```php
+use App\Models\Produk;
+
+$produk = Produk::all();
+```
+
+Method `all()` digunakan untuk mengambil seluruh data dari tabel `produk`.
+
+Contohnya sekarang buka `ProdukController.php`, lalu pada method `index()` ubah bagian pemanggilan array data produk menggunakan pemanggilan model Produk seperti berikut ini:
+
+```php
+    public function index()
+    {
+        return view('produk.index', [
+            'produk' => Produk::all()
+        ]);
+    }
+```
+
+Dan sekarang lihat hasilnya pada halaman http://127.0.0.1:8000/produk/
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-98.png)
+
+Semua data dalam tabel `produk` muncul di halaman tersebut. Jika dirasa terlalu berat karena berisi lebih dari 100 data, silahkan ulangi proses migration pada materi sebelumnya dan batasi factory nya dengan jumlah data secukupnya.
+
+### 12.3.2. Mengambil data berdasarkan ID
+
+Gunakan method `find()`. Contohnya:
+
+```php
+$produk = Produk::find(1);
+```
+
+Kode tersebut mengambil produk dengan ID 1. Jika ID tidak ditemukan, hasilnya adalah `null`.
+
+Langsung saja kita praktikkan lagi pada `ProdukController` ubah atau sesuaikan method `show()` dengan kode berikut:
+
+```php
+    // Menampilkan detail produk
+    public function show($id)
+    {
+        // Mengambil satu produk berdasarkan ID yang cocok
+        $data = Produk::find($id);
+
+        // Jika produk tidak ditemukan akan menampilkan halaman 404
+        if (!$data) {
+            abort(404, 'Produk tidak ditemukan');
+        }
+
+        return view('produk.show', [
+            'item' => $data
+        ]);
+    }
+```
+
+Lalu akses http://127.0.0.1:8000/produk/1 untuk melihat hasilnya, atau gunakan id lain.
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-99.png)
+
+### 12.3.3. Mengambil data menggunakan kondisi
+
+Gunakan method `where()`.
+
+```php
+$produk = Produk::where('kategori', 'Elektronik')->get();
+```
+
+Kode tersebut mengambil seluruh produk yang memiliki kategori Elektronik.
+
+Beberapa method yang sering digunakan:
+
+| Method          | Fungsi                                                                         |
+| --------------- | ------------------------------------------------------------------------------ |
+| `all()`         | Mengambil seluruh data                                                         |
+| `find(1)`       | Mengambil data berdasarkan ID                                                  |
+| `findOrFail(1)` | Mengambil data berdasarkan ID atau menghasilkan error 404 jika tidak ditemukan |
+| `first()`       | Mengambil satu data pertama                                                    |
+| `where()`       | Menambahkan kondisi pencarian                                                  |
+| `get()`         | Menjalankan query dan mengambil hasilnya                                       |
+| `count()`       | Menghitung jumlah data                                                         |
+
+Dari praktik yang sudah kita lakukan, sekarang data kita sepenuhnya dari database `katalog_produk` dan tabel `produk`. Maka dari itu, array produk bisa dihapus saja. Dan inilah isi dari controller `ProdukController`:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Produk;
+use Illuminate\Http\Request;
+
+class ProdukController extends Controller
+{
+    public function index()
+    {
+        return view('produk.index', [
+            'produk' => Produk::all()
+        ]);
+    }
+
+    // Menampilkan formulir tambah produk
+    public function create()
+    {
+        return 'Halaman Tambah Produk';
+    }
+
+    public function store(Request $request)
+    {
+        //
+    }
+
+    // Menampilkan detail produk
+    public function show($id)
+    {
+        // Mengambil satu produk berdasarkan ID yang cocok
+        $data = Produk::find($id);
+
+        // Jika produk tidak ditemukan akan menampilkan halaman 404
+        if (!$data) {
+            abort(404, 'Produk tidak ditemukan');
+        }
+
+        return view('produk.show', [
+            'item' => $data
+        ]);
+    }
+
+    // Menampilkan formulir edit produk
+    public function edit($id)
+    {
+        return 'Form Edit Produk dengan ID: ' . $id;
+    }
+
+    public function update(Request $request, string $id)
+    {
+        //
+    }
+
+    public function destroy(string $id)
+    {
+        //
+    }
+}
+```
+
+## 12.4. Menyimpan Data (Create)
+
+Selain mengambil data, Model juga dapat digunakan untuk menyimpan data baru ke database. Ada dua cara umum untuk menyimpan data menggunakan Eloquent.
+
+### 12.4.1. Menggunakan `create()`
+
+Method `create()` digunakan untuk menyimpan data dengan mengirimkan beberapa atribut sekaligus. Namun, kita harus mengatur `$fillable` pada Model terlebih dahulu.
+
+Buka `app/Models/Produk.php`, dan sesuaikan isinya dengan kode berikut:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Produk extends Model
+{
+    use HasFactory;
+
+    protected $table = 'produk';
+
+    protected $fillable = [
+        'nama',
+        'kategori',
+        'harga',
+        'stok',
+        'deskripsi',
+        'gambar',
+    ];
+}
+```
+
+`$fillable` adalah daftar kolom yang diperbolehkan untuk diisi secara mass assignment.
+
+Contoh penggunannya:
+
+```php
+Produk::create([
+    'nama' => 'Laptop ASUS',
+    'kategori' => 'Elektronik',
+    'harga' => 8500000,
+    'stok' => 10,
+    'deskripsi' => 'Laptop untuk kebutuhan kerja',
+]);
+```
+
+Laravel akan menyimpan data tersebut ke tabel `produk`.
+
+### 12.4.2. Menggunakan `new` dan `save()`
+
+Cara lainnya adalah membuat objek Model terlebih dahulu, kemudian menyimpannya menggunakan `save()`.
+
+```php
+$produk = new Produk();
+
+$produk->nama = 'Mouse Wireless';
+$produk->kategori = 'Aksesoris';
+$produk->harga = 150000;
+$produk->stok = 20;
+$produk->deskripsi = 'Mouse tanpa kabel';
+
+$produk->save();
+```
+
+Perbedaannya:
+
+| `create()`                                                           | `save()`                                                             |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Mengisi beberapa atribut sekaligus.                                  | Mengisi atribut satu per satu atau melalui assignment                |
+| Membutuhkan `$fillable` atau konfigurasi mass assignment yang sesuai | Tidak membutuhkan `$fillable` untuk assignment atribut satu per satu |
+| Langsung menyimpan data                                              | Data disimpan ketika `save()` dipanggil                              |
+
+## 12.5. Mengubah Data (Update)
+
+Untuk mengubah data yang sudah tersimpan, kita dapat menggunakan method `update()` atau `save()`.
+
+### 12.5.1. Menggunakan `update()`
+
+Contoh mengubah nama, harga, dan stok produk dengan ID 1:
+
+```php
+$produk = Produk::find(1);
+
+$produk->update([
+    'nama' => 'Laptop ASUS VivoBook',
+    'harga' => 9000000,
+    'stok' => 15,
+]);
+```
+
+Method `update()` akan memperbarui atribut yang diberikan. Karena menggunakan mass assignment, atribut yang ingin diubah harus diizinkan melalui `$fillable`.
+
+### 12.5.2. Menggunakan `save()`
+
+kita juga dapat mengubah atribut satu per satu.
+
+```php
+$produk = Produk::find(1);
+
+$produk->nama = 'Laptop ASUS VivoBook';
+$produk->harga = 9000000;
+$produk->stok = 15;
+
+$produk->save();
+```
+
+Perhatikan bahwa kita harus mengambil data terlebih dahulu sebelum mengubahnya.
+
+## 12.6. Menghapus Data (Delete)
+
+Untuk menghapus data produk dari database, kita dapat menggunakan method `delete()`.
+
+### 12.6.1. Menghapus berdasarkan ID
+
+```php
+$produk = Produk::find(1);
+
+$produk->delete();
+```
+
+Kode tersebut akan menghapus produk dengan ID 1.
+
+### 12.6.2. Menghapus data menggunakan `destroy()`
+
+Kita juga dapat menghapus data secara langsung berdasarkan ID.
+
+```php
+Produk::destroy(1);
+```
+
+Menghapus beberapa data sekaligus:
+
+```php
+Produk::destroy([1, 2, 3]);
+```
+
+Kode tersebut akan menghapus produk dengan ID 1, 2, dan 3 jika ditemukan.
+
+### 12.6.3. Menghapus seluruh data
+
+```php
+Produk::query()->delete();
+```
+
+Kode tersebut menghapus seluruh baris pada tabel `produk`. Gunakan dengan sangat hati-hati.
+
+## 12.7. Kesimpulan
+
+Dari materi di atas, kita masih praktik pada bagian menampilkan data atau **Read** untuk elemen CRUD lainnya seperti menambah, mengupdate, sampai menghapus akan kita pelajari di materi berikutnya.
+
+Setelah memahami Model dan Eloquent ORM, kita sudah memiliki dasar untuk mengelola data produk secara langsung melalui Laravel.
+
+Materi berikutnya yang cocok adalah **CRUD (Create, Read, Update, Delete)** dengan Controller, Route, dan Blade.
+
+Pada materi tersebut, kita akan membuat fitur katalog produk yang lebih lengkap:
+
+- Menampilkan daftar produk.
+- Menambahkan produk melalui form.
+- Mengedit data produk.
+- Menghapus produk.
+- Menampilkan notifikasi setelah operasi berhasil.
+
+Dengan demikian, Website Katalog Produk kita akan mulai menjadi aplikasi Laravel yang benar-benar interaktif.
