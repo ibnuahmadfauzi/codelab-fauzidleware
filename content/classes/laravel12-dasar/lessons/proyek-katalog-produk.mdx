@@ -1,0 +1,94 @@
+---
+title: "Proyek Katalog Produk"
+description: "Perbaikan akhir proyek web Katalog Produk"
+order: 15
+---
+
+Tidak terasa sudah di penghujung materi, dan pada tahap ini kita akan melakukan perbaikan dari proyek Katalog Produk yang sudah kita buat. Pada dasarnya sistem dari webnya sudah berjalan dari segi CRUD.
+
+## 15.1. Perbaikan Halaman Beranda
+
+Pada halaman beranda atau halaman utama ketika akses http://127.0.0.1:8000/ tampilannya masih:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-116.png)
+
+Agar memudahkan penataan halaman, Beranda kita buatkan Resource Controller juga agar isi kode dari file routing lebih rapi:
+
+```bash
+php artisan make:controller BerandaController --resource
+```
+
+Sesuaikan routing `'/'` di file `routes/web.php` menjadi seperti ini:
+
+```php
+<?php
+
+use App\Http\Controllers\BerandaController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProdukController;
+use App\Http\Controllers\TentangController;
+
+// Halaman Beranda
+Route::resource('/', BerandaController::class);
+
+// Resource Route
+Route::resource('produk', ProdukController::class);
+
+.....
+
+```
+
+Pada `BerandaController.php` sesuaikan isi method `index()` menjadi seperti ini:
+
+```php
+public function index()
+{
+    return view('beranda.index');
+}
+```
+
+Lalu buat file `resources/views/beranda/index.blade.php` dan isi dengan:
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Halaman Utama')
+
+@section('content')
+
+<h1 class="text-center mt-3 mb-3">~ Halaman Utama ~</h1>
+
+@endsection
+```
+
+Jika masih error terkait **ROute [beranda]**, sesuaikan partial Navbarnya di file `resources/views/partials/navbar.blade.php` seperti berikut ini:
+
+```blade
+<!-- Brand / Logo -->
+<a class="navbar-brand fw-bold text-white" href="/">
+    Katalog Produk
+</a>
+```
+
+dan
+
+```blade
+<li class="nav-item">
+    <a class="nav-link text-white fw-semibold px-3"
+        href="/">
+        Beranda
+    </a>
+</li>
+```
+
+Hasilnya seperti ini:
+
+![Ilustrasi JavaScript](/images/laravel8/laravel-117.png)
+
+## 15.2. Download File Project
+
+Sekarang tiga halaman sudah terhubung dan memiliki menu untuk saling berpindah. Jika mau mendapatkan kodenya untuk belajar, saya sudah unggah kode nya di Github
+
+https://github.com/ibnuahmadfauzi/katalog-produk
+
+Silahkan ambil untuk belajar.
