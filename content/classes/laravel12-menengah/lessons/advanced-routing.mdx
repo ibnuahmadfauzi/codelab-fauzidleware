@@ -1,0 +1,627 @@
+---
+title: "Advanced Routing"
+description: "Memahami Route Groups, Route Prefix, Route Name, Route Model Binding"
+order: 1
+---
+
+Pada tahap Intermediate, kita akan mulai mempelajari pengelolaan routing yang lebih terstruktur menggunakan Laravel 12.
+
+Materi ini akan diterapkan langsung pada studi kasus **Aplikasi Company Profile CMS**. Aplikasi tersebut nantinya memiliki halaman publik untuk menampilkan informasi perusahaan, artikel, dan berita, serta halaman administrator untuk mengelola seluruh konten website.
+
+## 1.1. Pengertian Advanced Routing
+
+**Advanced Routing** adalah teknik pengelolaan route yang lebih terstruktur untuk menangani aplikasi dengan banyak halaman dan fitur. Pada aplikasi sederhana, route biasanya ditulis satu per satu di dalam file `routes/web.php`.
+
+Namun, ketika aplikasi semakin besar, seperti Company Profile CMS, jumlah route akan semakin banyak. Oleh karena itu, Laravel menyediakan beberapa fitur untuk mengelompokkan dan mengelola route agar kode lebih rapi, mudah dibaca, dan mudah dikembangkan.
+
+Beberapa fitur yang akan dipelajari:
+
+- Route Groups
+- Route Prefix
+- Route Name
+- Route Binding
+
+Walaupun beberapa sudah kita pelajari pada materi Laravel 12 Dasar (Beginer), pada tahap ini kita akan bahas lebih banyak.
+
+Dan untuk mulai belajar, saya sarankan siapkan dulu project Aplikasi Company Profile CMS untuk seri Laravel 12 Menengah ini. Caranya masih sama seperti sebelumnya, masuk dulu ke folder proyek nya, lalu ketik perintah `composer create-project`:
+
+```bash
+Microsoft Windows [Version 10.0.19045.6466]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\fauzidleware>d:
+
+D:\>cd Projects
+
+D:\Projects>composer create-project laravel/laravel:"^12.0" company-profile
+Creating a "laravel/laravel:^12.0" project at "./company-profile"
+Ignoring the "home" config set in the root package, use the COMPOSER_HOME env var to change it.
+Installing laravel/laravel (v12.12.2)
+  - Installing laravel/laravel (v12.12.2): Extracting archive
+Created project in D:\Projects\company-profile
+> @php -r "file_exists('.env') || copy('.env.example', '.env');"
+Loading composer repositories with package information
+
+.....
+
+```
+
+Jika sudah, masuk ke folder project `company-profile` lalu jalankan dengan perintah:
+
+```bash
+php artisan serve
+```
+
+Dan silahkan akses http://127.0.0.1:8000
+
+```bash
+D:\Projects>cd company-profile
+
+D:\Projects\company-profile>php artisan serve
+
+   INFO  Server running on [http://127.0.0.1:8000].
+
+  Press Ctrl+C to stop the server
+```
+
+![Ilustrasi JavaScript](/images/laravel12/laravel12-1.png)
+
+Sementara kita biarkan seperti itu dulu.
+
+## 1.2. Route Groups
+
+### 1.2.1. Pengertian Route Groups
+
+**Route Groups** adalah fitur Laravel yang digunakan untuk mengelompokkan beberapa route dengan konfigurasi atau aturan yang sama. Dengan Route Groups, kita tidak perlu menuliskan konfigurasi yang sama secara berulang pada setiap route.
+
+Contohnya, aplikasi Company Profile CMS memiliki beberapa halaman administrator:
+
+- Dashboard
+- Manajemen Artikel
+- Manajemen Berita
+- Manajemen Kategori
+
+Daripada menuliskan setiap route secara terpisah, kita bisa mengelompokkannya menggunakan `Route::group()`.
+
+### 1.2.2. Contoh Penggunaan Route Groups
+
+Buka file:
+
+`routes/web.php` lalu tambahkan kode berikut:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+// Route untuk halaman publik
+Route::get('/', function () {
+    return 'Halaman Beranda';
+});
+
+Route::get('/tentang-kami', function () {
+    return 'Halaman Tentang Kami';
+});
+
+// Route untuk halaman admin
+Route::group([], function () {
+    Route::get('/admin/dashboard', function () {
+        return 'Halaman Dashboard Admin';
+    });
+
+    Route::get('/admin/artikel', function () {
+        return 'Manajemen Artikel';
+    });
+
+    Route::get('/admin/berita', function () {
+        return 'Manajemen Berita';
+    });
+
+    Route::get('/admin/kategori', function () {
+        return 'Manajemen Kategori';
+    });
+});
+```
+
+Pada contoh tersebut, beberapa route administrator dikelompokkan menggunakan `Route::group()`. Namun, contoh di atas belum memiliki konfigurasi khusus untuk kelompok route tersebut.
+
+Sementara pastikan tiap route nya sudah bisa diakses di web nya.
+
+### 1.2.3. Route Groups dengan Middleware
+
+Route Groups juga dapat digunakan untuk menerapkan middleware pada beberapa route sekaligus. Middleware berfungsi sebagai lapisan pemeriksaan sebelum pengguna mengakses halaman tertentu.
+
+Misalnya, seluruh halaman administrator hanya boleh diakses oleh pengguna yang sudah login.
+
+```php
+
+.....
+
+// Route untuk halaman admin
+Route::middleware(['auth'])->group(function () {
+    Route::get('/admin/dashboard', function () {
+        return 'Halaman Dashboard Admin';
+    });
+
+    Route::get('/admin/artikel', function () {
+        return 'Manajemen Artikel';
+    });
+
+    Route::get('/admin/berita', function () {
+        return 'Manajemen Berita';
+    });
+
+    Route::get('/admin/kategori', function () {
+        return 'Manajemen Kategori';
+    });
+});
+```
+
+Penjelasan:
+
+- `middleware(['auth'])` menerapkan middleware autentikasi
+- `group()` mengelompokkan beberapa route
+- Seluruh route di dalam kelompok tersebut akan melewati pemeriksaan autentikasi
+
+Dengan demikian, pengguna yang belum login tidak dapat mengakses halaman administrator tersebut. Namun pada contoh di atas ketika kita akses halaman administrator, malah menampilkan error **Route [login] not defined.** karena route untuk login memang belum kita buat, sementara biarkan dulu dan kita bahas di materi berikutnya.
+
+Pada Laravel 12, middleware `auth` sudah tersedia secara bawaan. Kita tidak perlu membuat middleware autentikasi dari awal.
+
+## 1.3. Route Prefix
+
+### 1.3.1. Pengertian Route Prefix
+
+**Route Prefix** adalah fitur yang digunakan untuk memberikan awalan URL yang sama pada beberapa route dalam satu kelompok. Misalnya, seluruh halaman administrator menggunakan awalan URL `/admin`. Tanpa Route Prefix, kita harus menuliskan `/admin` berulang kali pada setiap route.
+
+Denga Route Prefix, penulisan route menjadi lebih singkat dan terstruktur.
+
+Berikut contoh route jika ditulis tanpa Route Prefix dan setiap route ditulis dengan awalan `/admin`:
+
+```php
+Route::get('/admin/dashboard', function () {
+    return 'Dashboard Admin';
+});
+
+Route::get('/admin/artikel', function () {
+    return 'Manajemen Artikel';
+});
+
+Route::get('/admin/berita', function () {
+    return 'Manajemen Berita';
+});
+
+Route::get('/admin/kategori', function () {
+    return 'Manajemen Kategori';
+});
+```
+
+### 1.3.2. Contoh menggunakan Route Prefix
+
+Kita dapat menyederhanakan kode tersebut dengan menggunakan `prefix()`.
+
+```php
+
+.....
+
+// Route untuk halaman admin
+Route::prefix('admin')->group(function () {
+    Route::get('/dashboard', function () {
+        return 'Halaman Dashboard Admin';
+    });
+
+    Route::get('/artikel', function () {
+        return 'Manajemen Artikel';
+    });
+
+    Route::get('/berita', function () {
+        return 'Manajemen Berita';
+    });
+
+    Route::get('/kategori', function () {
+        return 'Manajemen Kategori';
+    });
+});
+```
+
+Hasil URL yang dihasilkan tetap sama:
+
+| Route     | URL                |
+| --------- | ------------------ |
+| Dashboard | `/admin/dashboard` |
+| Artikel   | `/admin/artikel`   |
+| Berita    | `/admin/berita`    |
+| Kategori  | `/admin/kategori`  |
+
+Silahkan di cek hasil masing-masing halamannya.
+
+### 1.3.3. Menggabungkan Prefix dan Middleware
+
+Dalam aplikasi Company Profile CMS, kita dapat menggabungkan Route Prefix dengan Middleware.
+
+```php
+
+.....
+
+// Route untuk halaman admin
+Route::middleware(['auth'])->prefix('admin')->group(function () {
+    Route::get('/dashboard', function () {
+        return 'Halaman Dashboard Admin';
+    });
+
+    Route::get('/artikel', function () {
+        return 'Manajemen Artikel';
+    });
+
+    Route::get('/berita', function () {
+        return 'Manajemen Berita';
+    });
+
+    Route::get('/kategori', function () {
+        return 'Manajemen Kategori';
+    });
+});
+```
+
+Sementara pada bagian ini route `/login` masih belum dibuat, jadi pastinya ketika diakses belum bisa masuk halaman yang dibungkus middleware `auth`.
+
+Yang pasti dengan konfigurasi tersebut:
+
+- Seluruh halaman memiliki awalan `/admin`
+- Seluruh halaman hanya dapat diakses oleh pengguna yang sudah login
+- Konfigurasi middleware tidak perlu ditulis berulang kali
+
+## 1.4. Route Name
+
+### 1.4.1. Pengertian Route Name
+
+**Route Name** adalah fitur Laravel yang digunakan untuk memberikan nama khusus pada sebuah route. Dengan Route Name, kita dapat memanggil URL berdasarkan nama route tanpa harus menuliskan alamat URL secara langsung.
+
+Contohnya, kita memiliki halaman dashboard administrator dengan URL: `/admin/dashboard`.
+
+Jika URL tersebut berubah menjadi `/admin/beranda`, kita tidak perlu mengubah seluruh kode yang menggunakan alamat URL tersebut secara langsung apabila kita menggunakan Route Name.
+
+### 1.4.2. Membuat Route Name
+
+Untuk memberikan nama pada route, gunakan method `name()`.
+
+```php
+
+.....
+
+Route::get('/dashboard', function () {
+    return 'Halaman Dashboard Admin';
+})->name('admin.dashboard');
+
+.....
+
+```
+
+Penjelasan:
+
+- `get()` menentukan metode HTTP yang digunakan
+- `/admin/dashboard` merupakan alamat URL
+- `name('admin.dashboard')` memberikan nama khusus pada route
+
+### 1.4.3. Mengakses Route Name
+
+Setelah memberikan nama, kita dapat memanggil route menggunakan helper `route()`.
+
+Contohnya:
+
+```blade
+<a href="{{ route('admin.dashboard') }}">
+    Dashboard
+</a>
+```
+
+Laravel akan menghasilkan URL `/admin/dashboard`. Itu sebagai contoh, untuk praktikknya nanti kita lakukan di View.
+
+Untuk sekarang cukup buat Route Name di masing-masing route yang sudah dibuat.
+
+```php
+
+.....
+
+// Route untuk halaman admin
+Route::prefix('admin')->group(function () {
+    Route::get('/dashboard', function () {
+        return 'Halaman Dashboard Admin';
+    })->name('admin.dashboard');
+
+    Route::get('/artikel', function () {
+        return 'Manajemen Artikel';
+    })->name('admin.artikel');
+
+    Route::get('/berita', function () {
+        return 'Manajemen Berita';
+    })->name('admin.berita');
+
+    Route::get('/kategori', function () {
+        return 'Manajemen Kategori';
+    })->name('admin.kategori');
+});
+```
+
+### 1.4.4. Route Name dengan Route Groups
+
+Laravel juga memungkinkan kita memberikan nama awal (name prefix) untuk seluruh route dalam sebuah kelompok. Contohnya:
+
+```php
+
+.....
+
+// Route untuk halaman admin
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', function () {
+        return 'Halaman Dashboard Admin';
+    })->name('dashboard');
+
+    Route::get('/artikel', function () {
+        return 'Manajemen Artikel';
+    })->name('artikel');
+
+    Route::get('/berita', function () {
+        return 'Manajemen Berita';
+    })->name('berita');
+
+    Route::get('/kategori', function () {
+        return 'Manajemen Kategori';
+    })->name('kategori');
+});
+```
+
+Hasil nama routenya masih tetap sama:
+
+| URL                | Nama Route        |
+| ------------------ | ----------------- |
+| `/admin/dashboard` | `admin.dashboard` |
+| `/admin/artikel`   | `admin.artikel`   |
+| `/admin/berita`    | `admin.berita`    |
+| `/admin/kategori`  | `admin.kategori`  |
+
+Perhatikan bahwa:
+
+- `name('admin.')` memberikan awalan nama route
+- `name('dashboard')` memberikan nama untuk route dashboard
+- Keduanya digabungkan menjadi `admin.dashboard`
+
+Prefix URL dan Name Prefix memiliki fungsi berbeda. `prefix()` mengatur alamat URL, sedangkan `name()` mengatur identitas route.
+
+## 1.5. Route Model Binding
+
+### 1.5.1. Pengertian Route Model Binding
+
+**Route Model Binding** adalah fitur Laravel yang memungkinkan kita mendapatkan data model secara otomatis berdasarkan parameter URL. Biasanya, ketika ingin menampilkan detail artikel, kita harus mengambil ID dari URL, kemudian mencari data artikel menggunakan Eloquent.
+
+Tanpa Route Model Binding:
+
+```php
+use App\Models\Artikel;
+
+Route::get('/artikel/{id}', function ($id) {
+    $artikel = Artikel::findOrFail($id);
+    return view('artikel.detail', compact('artikel'));
+});
+```
+
+Pada contoh kode tersebut:
+
+1. Laravel menerima parameter `{id}` dari URL.
+2. Parameter dikirim ke variabel `$id`.
+3. `findOrFail()` mencari artikel berdasarkan ID.
+4. Jika artikel tidak ditemukan, Laravel menampilkan halaman 404.
+
+### 1.5.2. Menggunakan Route Model Binding
+
+Dengan Route Model Binding, kita dapat menyederhanakan proses tersebut.
+
+```php
+use App\Models\Artikel;
+
+Route::get('/artikel/{artikel}', function (Artikel $artikel) {
+    return view('artikel.detail', compact('artikel'));
+});
+```
+
+Penjelasan:
+
+- `{artikel}` merupakan parameter pada URL.
+- `Artikel $artikel` menunjukkan bahwa parameter tersebut akan dicocokkan dengan model Artikel.
+- Laravel secara otomatis mencari data berdasarkan ID.
+- Jika data tidak ditemukan, Laravel akan menghasilkan respons 404.
+
+Misalnya pengguna mengakses http://127.0.0.1:8000/artikel/5
+
+Laravel akan mencari artikel dengan ID 5 dan mengirimkan objek modelnya ke variabel `$artikel`.
+
+### 1.5.3. Route Model Binding dengan Controller
+
+Dalam pengembangan aplikasi yang lebih kompleks, Route Model Binding biasanya digunakan bersama Controller. Contohnya:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Artikel;
+
+class ArtikelController extends Controller
+{
+    public function show(Artikel $artikel)
+    {
+        return view('artikel.detail', compact('artikel'));
+    }
+}
+```
+
+Selanjutnya, mendaftarkan route pada `routes/web.php`:
+
+```php
+use App\Http\Controllers\ArtikelController;
+
+Route::get('/artikel/{artikel}', [ArtikelController::class, 'show'])
+    ->name('artikel.show');
+```
+
+Sekarang, ketika pengguna membuka http://127.0.0.1:8000/artikel/5
+
+Laravel akan mencari artikel dengan ID 5 dan mengirimkannya ke method `show()`.
+
+### 1.5.4. Costum Route Key
+
+Secara default, Route Model Binding menggunakan kolom primary key, biasanya `id`. Namun, kita juga dapat menggunakan kolom lain seperti `slug`. Cotohnya artikel memiliki data:
+
+| id  | judul               | slug                |
+| --- | ------------------- | ------------------- |
+| 1   | Mengenal Laravel    | mengenal-laravel    |
+| 2   | Belajar PHP         | belajar-php         |
+| 3   | Mengenal JavaScript | mengenal-javascript |
+
+Jika ingin mengambil artikel berdasarkan slug, kita dapat menuliskan:
+
+```php
+Route::get('/artikel/{artikel:slug}', function (Artikel $artikel) {
+    return view('artikel.detail', compact('artikel'));
+})->name('artikel.show');
+```
+
+Sekarang URL yang digunakan menjadi http://127.0.0.1:8000/artikel/mengenal-laravel
+
+Laravel akan mencari artikel berdasarkan kolom `slug`, bukan `id`. Ini sangat bermanfaat untuk membuat URL artikel yang lebih mudah dibaca dan ramah SEO.
+
+## 1.6. Studi Kasus: Advanced Routing pada Company Profile CMS
+
+Setelah memahami keempat konsep tersebut, sekarang kita akan menggabungkannya dalam satu implementasi.
+
+### 1.6.1. Struktur route yang akan dibuat
+
+Aplikasi Company Profile CMS memiliki dua kelompok halaman:
+
+**1. Halaman Publik**
+
+- Beranda
+- Tentang Kami
+- Daftar Artikel
+- Detail Artikel
+- Daftar Berita
+- Detail Berita
+
+**2. Halaman Administrator**
+
+- Dashboard
+- Manajemen Artikel
+- Manajemen Berita
+- Manajemen Kategori
+
+### 1.6.2. Implementasi pada `routes/web.php`
+
+Berikut contoh implementasi Advanced Routing menggunakan Laravel 12.
+
+Siapkan dulu beberapa Controller yang akan dibutuhkan:
+
+```bash
+php artisan make:controller ArtikelController
+php artisan make:controller BeritaController
+php artisan make:controller KategoriController
+php artisan make:controller Admin/DashboardController
+```
+
+Lalu masukkan pemanggilan masing-masing Controller pada bagian atas file routing nya
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ArtikelController;
+use App\Http\Controllers\BeritaController;
+use App\Http\Controllers\KategoriController;
+use App\Http\Controllers\Admin\DashboardController;
+
+.....
+
+```
+
+Lalu tambahkan beberapa route di bawahnya:
+
+```php
+
+.....
+
+// ==========================
+// Route Halaman Publik
+// ==========================
+
+Route::get('/', function () {
+    return 'Halaman Beranda';
+})->name('home');
+ROute::get('/tentang-kami', function () {
+    return 'Halaman Tentang Kami';
+})->name('tentang-kami');
+
+// Route Artikel Publik
+Route::get('/artikel', [ArtikelController::class, 'index'])->name('artikel.index');
+Route::get('/artikel/{artikel:slug}', [ArtikelController::class, 'show'])->name('artikel.show');
+
+// Route Berita Publik
+Route::get('/berita', [BeritaController::class, 'index'])->name('berita.index');
+Route::get('/berita/{berita:slug}', [BeritaController::class, 'show'])->name('berita.show');
+
+
+// ==========================
+// Route Halaman Admin
+// ==========================
+
+Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+    // Dashboard
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Manajemen Artikel
+    Route::resource('artikel', ArtikelController::class);
+
+    // Manajemen Berita
+    Route::resource('berita', BeritaController::class);
+
+    // Manajemen Kategori
+    Route::resource('kategori', KategoriController::class);
+});
+```
+
+Penjelasan implementasi:
+
+1. Route publik dapat diakses tanpa login
+2. Route administrator dikelompokkan menggunakan `group()`
+3. `middleware(['auth'])` melindungi halaman administrator
+4. `prefix('admin')` memberikan awalan URL administrator
+5. `name('admin.')` memberikan awalan nama route administrator
+6. `Route::resource()` membuat sekumpulan route CRUD secara otomatis
+
+`Route::resource()` akan kita pelajari lebih lanjut pada materi Resource Controller. Untuk sementara, pahami bahwa fitur tersebut membantu membuat route CRUD secara lebih ringkas.
+
+### 1.6.3. Melihat daftar route
+
+Laravel menyediakan perintah Artisan untuk melihat seluruh route yang sudah dibuat. Jalankan perintah:
+
+```bash
+php artisan route:list
+```
+
+![Ilustrasi JavaScript](/images/laravel12/laravel12-2.png)
+
+Untuk menampilkan route administrator saja, tambahkan `--path=admin`
+
+```bash
+php artisan route:list --path=admin
+```
+
+![Ilustrasi JavaScript](/images/laravel12/laravel12-3.png)
+
+## 1.7. Kesimpulan
+
+Advanced Routing merupakan teknik pengelolaan route agar aplikasi Laravel lebih terstruktur dan mudah dikembangkan.
+
+- **Route Groups** digunakan untuk mengelompokkan beberapa route
+- **Route Prefix** digunakan untuk memberikan awalan URL
+- **Route Name** digunakan untuk memberikan identitas pada route
+- **Route Model Binding** digunakan untuk mengambil data model secara otomatis berdasarkan parameter URL
+
+Keempat fitur tersebut sangat membantu dalam pengembangan aplikasi Company Profile CMS, terutama ketika aplikasi memiliki banyak halaman publik dan administrator.
