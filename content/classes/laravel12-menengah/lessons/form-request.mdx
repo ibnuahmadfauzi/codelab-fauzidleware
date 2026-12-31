@@ -1,0 +1,1488 @@
+---
+title: "Form Request"
+description: "Belajar Membuat Form Request, Validation Rules, Custom Messages"
+order: 2
+---
+
+Pada materi sebelumnya, kita sudah mempelajari Advanced Routing yang digunakan untuk mengelola route agar lebih terstruktur. Selanjutnya, kita akan mempelajari **Form Request**, yaitu fitur Laravel yang digunakan untuk mengelola proses validasi data dari formulir secara lebih terstruktur.
+
+Materi ini akan diterapkan pada studi kasus **Aplikasi Company Profile CMS**, khususnya pada fitur manajemen artikel, berita, dan kategori.
+
+## 2.1. Pengenalan Form Request
+
+**Form Request** adalah fitur Laravel yang digunakakn untuk memisahkan proses validasi data dan pemeriksaan otorisasi dari Controller ke dalam sebuah class khusus. Dalam aplikasi web, pengguna biasanya mengisi formulir untuk menambahkan atau mengubah data.
+
+Contohnya, pada fitur manajemen artikel, administrator harus mengisi beberapa informasi:
+
+- Judul artkel
+- Kategori artikel
+- Isi artikel
+- Gambar artikel
+- Status publikasi
+
+Data yang dikirimkan melalui formulir perlu diperiksa terlebih dahulu sebelum disimpan ke database. Proses pemeriksaan tersebut disebut **validasi (validation)**.
+
+Laravel sebenarnya menyediakan validasi langsung di dalam Controller, namun jika aplikasi memiliki banyak formulir, kode validasi dapat membuat Controller menjadi panjang.
+
+Oleh karena itu, kita dapat menggunakan Form Request agar proses validasi lebih terpisah dan mudah dikelola.
+
+### 2.1.1. Perbedaan Validasi di Controller dan Form Request
+
+**Validasi langsung di Controller:**
+
+```php
+public function store(Request $request)
+{
+    $request->validate([
+        'judul' => 'required|max:255',
+        'isi' => 'required',
+        'kategori_id' => 'required|exists:kategoris,id',
+    ]);
+
+    // Simpan artikel
+}
+```
+
+**Validasi menggunakan Form Request:**
+
+```php
+public function store(StoreArtikelRequest $request)
+{
+    $data = $request->validated();
+
+    // Simpan artikel
+}
+```
+
+Perbedaannya terletak pada tempat penulisan aturan validasi
+
+- Validasi Controller ditulis langsung di dalam method Controller
+- Form Request memiliki class khusus untuk mengatur validasi
+- Controller menjadi lebih sederhana karena hanya perlu mengambil data yang sudah divalidasi
+
+## 2.2. Membuat Form Request
+
+### 2.2.1. Membuat Form Request dengan Artisan
+
+Laravel menyediakan perintah Artisan untuk membuat class Form Request secara otomatis. Misalnya, kita ingin membuat Form Request untuk proses penambahan artikel. Jalankan perintah berikut di terminal:
+
+```bash
+php artisan make:request StoreArtikelRequest
+```
+
+Laravel akan membuat file baru pada direktori:
+
+```text
+app/
+└── Http/
+    └── Requests/
+        └── StoreArtikelRequest.php
+```
+
+File tersebut merupakan tempat kita menuliskan aturan validasi untuk formulir penambahan artikel.
+
+### 2.2.2. Struktur Form Request
+
+Buka file `app/Http/Requests/StoreArtikelRequest.php` secara default, Laravel akan membuat struktur seperti berikut:
+
+```php
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreArtikelRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            //
+        ];
+    }
+}
+```
+
+Ada dua method penting yang perlu dipahami.
+
+**Method authorize()**
+
+Method ini digunakan untuk menentukan apakah pengguna diperbolehkan menjalankan proses yang menggunakan Form Request tersebut.
+
+```php
+public function authorize(): bool
+{
+    return true;
+}
+```
+
+Jika mengembalikan `true`, permintaan diizinkan melewati pemeriksaan otorisasi pada Form Request. Jika mengembalikan `false`, Laravel akan menghasilkan respons 403 Forbidden.
+
+**Method rules()**
+
+Method ini digunakan untuk menentukan aturan validasi terhadap data yang dikirimkan melalui formulir. Contohnya:
+
+```php
+public function rules(): array
+{
+    return [
+        'judul' => 'required|max:255',
+        'isi' => 'required',
+    ];
+}
+```
+
+Artinya:
+
+- `judul` wajib diisi dan maksimal 255 karakter
+- `isi` wajib diisi
+
+### 2.2.3. Implementasi Form Request pada Controller
+
+Sekarang kita akan menggunakan Form Request pada proses penambahan artikel. Misalnya kita sudah memiliki `ArtikelController`.
+
+Buka file `app/Http/Controllers/ArtikelController.php` tambahkan import Form Request:
+
+```php
+use App\Http\Requests\StoreArtikelRequest;
+```
+
+Kemudian gunakan class tersebut pada method `store()`:
+
+```php
+class ArtikelController extends Controller
+{
+    public function store(StoreArtikelRequest $request)
+    {
+        $data = $request->validated();
+
+        // proses menyimpan artikel
+    }
+}
+```
+
+Pada bagian ini boleh dipraktikkan, dan pastikan isi method `rules()` pada file `app/Http/Requests/StoreArtikelRequest.php` sudah disesuaikan.
+
+Method `validated()` digunakan untuk mengambil seluruh data yang berhasil melewati aturan validasi. Dengan demikian, Controller tidak perlu menuliskan ulang aturan validasi yang sudah dibuat di Form Request.
+
+## 2.3. Validation Rules
+
+### 2.3.1. Pengertian Validation Rules
+
+**Validation Rules** adalah aturan yang digunakan untuk memeriksa apakah data yang dikirimkan pengguna sudah sesuai dengan ketentuan aplikasi. Laravel menyediakan banyak aturan validasi yang dapat digunakan sesuai kebutuhan.
+
+Contohnya, pada formulir artikel:
+
+- Judul wajib diisi
+- Judul maksimal 255 karakter
+- Kategori harus tersedia di database
+- Isi artikel wajib diisi
+- Gambar harus berupa file gambar
+- Status publikasi harus sesuai pilihan yang tersedia
+
+Aturan tersebut dapat ditulis di dalam method `rules()`.
+
+### 2.3.2. Aturan Validasi yang Sering Digunakan
+
+Berikut beberapa Validation Rules yang sering digunakan dalam pengembangan aplikasi Laravel.
+
+| Validation Rules      | Fungsi                                                    |
+| --------------------- | --------------------------------------------------------- |
+| `required`            | Data wajib diisi.                                         |
+| `nullable`            | Data boleh kosong.                                        |
+| `string`              | Data harus berupa teks.                                   |
+| `integer`             | Data harus berupa bilangan bulat.                         |
+| `numeric`             | Data harus berupa angka.                                  |
+| `email`               | Data harus berupa alamat email valid.                     |
+| `min:3`               | Minimal 3 karakter atau nilai, sesuai tipe data.          |
+| `max:255`             | Maksimal 255 karakter atau ukuran/nilai sesuai tipe data. |
+| `unique:table,column` | Data harus unik di database.                              |
+| `exists:table,column` | Data harus tersedia di database.                          |
+| `image`               | File harus berupa gambar.                                 |
+| `mimes:jpg,png`       | Membatasi format file berdasarkan ekstensi.               |
+| `date`                | Data harus berupa tanggal valid.                          |
+| `in:draft,published`  | Nilai harus salah satu pilihan yang ditentukan.           |
+| `boolean`             | Data harus berupa nilai boolean yang diterima Laravel.    |
+
+### 2.3.3. Contoh Validation Rules pada Artikel
+
+Jika ingin menerapkan Validation Rules untuk formulir penambahan artikel pada Company Profile CMS. Buka file `app/Http/Requests/StoreArtikelRequest.php`, lalu sesuaikan method `rules()` seperti ini:
+
+```php
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreArtikelRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'judul' => 'required|string|max:255',
+            'kategori_id' => 'required|integer|exists:kategoris,id',
+            'isi' => 'required|string',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'status' => 'required|in:draft,published',
+        ];
+    }
+}
+```
+
+**Penjelasan setiap aturan:**
+
+**1. Judul Artikel**
+
+```php
+'judul' => 'required|string|max:255',
+```
+
+Artinya:
+
+- judul wajib diisi
+- judul harus berupa teks
+- panjang judul maksimal 255 karakter
+
+**2. Kategori Artikel**
+
+```php
+'kategori_id' => 'required|integer|exists:kategoris,id',
+```
+
+Artinya:
+
+- kategori wajib dipilih
+- nilainya harus berupa bilangan bulat
+- ID kategori harus tersedia pada tabel `kategoris`
+
+**3. Isi Artikel**
+
+```php
+'isi' => 'required|string',
+```
+
+Artinya isi artikel wajib diisi dan harus berupa teks
+
+**4. Gambar Artikel**
+
+```php
+'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+```
+
+Artinya:
+
+- gambar tidak boleh tidak diunggah
+- jika diunggah, file harus berupa gambar
+- format yang diperbolehkan JPG, JPEG, PNG, atau WEBP
+- ukuran maksimal 2048KB atau 2MB
+
+**5. Status Artikel**
+
+```php
+'status' => 'required|in:draft,published',
+```
+
+Artinya:
+
+- status wajib dipilih
+- nilainya hanya boleh `draft` atau `published`
+
+### 2.3.4. Menggunakan Validasi untuk Proses Update
+
+Ketika administrator mengubah artikel, beberapa aturan validasi perlu disesuaikan. Contohnya, kita ingin membuat Form Request untuk proses update artikel. Jalankan:
+
+```bash
+php artisan make:request UpdateArtikelRequest
+```
+
+File yang akan dibuat `app/Http/Requests/UpdateArtikelRequest.php` dan sesuaikan method `rules()`:
+
+```php
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+
+class UpdateArtikelRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'judul' => 'required|string|max:255',
+            'kategori_id' => 'required|integer|exists:kategoris,id',
+            'isi' => 'required|string',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'status' => 'required|in:draft,published',
+        ];
+    }
+}
+```
+
+Pada proses update, gambar menggunakan aturan `nullable` karena administrator tidak harus mengunggah gambar baru ketika mengubah artikel. Untuk aturan `unique`, kita juga perlu memperhatikan data yang sedang diedit. Misalnya, judul artikel harus unik. Ketika administrator mengedit artikel yang sudah ada, judul artikel tersebut tidak boleh dianggap duplikat dari dirinya sendiri.
+
+Contohnya:
+
+```php
+use Illuminate\Validation\Rule;
+
+public function rules(): array
+{
+    return [
+        'judul' => [
+            'required',
+            'string',
+            'max:255',
+            Rule::unique('artikels', 'judul')->ignore($this->route('artikel')),
+        ],
+        'kategori_id' => 'required|integer|exists:kategoris,id',
+        'isi' => 'required|string',
+        'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        'status' => 'required|in:draft,published',
+    ];
+}
+```
+
+Contoh tersebut mengasumsikan parameter route `{artikel}` menggunakan ID sebagai route key. Jika menggunakan slug, bagian `ignore()` perlu disesuaikan dengan ID model artikel yang sedang diedit.
+
+## 2.4. Custom Messages
+
+### 2.4.1. Pengertian Custom Messages
+
+Custom Messages adalah fitur yang digunakan untuk membuat pesan kesalahan validasi sendiri. Secara default, Laravel menyediakan pesan validasi dalam bahasa inggris.
+
+Contohnya:
+
+```text
+The judul field is required.
+The gambar field must be an image.
+The kategori id field is required.
+```
+
+Pesan tersebut sebenarnya sudah cukup informatif, tetapi kita dapat membuatnya lebih mudah dipahami menggunakan bahasa indonesia.
+
+Contohnya:
+
+```text
+Judul artikel wajib diisi.
+File gambar harus berupa gambar.
+Kategori artikel wajib dipilih.
+```
+
+Pesan khusus ini dapat ditulis menggunakan method `messages()` di dalam Form Request.
+
+### 2.4.2. Membuat Custom Messages
+
+Buka file `app/Http/Requests/StoreArtikelRequest.php` tambahkan method `messages()`:
+
+```php
+public function messages(): array
+{
+    return [
+        'judul.required' => 'Judul artikel wajib diisi.',
+        'judul.max' => 'Judul artikel maksimal 255 karakter.',
+        'kategori_id.required' => 'Kategori artikel wajib dipilih.',
+        'kategori_id.exists' => 'Kategori yang dipilih tidak tersedia.',
+        'isi.required' => 'Isi artikel wajib diisi.',
+        'gambar.image' => 'File yang diunggah harus berupa gambar.',
+        'gambar.mimes' => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+        'gambar.max' => 'Ukuran gambar maksimal 2 MB.',
+        'status.required' => 'Status artikel wajib dipilih.',
+        'status.in' => 'Status artikel tidak valid.',
+    ];
+}
+```
+
+Penjelasan:
+
+- `messages()` digunakan untuk menentukan pesan kesalahan.
+- `judul.required` berarti pesan ditampilkan ketika field `judul` gagal melewati aturan `required`.
+- `gambar.mimes` berarti pesan ditampilkan ketika format gambar tidak sesuai.
+- `status.in` berarti pesan ditampilkan ketika nilai status tidak sesuai pilihan.
+
+### 2.4.3. Custom Attribute Names
+
+Selain membuat pesan kesalahan sendiri, Laravel juga memungkinkan kita mengganti nama atribut pada pesan validasi.
+
+Gunakan method `attributes()`. Contohnya:
+
+```php
+public function attributes(): array
+{
+    return [
+        'judul' => 'judul artikel',
+        'kategori_id' => 'kategori artikel',
+        'isi' => 'isi artikel',
+        'gambar' => 'gambar artikel',
+        'status' => 'status artikel',
+    ];
+}
+```
+
+Dengan konfigurasi tersebut, pesan validasi bawaan Laravel akan menggunakan nama atribut yang lebih mudah dipahami.
+
+Contohnya:
+
+"The judul field is required." menjadi "The judul artikel field is required."
+
+Perlu diperhatikan bahwa `attributes()` hanya mengubah nama atribut pada pesan validasi, bukan menerjemahkan seluruh pesan menjadi bahasa Indonesia.
+
+## 2.5. Studi Kasus: Form Request pada Company Profile CMS
+
+Sekarang kita akan menggabungkan materi Form Request, Validation Rules, dan Custom Message dalam satu implementasi. Pada tahap ini kasusnya Administrator ingin menambahkan artikel baru melalui halaman dashboard.
+
+Data yang harus diisi:
+
+| Field    | Ketentuan                         |
+| -------- | --------------------------------- |
+| Judul    | Wajib, maksimal 255 karakter      |
+| Kategori | Wajib, harus tersedia di database |
+| Isi      | Wajib diisi                       |
+| Gambar   | Opsional, maksimal 2 MB           |
+| Status   | Draft atau Published              |
+
+### 2.5.1. Membuat Form Request
+
+Untuk membuat form request gunakan perintah:
+
+```bash
+php artisan make:request StoreArtikelRequest
+```
+
+Pada contoh di atas kita sudah membuat, namun jika belum silahkan diikuti langsung.
+
+### 2.5.2. Mengatur Validasi
+
+Buka file `app/Http/Requests/StoreArtikelRequest.php` dan sesuaikan isinya dengan kode berikut:
+
+```php
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreArtikelRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'judul' => 'required|string|max:255',
+            'kategori_id' => 'required|integer|exists:kategoris,id',
+            'isi' => 'required|string',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'status' => 'required|in:draft,published',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'judul.required' => 'Judul artikel wajib diisi.',
+            'judul.max' => 'Judul maksimal 255 karakter.',
+            'kategori_id.required' => 'Kategori wajib dipilih.',
+            'kategori_id.exists' => 'Kategori tidak ditemukan.',
+            'isi.required' => 'Isi artikel wajib diisi.',
+            'gambar.image' => 'File harus berupa gambar.',
+            'gambar.mimes' => 'Format gambar tidak didukung.',
+            'gambar.max' => 'Ukuran gambar maksimal 2 MB.',
+            'status.required' => 'Status wajib dipilih.',
+            'status.in' => 'Status artikel tidak valid.',
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'judul' => 'judul artikel',
+            'kategori_id' => 'kategori artikel',
+            'isi' => 'isi artikel',
+            'gambar' => 'gambar artikel',
+            'status' => 'status artikel',
+        ];
+    }
+}
+```
+
+### 2.5.3. Menggunakan Form Request pada Controller
+
+Buka `app/Http/Controllers/ArtikelController.php` tambahkan import:
+
+```php
+use App\Http\Requests\StoreArtikelRequest;
+```
+
+Kemudian buat method `store()` dan sesuaikan isinya dengan kode berikut:
+
+```php
+public function store(StoreArtikelRequest $request)
+{
+    $data = $request->validated();
+
+    // Simpan artikel ke database
+    Artikel::create($data);
+
+    return redirect()
+        ->route('admin.artikel.index')
+        ->with('success', 'Artikel berhasil ditambahkan.');
+}
+```
+
+Pada contoh ini, kita mengasumsikan model `Artikel` sudah memiliki konfigurasi mass assignment yang sesuai, termasuk kolom yang akan disimpan.
+
+### 2.5.4. Mengatur .env
+
+Jika belum ada model `Artikel` karena project nya masih baru. Silahkan buat dulu database `company_profile` di `phpMyAdmin` dan atur konfigurasi `.env` seperti berikut
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=company_profile
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Jika sudah sesuai konfigurasinya, jalankan:
+
+```bash
+php artisan config:clear
+```
+
+Lalu untuk memastikan koneksi database berhasil, jalankan:
+
+```bash
+php artisan migrate
+```
+
+![Ilustrasi JavaScript](/images/laravel12/laravel12-4.png)
+
+Jika berhasil, Laravel akan membuat beberapa tabel bawaan seperti `users`, `cache`, dan `jobs`.
+
+### 2.5.5. Membuat Model dan Migration
+
+Sekarang kita akan membuat dua tabel utama:
+
+- `artikels`: menyimpan data artikel
+- `kategoris`: menyimpan kategori artikel
+
+Mengapa menggunakan dua tabel?, karena setiap artikel nantinya akan memiliki kategori tertentu. Misalnya, artikel tentang profil perusahaan masuk kategori Profil Perusahaan.
+
+Untuk membuat model dan migration kategoei jalankan perintah:
+
+```bash
+php artisan make:model Kategori -m
+```
+
+Perintah tersebut akan membuat:
+
+- Model `Kategori.php`
+- Migration untuk tabel kategori
+
+Buka file migration yang baru dibuat pada: `database/migrations/xxxx_xx_xx_xxxxxx_create_kategoris_table.php` dan isi method `up()`:
+
+```php
+public function up(): void
+{
+    Schema::create('kategoris', function (Blueprint $table) {
+        $table->id();
+        $table->string('nama');
+        $table->string('slug')->unique();
+        $table->timestamps();
+    });
+}
+```
+
+Tabel kategori memiliki tiga kolom utama:
+
+| Kolom      | Fungsi             |
+| ---------- | ------------------ |
+| id         | Identitas kategori |
+| nama       | Nama kategori      |
+| slug       | URL kategori       |
+| created_at | Waktu dibuat       |
+| updated_at | Waktu diperbarui   |
+
+Untuk model dan migration artikel gunakan perintah:
+
+```php
+php artisan make:model Artikel -m
+```
+
+Lalu buka migration `database/migrations/xxxx_xx_xx_xxxxxx_create_artikels_table.php` dan sesuaikan juga method `up()`:
+
+```php
+public function up(): void
+{
+Schema::create('artikels', function (Blueprint $table) {
+$table->id();
+
+        $table->foreignId('kategori_id')
+            ->constrained('kategoris')
+            ->cascadeOnDelete();
+
+        $table->string('judul');
+        $table->string('slug')->unique();
+        $table->longText('isi');
+        $table->string('status')->default('draft');
+
+        $table->timestamps();
+    });
+
+}
+```
+
+Penjelasan kolom:
+
+| Kolom       | Fungsi                 |
+| ----------- | ---------------------- |
+| id          | Identitas artikel      |
+| kategori_id | Relasi dengan kategori |
+| judul       | Judul artikel          |
+| slug        | URL artikel            |
+| isi         | Konten artikel         |
+| status      | Status publikasi       |
+| created_at  | Waktu dibuat           |
+| updated_at  | Waktu diperbarui       |
+
+Lalu jalankan migration:
+
+```bash
+php artisan migrate
+```
+
+![Ilustrasi JavaScript](/images/laravel12/laravel12-5.png)
+
+### 2.5.6. Mengatur Model dan Relasi
+
+Kita perlu mengatur relasi antara tabel artikel dan kategori.
+
+Buka file `app/Models/Kategori.php` lalu sesuaikan isinya:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Kategori extends Model
+{
+    protected $fillable = [
+        'nama',
+        'slug',
+    ];
+
+    public function artikels()
+    {
+        return $this->hasMany(Artikel::class);
+    }
+}
+```
+
+Penjelasan:
+
+- `$fillable` menentukan kolom yang boleh diisi melalui mass assignment
+- `hasMany()` menunjukkan satu kategori dapat memiliki banyak artikel
+
+Juka sesuaikan isi kode file `app/Models/Artikel.php`:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Artikel extends Model
+{
+    protected $fillable = [
+        'kategori_id',
+        'judul',
+        'slug',
+        'isi',
+        'status',
+    ];
+
+    public function kategori()
+    {
+        return $this->belongsTo(Kategori::class);
+    }
+}
+```
+
+Penjelasan:
+
+- `$fillable` menentukan kolom yang boleh disimpan.
+- `belongsTo()` menunjukkan setiap artikel memiliki satu kategori.
+
+### 2.5.7. Membuat Data Kategori
+
+Sebelum membuat formulir artikel, kita perlu memiliki data kategori agar administrator bisa memilih kategori saat menambahkan artikel. Untuk latihan awal, kita akan memasukkan data kategori melalui Database Seeder.
+
+Buat Seeder dengan perintah:
+
+```bash
+php artisan make:seeder KategoriSeeder
+```
+
+Buka `database/seeders/KategoriSeeder.php` dan sesuaikan isinya:
+
+```php
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Kategori;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+
+class KategoriSeeder extends Seeder
+{
+    public function run(): void
+    {
+        Kategori::insert([
+            [
+                'nama' => 'Profil Perusahaan',
+                'slug' => 'profil-perusahaan',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'nama' => 'Teknologi',
+                'slug' => 'teknologi',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'nama' => 'Kegiatan',
+                'slug' => 'kegiatan',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ]);
+    }
+}
+```
+
+Jalankan Seedernya dengan perintah:
+
+```bash
+php artisan db:seed --class=KategoriSeeder
+```
+
+Sekarang tabel `kategoris` sudah memiliki tiga data kategori.
+
+![Ilustrasi JavaScript](/images/laravel12/laravel12-6.png)
+
+### 2.5.8. Membuat Controller Artikel
+
+Selanjutnya, kita akan membuat Controller yang bertugas menangani proses penambahan dan penampilan artikel. Sebelumnya kita sudah membuat, namun jika belum punya, bisa jalan perintah:
+
+```bash
+php artisan make:controller ArtikelController
+```
+
+Buka file `app/Http/Controllers/ArtikelController.php` dan sesuaikan isinya:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Artikel;
+use App\Models\Kategori;
+
+class ArtikelController extends Controller
+{
+    // Menampilkan daftar artikel
+    public function index()
+    {
+        $artikel = Artikel::with('kategori')->latest()->get();
+
+        return view('admin.artikel.index', compact('artikel'));
+    }
+
+    // Menampilkan formulir tambah artikel
+    public function create()
+    {
+        $kategori = Kategori::all();
+
+        return view('admin.artikel.create', compact('kategori'));
+    }
+}
+```
+
+Sementara Controller kita isi dua method dulu:
+
+| Method     | Fungsi                              |
+| ---------- | ----------------------------------- |
+| `index()`  | Menampilkan daftar artikel          |
+| `create()` | Menampilkan formulir tambah artikel |
+
+Method `store()` akan kita tambahkan setelah Form Request dibuat.
+
+### 2.5.9. Membuat Route Artikel
+
+Buka file `routes/web.php` dan tambahkan:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ArtikelController;
+
+Route::prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/artikel', [ArtikelController::class, 'index'])
+            ->name('artikel.index');
+
+        Route::get('/artikel/create', [ArtikelController::class, 'create'])
+            ->name('artikel.create');
+    });
+```
+
+Sekarang kita punya dua route:
+
+| URL                     | Nama Route             | Fungsi              |
+| ----------------------- | ---------------------- | ------------------- |
+| `/admin/artikel`        | `admin.artikel.index`  | Daftar artikel      |
+| `/admin/artikel/create` | `admin.artikel.create` | Form tambah artikel |
+
+Untuk sementara, route belum dilindungi middleware `auth`. Nantinya, setelah mempelajari autentikasi admin, seluruh route administrator akan kita lindungi.
+
+### 2.5.10. Membuat Halaman Blade
+
+Sekarang kita akan membuat tampilan untuk daftar artikel dan formulir tambah artikel.
+
+Sesuaikan file view seperti struktur berikut:
+
+```text
+resources/
+└── views/
+    └── admin/
+        └── artikel/
+            ├── index.blade.php
+            └── create.blade.php
+```
+
+Buka file `resources/views/admin/artikel/index.blade.php` isi dengan kode berikut:
+
+```blade
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Manajemen Artikel</title>
+</head>
+
+<body>
+
+    <h1>Manajemen Artikel</h1>
+
+    <a href="{{ route('admin.artikel.create') }}">
+        Tambah Artikel
+    </a>
+
+    <hr>
+
+    <table border="1" cellpadding="10">
+
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Judul</th>
+                <th>Kategori</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @forelse ($artikel as $item)
+
+            <tr>
+                <td>{{ $loop->iteration }}</td>
+
+                <td>{{ $item->judul }}</td>
+
+                <td>{{ $item->kategori->nama }}</td>
+
+                <td>{{ $item->status }}</td>
+            </tr>
+
+            @empty
+
+            <tr>
+                <td colspan="4">
+                    Belum ada artikel.
+                </td>
+            </tr>
+
+            @endforelse
+
+        </tbody>
+
+    </table>
+
+</body>
+
+</html>
+```
+
+Buka file `resources/views/admin/artikel/create.blade.php` tambahkan dengan kode berikut:
+
+```blade
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Tambah Artikel</title>
+</head>
+
+<body>
+
+    <h1>Tambah Artikel</h1>
+
+    <form action="{{ route('admin.artikel.store') }}" method="POST">
+
+        @csrf
+
+        <div>
+            <label>Judul Artikel</label>
+
+            <input
+                type="text"
+                name="judul"
+                value="{{ old('judul') }}"
+            >
+        </div>
+
+        <br>
+
+        <div>
+            <label>Kategori</label>
+
+            <select name="kategori_id">
+
+                <option value="">Pilih Kategori</option>
+
+                @foreach ($kategori as $item)
+
+                    <option
+                        value="{{ $item->id }}"
+                        @selected(old('kategori_id') == $item->id)
+                    >
+                        {{ $item->nama }}
+                    </option>
+
+                @endforeach
+
+            </select>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Isi Artikel</label>
+
+            <textarea name="isi" rows="8">{{ old('isi') }}</textarea>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Status</label>
+
+            <select name="status">
+
+                <option value="draft">Draft</option>
+
+                <option value="published">Published</option>
+
+            </select>
+        </div>
+
+        <br>
+
+        <button type="submit">
+            Simpan Artikel
+        </button>
+
+        <a href="{{ route('admin.artikel.index') }}">
+            Kembali
+        </a>
+
+    </form>
+
+</body>
+</html>
+```
+
+Perhatikan bahwa route `admin.artikel.store` belum kita buat. Kita akan membuatnya pada langkah implementasi Form Request.
+
+### 2.5.11. Membuat Form Request
+
+Kembali lagi ke Form Request, pastikan kembali file `StoreArtikelRequest.php` berhasil dibuat. Jika belum punya buat dengan perintah:
+
+```bash
+php artisan make:request StoreArtikelRequest
+```
+
+Laravel akan membuat file `app/Http/Requests/StoreArtikelRequest.php`. Buka file tersebut, sesuaikan isinya:
+
+```php
+public function authorize(): bool
+{
+    return true;
+}
+```
+
+Untuk latihan ini, kita mengizinkan request melewati pemeriksaan otorisasi pada Form Request. Nantinya, hak akses admin akan diatur melalui autentikasi dan otorisasi tersendiri.
+
+```php
+public function rules(): array
+{
+    return [
+        'judul' => 'required|string|max:255',
+        'kategori_id' => 'required|integer|exists:kategoris,id',
+        'isi' => 'required|string',
+        'status' => 'required|in:draft,published',
+    ];
+}
+```
+
+Aturan validasinya:
+
+| Field       | Validation Rules | Keterangan                 |
+| ----------- | ---------------- | -------------------------- |
+| judul       | required         | Wajib diisi                |
+| judul       | string           | Harus berupa teks          |
+| judul       | max:255          | Maksimal 255 karakter      |
+| kategori_id | required         | Wajib dipilih              |
+| kategori_id | exists           | Harus tersedia di database |
+| isi         | required         | Wajib diisi                |
+| status      | required         | Wajib dipilih              |
+| status      | in               | Hanya draft atau published |
+
+Tambahkan method `messages()` untuk membuat Custom Messages:
+
+```php
+public function messages(): array
+{
+    return [
+        'judul.required' => 'Judul artikel wajib diisi.',
+        'judul.string' => 'Judul artikel harus berupa teks.',
+        'judul.max' => 'Judul artikel maksimal 255 karakter.',
+        'kategori_id.required' => 'Kategori artikel wajib dipilih.',
+        'kategori_id.exists' => 'Kategori yang dipilih tidak tersedia.',
+        'isi.required' => 'Isi artikel wajib diisi.',
+        'status.required' => 'Status artikel wajib dipilih.',
+        'status.in' => 'Status artikel hanya boleh Draft atau Published.',
+    ];
+}
+```
+
+Hasil akhir file `StoreArtikelRequest.php`:
+
+```php
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreArtikelRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'judul' => 'required|string|max:255',
+            'kategori_id' => 'required|integer|exists:kategoris,id',
+            'isi' => 'required|string',
+            'status' => 'required|in:draft,published',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'judul.required' => 'Judul artikel wajib diisi.',
+            'judul.string' => 'Judul artikel harus berupa teks.',
+            'judul.max' => 'Judul artikel maksimal 255 karakter.',
+            'kategori_id.required' => 'Kategori artikel wajib dipilih.',
+            'kategori_id.exists' => 'Kategori yang dipilih tidak tersedia.',
+            'isi.required' => 'Isi artikel wajib diisi.',
+            'status.required' => 'Status artikel wajib dipilih.',
+            'status.in' => 'Status artikel hanya boleh Draft atau Published.',
+        ];
+    }
+}
+```
+
+### 2.5.12. Menggunakan Form Request pada Controller
+
+Sekarang kita hubungkan Form Request dengan Controller. Buka file `app/Http/Controllers/ArtikelController.php` dan tambahkan import:
+
+```php
+use App\Http\Requests\StoreArtikelRequest;
+use Illuminate\Support\Str;
+```
+
+Lalu tambahkan method `store()`:
+
+```php
+public function store(StoreArtikelRequest $request)
+{
+    // Mengambil data yang sudah divalidasi
+    $data = $request->validated();
+
+    // Membuat slug berdasarkan judul
+    $data['slug'] = Str::slug($data['judul']);
+
+    // Menyimpan artikel ke database
+    Artikel::create($data);
+
+    // Kembali ke halaman daftar artikel
+    return redirect()
+        ->route('admin.artikel.index')
+        ->with('success', 'Artikel berhasil ditambahkan.');
+}
+```
+
+Penjelasan:
+
+1. `StoreArtikelRequest $request` menggunakan Form Request sebagai parameter.
+2. `$request->validated()` mengambil data yang lolos validasi.
+3. `Str::slug()` membuat slug berdasarkan judul artikel.
+4. `Artikel::create()` menyimpan data ke database.
+5. `redirect()` mengarahkan pengguna kembali ke halaman daftar artikel.
+
+### 2.5.13. Menambahkan Route Store
+
+Buka kembali file `routes/web.php` tambahkan route berikut di dalam Route Group administrator:
+
+```php
+Route::post('/artikel', [ArtikelController::class, 'store'])
+    ->name('artikel.store');
+```
+
+Sekarang routenya menjadi:
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ArtikelController;
+
+Route::prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/artikel', [ArtikelController::class, 'index'])
+            ->name('artikel.index');
+
+        Route::get('/artikel/create', [ArtikelController::class, 'create'])
+            ->name('artikel.create');
+
+        Route::post('/artikel', [ArtikelController::class, 'store'])
+            ->name('artikel.store');
+    });
+```
+
+### 2.5.14. Menampilkan Pesan Validasi
+
+Sekarang kita perlu menampilkan pesan kesalahan ketika administrator mengirimkan data yang tidak sesuai aturan.
+
+Buka file `resources/views/admin/artikel/create.blade.php` dan tambahkan `@error` pada masing-masing input.
+
+```blade
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Tambah Artikel</title>
+</head>
+
+<body>
+
+    <h1>Tambah Artikel</h1>
+
+    <form action="{{ route('admin.artikel.store') }}" method="POST">
+
+        @csrf
+
+        <div>
+            <label>Judul Artikel</label>
+
+            <input
+                type="text"
+                name="judul"
+                value="{{ old('judul') }}">
+
+            @error('judul')
+            <small style="color: red;">
+                {{ $message }}
+            </small>
+            @enderror
+        </div>
+
+        <br>
+
+        <div>
+            <label>Kategori</label>
+
+            <select name="kategori_id">
+
+                <option value="">Pilih Kategori</option>
+
+                @foreach ($kategori as $item)
+
+                <option
+                    value="{{ $item->id }}"
+                    @selected(old('kategori_id')==$item->id)
+                    >
+                    {{ $item->nama }}
+                </option>
+
+                @endforeach
+
+            </select>
+
+            @error('kategori_id')
+            <small style="color: red;">
+                {{ $message }}
+            </small>
+            @enderror
+        </div>
+
+        <br>
+
+        <div>
+            <label>Isi Artikel</label>
+
+            <textarea name="isi" rows="8">{{ old('isi') }}</textarea>
+
+            @error('isi')
+            <small style="color: red;">
+                {{ $message }}
+            </small>
+            @enderror
+        </div>
+
+        <br>
+
+        <div>
+            <label>Status</label>
+
+            <select name="status">
+
+                <option value="draft">Draft</option>
+
+                <option value="published">Published</option>
+
+            </select>
+
+            @error('status')
+            <small style="color: red;">
+                {{ $message }}
+            </small>
+            @enderror
+        </div>
+
+        <br>
+
+        <button type="submit">
+            Simpan Artikel
+        </button>
+
+        <a href="{{ route('admin.artikel.index') }}">
+            Kembali
+        </a>
+
+    </form>
+
+</body>
+
+</html>
+```
+
+`@error` digunakan untuk menampilkan pesan kesalahan berdasarkan nama field yang gagal divalidasi. Sedangkan `old()` digunakan untuk mempertahankan nilai input sebelumnya ketika validasi gagal.
+
+Tambahkan juga pesan sukses di halaman daftar artikel, misalnya di dalam `index.blade.php`:
+
+```blade
+@if (session('success'))
+    <p style="color: green;">
+        {{ session('success') }}
+    </p>
+@endif
+```
+
+### 2.5.15. Pengujian Aplikasi
+
+Sekarang kita akan menguji hasil implementasi.
+
+**1. Melihat Halaman Artikel**
+
+Buka halaman http://127.0.0.1:8000/admin/artikel
+
+![Ilustrasi JavaScript](/images/laravel12/laravel12-7.png)
+
+Sementara tampilannya masih mentah, karena kita memang belum mengatur CSS sama sekali.
+
+**2. Melihat Halaman Tambah Artikel**
+
+Coba klik tombol **[Tambah Artikel]** atau buka http://127.0.0.1:8000/admin/artikel/create
+
+![Ilustrasi JavaScript](/images/laravel12/laravel12-8.png)
+
+**3. Menguji Validasi**
+
+Cobalah menekan tombol Simpan Artikel tanpa mengisi formulir.
+
+![Ilustrasi JavaScript](/images/laravel12/laravel12-9.png)
+
+**4. Menguji Validasi Berhasil**
+
+Isi formulir dengan data berikut:
+
+| Field    | Data                                                                                                          |
+| -------- | ------------------------------------------------------------------------------------------------------------- |
+| Judul    | Mengenal Company Profile                                                                                      |
+| Kategori | Profil Perusahaan                                                                                             |
+| Isi      | Company Profile merupakan website yang digunakan untuk memperkenalkan informasi perusahaan kepada masyarakat. |
+| Status   | Published                                                                                                     |
+
+Klik **[Simpan Artikel]**. Jika berhasil, pengguna akan diarahkan kembali ke halaman daftar artikel dan artikel yang baru dibuat akan ditampilkan.
+
+![Ilustrasi JavaScript](/images/laravel12/laravel12-10.png)
+
+Form Request sudah diterapkan pada proses penambahan artikel.
+
+### 2.5.16. Struktur Project Setelah Praktik
+
+```text
+company-profile/
+│
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   └── ArtikelController.php
+│   │   │
+│   │   └── Requests/
+│   │       └── StoreArtikelRequest.php
+│   │
+│   └── Models/
+│       ├── Artikel.php
+│       └── Kategori.php
+│
+├── database/
+│   ├── migrations/
+│   │   ├── xxxx_create_kategoris_table.php
+│   │   └── xxxx_create_artikels_table.php
+│   │
+│   └── seeders/
+│       └── KategoriSeeder.php
+│
+├── resources/
+│   └── views/
+│       └── admin/
+│           └── artikel/
+│               ├── index.blade.php
+│               └── create.blade.php
+│
+└── routes/
+    └── web.php
+```
+
+## 2.6. Kesimpulan
+
+Dari praktik ini, kita sudah membangun alur penambahan artikel pada Company Profile CMS menggunakan Laravel 12.
+
+Hal terpenting yang perlu dipahami adalah:
+
+- Form Request memisahkan proses validasi dari Controller.
+- Validation Rules menentukan ketentuan data yang boleh diterima.
+- Custom Messages membuat pesan kesalahan lebih mudah dipahami.
+- `validated()` mengambil data yang sudah lolos validasi.
+- `@error` menampilkan pesan kesalahan pada halaman Blade.
+
+Dengan demikian, kita sudah memiliki fondasi fitur manajemen artikel yang dapat dikembangkan lebih lanjut.
